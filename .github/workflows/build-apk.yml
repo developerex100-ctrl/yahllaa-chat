@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       api_base_url:
-        description: Backend host baked into the APK (host only, no /api: the app appends it)
+        description: "Backend host baked into the APK (host only, no /api - the app appends it)"
         required: true
         default: https://api.yahllaachat.my.id
       app_brand_name:
