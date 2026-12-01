@@ -64,6 +64,17 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # A Flutter release build plus the pinned NDK does not fit the runner's
+      # free disk: the job died with "No space left on device" while running
+      # mergeReleaseNativeLibs. Drop the toolchains this build never uses, and
+      # the preinstalled NDKs, before installing the one the project asks for.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/share/boost /opt/ghc "$AGENT_TOOLSDIRECTORY"
+          sudo rm -rf /usr/local/lib/android/sdk/ndk /usr/local/lib/android/sdk/system-images
+          sudo rm -rf /usr/local/lib/android/sdk/emulator
+          df -h /
+
       # app/android/app/build.gradle pins ndkVersion 29.0.13846066, which the
       # runner image does not ship and refuses to download while its licence is
       # unaccepted. Accept the licences and install it up front.
@@ -72,6 +83,7 @@ jobs:
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKMANAGER" --licenses > /dev/null || true
           "$SDKMANAGER" --install "ndk;29.0.13846066" "platforms;android-36" "build-tools;36.0.0"
+          df -h /
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -111,6 +123,7 @@ jobs:
           flutter build apk --"$BUILD_KIND" \
             --dart-define=API_BASE_URL="$API_BASE_URL" \
             --dart-define=APP_BRAND_NAME="$APP_BRAND_NAME"
+          df -h /
 
       - name: Collect artifact
         run: |
