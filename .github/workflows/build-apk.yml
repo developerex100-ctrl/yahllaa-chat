@@ -92,6 +92,11 @@ jobs:
           channel: stable
           cache: true
 
+      # Keeps ~/.gradle between runs: a cold Gradle build of this app takes
+      # about 16 minutes, a warm one much less.
+      - name: Set up Gradle caching
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Show toolchain
         run: |
           flutter --version
