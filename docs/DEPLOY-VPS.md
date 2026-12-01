@@ -34,6 +34,26 @@ yahllaa.43-156-99-4.sslip.io {
 Caveat: `API_BASE_URL` is baked into the APK at build time. Moving to `api.yahllaachat.com` later means
 changing the Caddy block, `APP_URL`, and rebuilding the APK. Nothing else has to change.
 
+## 1c. VPS with 2 GB RAM
+
+2 GB works for this stack, but only with swap and a tuned MySQL:
+
+1. Add 4 GB swap before anything else:
+```
+sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile
+sudo mkswap /swapfile && sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+```
+2. Start the stack with the low-memory override:
+```
+docker compose -f docker-compose.yml -f docker-compose.lowmem.yml up -d
+```
+3. Watch the first build closely. Compiling the Swoole extension is the heaviest step; if it gets killed,
+run `docker compose build appgo-app` on its own before bringing the stack up.
+
+The override lowers the InnoDB buffer pool to 192 MB and caps Redis at 96 MB. Expect roughly 1.1 to 1.3 GB
+resident for the whole stack.
+
 ## 2. Get the code
 
 ```

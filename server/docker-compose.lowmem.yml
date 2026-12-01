@@ -1,0 +1,41 @@
+# Low-memory override for a 2 GB RAM VPS.
+#
+# Usage (from server/):
+#   docker compose -f docker-compose.yml -f docker-compose.lowmem.yml up -d
+#
+# Always add swap first (4 GB is plenty for this stack):
+#   sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile
+#   sudo mkswap /swapfile && sudo swapon /swapfile
+#   echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+#
+# `command` replaces the base value entirely, so the charset flags are repeated
+# here on purpose. Nothing else from docker-compose.yml changes.
+
+services:
+  mysql:
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      # Small buffer pool: 192 MB is comfortable for a fresh install and leaves
+      # room for Octane, the jobs worker, and Redis inside 2 GB.
+      - --innodb-buffer-pool-size=192M
+      - --innodb-log-buffer-size=16M
+      - --innodb-flush-method=fsync
+      - --performance-schema=OFF
+      - --max-connections=60
+      - --table-open-cache=400
+
+  redis:
+    # Cache, queue, and sessions share this instance. Cap the memory so a spike
+    # cannot push the box into swap thrash. noeviction stays: dropping a queued
+    # job silently is worse than a loud write error.
+    command:
+      - redis-server
+      - --maxmemory
+      - 96mb
+      - --maxmemory-policy
+      - noeviction
+      - --appendonly
+      - "yes"
+      - --save
+      - ""
