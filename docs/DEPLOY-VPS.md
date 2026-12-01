@@ -15,6 +15,25 @@ Quick check on the VPS:
 docker --version && docker compose version
 ```
 
+## 1b. Temporary address without owning a domain (sslip.io)
+
+sslip.io answers wildcard DNS for any hostname that contains an IP address, so a subdomain can be used
+immediately without registering anything. Verified: `yahllaa.43-156-99-4.sslip.io` resolves to `43.156.99.4`.
+
+Use this address while `yahllaachat.com` has no DNS yet:
+
+1. Caddy site block:
+```
+yahllaa.43-156-99-4.sslip.io {
+    reverse_proxy 127.0.0.1:8000
+}
+```
+2. `.env`: `APP_URL=https://yahllaa.43-156-99-4.sslip.io`
+3. APK build define: `--dart-define=API_BASE_URL=https://yahllaa.43-156-99-4.sslip.io/api`
+
+Caveat: `API_BASE_URL` is baked into the APK at build time. Moving to `api.yahllaachat.com` later means
+changing the Caddy block, `APP_URL`, and rebuilding the APK. Nothing else has to change.
+
 ## 2. Get the code
 
 ```
