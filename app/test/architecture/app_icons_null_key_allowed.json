@@ -1,0 +1,10 @@
+{
+ "lib/src/features/ranking/ranking_home_slots.dart": {
+  "count": 1,
+  "reason": "a strip of the top users: it draws no picture of its own for the panel to swap (owner: wael; can become a // no-icon: comment in the code)"
+ },
+ "lib/src/features/ranking/ranking_module.dart": {
+  "count": 1,
+  "reason": "a block of cards: it draws no picture of its own for the panel to swap (owner: wael; can become a // no-icon: comment in the code)"
+ }
+}
