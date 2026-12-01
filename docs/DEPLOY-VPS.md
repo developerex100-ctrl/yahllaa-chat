@@ -31,7 +31,7 @@ yahllaa.<IP-with-dashes>.sslip.io {
 }
 ```
 2. `.env`: `APP_URL=https://yahllaa.<IP-with-dashes>.sslip.io`
-3. APK build define: `--dart-define=API_BASE_URL=https://yahllaa.<IP-with-dashes>.sslip.io/api`
+3. APK build define: `--dart-define=API_BASE_URL=https://yahllaa.<IP-with-dashes>.sslip.io`
 
 Caveat: `API_BASE_URL` is baked into the APK at build time. Moving to `api.yahllaachat.my.id` later means
 changing the Caddy block, `APP_URL`, and rebuilding the APK. Nothing else has to change.
@@ -134,7 +134,7 @@ docker compose exec appgo-app php artisan storage:link
 2. Build the APK with the correct backend address:
 
 ```
-flutter build apk --release --dart-define=API_BASE_URL=https://api.yahllaachat.my.id/api
+flutter build apk --release --dart-define=API_BASE_URL=https://api.yahllaachat.my.id
 ```
 
 3. Change `appId` in `app/android/app/build.gradle` and replace the launcher icon before release.

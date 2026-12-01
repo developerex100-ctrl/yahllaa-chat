@@ -6,7 +6,7 @@ name: Build Android APK
 # Pushing a tag like v1.0.0 also builds one with the defaults below.
 #
 # The API address is baked in at build time, so the APK produced here talks to
-# https://api.yahllaachat.my.id/api unless the api_base_url input says otherwise.
+# https://api.yahllaachat.my.id (host only, the app appends /api) unless the api_base_url input says otherwise.
 #
 # Signing: a release build with no key.properties is signed with Flutter's debug
 # key, which installs fine but cannot be published to Play. Add the four
@@ -17,9 +17,9 @@ on:
   workflow_dispatch:
     inputs:
       api_base_url:
-        description: API base URL baked into the APK
+        description: Backend host baked into the APK (host only, no /api: the app appends it)
         required: true
-        default: https://api.yahllaachat.my.id/api
+        default: https://api.yahllaachat.my.id
       app_brand_name:
         description: Name the app shows for itself
         required: true
@@ -50,7 +50,7 @@ jobs:
     timeout-minutes: 60
 
     env:
-      API_BASE_URL: ${{ github.event.inputs.api_base_url || 'https://api.yahllaachat.my.id/api' }}
+      API_BASE_URL: ${{ github.event.inputs.api_base_url || 'https://api.yahllaachat.my.id' }}
       APP_BRAND_NAME: ${{ github.event.inputs.app_brand_name || 'Yahllaa Chat' }}
       BUILD_KIND: ${{ github.event.inputs.build_kind || 'release' }}
 
