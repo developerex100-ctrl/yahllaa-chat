@@ -64,6 +64,15 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # app/android/app/build.gradle pins ndkVersion 29.0.13846066, which the
+      # runner image does not ship and refuses to download while its licence is
+      # unaccepted. Accept the licences and install it up front.
+      - name: Accept Android SDK licences and install the pinned NDK
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" --install "ndk;29.0.13846066" "platforms;android-36" "build-tools;36.0.0"
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
