@@ -6,7 +6,8 @@ so ports 80 and 443 are not bound twice and the running services stay untouched.
 ## 1. Requirements
 
 1. Docker and Docker Compose installed on the VPS.
-2. One subdomain, `api.yahllaachat.com`, with an A record pointing to the VPS IP (`43.156.99.4`).
+2. One subdomain, `api.yahllaa.my.id`, with an A record pointing to the new VPS IP. The free `.my.id` domain
+   included with the Helipod VPS is enough: register it, then point `api` at the server.
 3. Pusher Channels credentials (app id, key, secret, cluster). To use another realtime provider, see `server/docs/REALTIME.md`.
 
 Quick check on the VPS:
@@ -18,20 +19,21 @@ docker --version && docker compose version
 ## 1b. Temporary address without owning a domain (sslip.io)
 
 sslip.io answers wildcard DNS for any hostname that contains an IP address, so a subdomain can be used
-immediately without registering anything. Verified: `yahllaa.43-156-99-4.sslip.io` resolves to `43.156.99.4`.
+immediately without registering anything. Replace the dots of the VPS IP with dashes, for example
+`yahllaa.203-0-113-7.sslip.io` for the IP `203.0.113.7`.
 
-Use this address while `yahllaachat.com` has no DNS yet:
+Use this address while the `.my.id` domain is not registered yet:
 
 1. Caddy site block:
 ```
-yahllaa.43-156-99-4.sslip.io {
+yahllaa.<IP-with-dashes>.sslip.io {
     reverse_proxy 127.0.0.1:8000
 }
 ```
-2. `.env`: `APP_URL=https://yahllaa.43-156-99-4.sslip.io`
-3. APK build define: `--dart-define=API_BASE_URL=https://yahllaa.43-156-99-4.sslip.io/api`
+2. `.env`: `APP_URL=https://yahllaa.<IP-with-dashes>.sslip.io`
+3. APK build define: `--dart-define=API_BASE_URL=https://yahllaa.<IP-with-dashes>.sslip.io/api`
 
-Caveat: `API_BASE_URL` is baked into the APK at build time. Moving to `api.yahllaachat.com` later means
+Caveat: `API_BASE_URL` is baked into the APK at build time. Moving to `api.yahllaa.my.id` later means
 changing the Caddy block, `APP_URL`, and rebuilding the APK. Nothing else has to change.
 
 ## 1c. VPS with 2 GB RAM
@@ -69,7 +71,7 @@ cp .env.example .env
 These must be correct before the containers start:
 
 1. `APP_KEY` — output of `php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;"`. An empty value makes every request return 500.
-2. `APP_URL=https://api.yahllaachat.com`
+2. `APP_URL=https://api.yahllaa.my.id`
 3. `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` — your own values; the MySQL image refuses an empty root password.
 4. `PUSHER_APP_ID`, `PUSHER_APP_KEY`, `PUSHER_APP_SECRET`, `PUSHER_APP_CLUSTER`
 5. `APP_PANEL_LANG` — leave as shipped until the panel is confirmed working.
@@ -86,7 +88,7 @@ application container reachable only from the host.
 The cleanest option is to add one site block to the existing Caddyfile and reload:
 
 ```
-api.yahllaachat.com {
+api.yahllaa.my.id {
     reverse_proxy 127.0.0.1:8000
 }
 ```
@@ -109,8 +111,8 @@ docker compose exec appgo-app php artisan storage:link
 
 ## 6. Verify
 
-1. `curl -I https://api.yahllaachat.com/api` — must be answered by the application, not 502.
-2. Open `https://api.yahllaachat.com/admin` — the admin panel must render.
+1. `curl -I https://api.yahllaa.my.id/api` — must be answered by the application, not 502.
+2. Open `https://api.yahllaa.my.id/admin` — the admin panel must render.
 3. Watch the logs: `docker compose logs -f appgo-app` and `docker compose logs -f appgo-jobs`.
 
 ## 7. Once the backend is live
@@ -119,7 +121,7 @@ docker compose exec appgo-app php artisan storage:link
 2. Build the APK with the correct backend address:
 
 ```
-flutter build apk --release --dart-define=API_BASE_URL=https://api.yahllaachat.com/api
+flutter build apk --release --dart-define=API_BASE_URL=https://api.yahllaa.my.id/api
 ```
 
 3. Change `appId` in `app/android/app/build.gradle` and replace the launcher icon before release.
