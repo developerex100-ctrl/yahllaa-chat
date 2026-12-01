@@ -22,7 +22,7 @@ def appId = "com.yahllaachat.app"
 // The launcher label and the HTTPS deep-link host are set here and fed into
 // the manifest via manifestPlaceholders — same one-line shape as appId.
 def appLabel = "Yahllaa Chat"
-def deepLinkHost = "your-domain.com"
+def deepLinkHost = "yahllaachat.com"
 
 def keystoreProperties = new Properties()
 def keystorePropertiesFile = rootProject.file("key.properties")

@@ -6,7 +6,7 @@ so ports 80 and 443 are not bound twice and the running services stay untouched.
 ## 1. Requirements
 
 1. Docker and Docker Compose installed on the VPS.
-2. One subdomain, for example `api.example.com`, with an A record pointing to the VPS IP.
+2. One subdomain, `api.yahllaachat.com`, with an A record pointing to the VPS IP (`43.156.99.4`).
 3. Pusher Channels credentials (app id, key, secret, cluster). To use another realtime provider, see `server/docs/REALTIME.md`.
 
 Quick check on the VPS:
@@ -30,7 +30,7 @@ cp .env.example .env
 These must be correct before the containers start:
 
 1. `APP_KEY` — output of `php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;"`. An empty value makes every request return 500.
-2. `APP_URL=https://api.example.com`
+2. `APP_URL=https://api.yahllaachat.com`
 3. `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` — your own values; the MySQL image refuses an empty root password.
 4. `PUSHER_APP_ID`, `PUSHER_APP_KEY`, `PUSHER_APP_SECRET`, `PUSHER_APP_CLUSTER`
 5. `APP_PANEL_LANG` — leave as shipped until the panel is confirmed working.
@@ -47,7 +47,7 @@ application container reachable only from the host.
 The cleanest option is to add one site block to the existing Caddyfile and reload:
 
 ```
-api.example.com {
+api.yahllaachat.com {
     reverse_proxy 127.0.0.1:8000
 }
 ```
@@ -70,8 +70,8 @@ docker compose exec appgo-app php artisan storage:link
 
 ## 6. Verify
 
-1. `curl -I https://api.example.com/api` — must be answered by the application, not 502.
-2. Open `https://api.example.com/admin` — the admin panel must render.
+1. `curl -I https://api.yahllaachat.com/api` — must be answered by the application, not 502.
+2. Open `https://api.yahllaachat.com/admin` — the admin panel must render.
 3. Watch the logs: `docker compose logs -f appgo-app` and `docker compose logs -f appgo-jobs`.
 
 ## 7. Once the backend is live
@@ -80,7 +80,7 @@ docker compose exec appgo-app php artisan storage:link
 2. Build the APK with the correct backend address:
 
 ```
-flutter build apk --release --dart-define=API_BASE_URL=https://api.example.com/api
+flutter build apk --release --dart-define=API_BASE_URL=https://api.yahllaachat.com/api
 ```
 
 3. Change `appId` in `app/android/app/build.gradle` and replace the launcher icon before release.

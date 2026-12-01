@@ -17,7 +17,7 @@ No feature module is installed in this copy.
 - The API address is not hardcoded; it is passed as a build define:
 
 ```
-flutter build apk --release --dart-define=API_BASE_URL=https://your-backend-domain/api
+flutter build apk --release --dart-define=API_BASE_URL=https://api.yahllaachat.com/api
 ```
 
 - App name, launcher icon, splash screen, and deep link are baked in at build time; see `server/docs/BRANDING.md`.
