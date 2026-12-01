@@ -56,10 +56,23 @@ run `docker compose build appgo-app` on its own before bringing the stack up.
 The override lowers the InnoDB buffer pool to 192 MB and caps Redis at 96 MB. Expect roughly 1.1 to 1.3 GB
 resident for the whole stack.
 
+## 1d. Install Docker
+
+```
+sudo apt update
+sudo apt install -y ca-certificates curl git
+curl -fsSL https://get.docker.com | sudo sh
+sudo systemctl enable --now docker
+```
+
+The official installer includes Compose v2, so `docker compose` works without a separate package.
+Run `sudo -i` first if you prefer to stay as root and drop the `sudo` prefixes.
+
 ## 2. Get the code
 
 ```
-git clone https://github.com/exbottod/appgo-chat.git /opt/appgo
+# the repository is private: use a deploy key or a personal access token
+git clone https://<TOKEN>@github.com/developerex100-ctrl/appgo-chat.git /opt/appgo
 cd /opt/appgo/server
 cp docker-compose.example.yml docker-compose.yml
 cp docker/Caddyfile.app.example Caddyfile
