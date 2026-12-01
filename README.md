@@ -1,4 +1,4 @@
-# App Go — chat application (backend + admin panel + mobile app)
+# Yahllaa Chat — chat application (backend + admin panel + mobile app)
 
 This repository holds the complete source of one white-label product:
 
@@ -13,7 +13,7 @@ No feature module is installed in this copy.
 
 ## Configuring the mobile app
 
-- Default package name: `com.utdsoftware.appgo` (see `app/android/app/build.gradle`, variable `appId`).
+- Application id: `com.yahllaachat.app`, display name: `Yahllaa Chat` (see `app/android/app/build.gradle`, variables `appId` and `appLabel`).
 - The API address is not hardcoded; it is passed as a build define:
 
 ```

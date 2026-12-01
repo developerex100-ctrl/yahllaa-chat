@@ -1,4 +1,4 @@
-package com.utdsoftware.appgo
+package com.yahllaachat.app
 
 import io.flutter.embedding.android.FlutterActivity
 
