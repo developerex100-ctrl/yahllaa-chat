@@ -161,6 +161,31 @@ class AppServiceProvider extends ServiceProvider
         // the week is Sunday to Saturday everywhere (#1314): the one place that says so
         \App\Support\FixedWeek::install();
 
+        // Voice Rooms 1.5.202 eagerly loads `owner.medals.achievementLevel.achievement` and
+        // `owner.enabledMedals` on every room query; both relations come from the Medals feature, which
+        // this install does not own, so the room list ended in RelationNotFoundException. The module
+        // cannot be patched (its signature.json and its reserved slug decide that), so the two names are
+        // answered here, as relations that match nothing, until a Medals feature is enabled.
+        $medalsFeature = false;
+        foreach (['Medals', 'Medal', 'Achievement'] as $medalsModule) {
+            try {
+                if (\Nwidart\Modules\Facades\Module::isEnabled($medalsModule)) {
+                    $medalsFeature = true;
+                    break;
+                }
+            } catch (\Throwable) {
+                // a module name the loader does not know is simply not the Medals feature
+            }
+        }
+        if (! $medalsFeature) {
+            User::resolveRelationUsing('medals', static fn (User $user) => $user
+                ->hasMany(\App\Support\VoiceRooms\MedalStub::class, 'id', 'id')
+                ->whereRaw('1 = 0'));
+            User::resolveRelationUsing('enabledMedals', static fn (User $user) => $user
+                ->hasMany(\App\Support\VoiceRooms\MedalStub::class, 'id', 'id')
+                ->whereRaw('1 = 0'));
+        }
+
         // A feature's words come with the feature: the JSON texts (Modules/<X>/Resources/lang/<code>.json) of every enabled module are a
         // source of __() beside resources/lang, so a base installed alone carries none of them and installing a feature brings its own.
         foreach (\Nwidart\Modules\Facades\Module::allEnabled() as $module) {
