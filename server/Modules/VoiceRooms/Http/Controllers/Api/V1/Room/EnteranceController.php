@@ -418,12 +418,12 @@ class EnteranceController extends Controller
                 if ($request->change == 'app') {
                     $room->room_background = $request->room_background;
 
-                    app(\Modules\VoiceRooms\Contracts\RoomBackgroundSource::class)->applyToRoom((int) $room->id, null);
+                    \Modules\VoiceRooms\Support\Ports::roomBackgroundSource()->applyToRoom((int) $room->id, null);
                 }
                 if ($request->change == 'me') {
                     // #765: the room-backgrounds add-on decides what is selectable (the owner's own, still valid, not taken off by an
                     // administrator); without it nothing is, and the answer is 404
-                    $background_me = app(\Modules\VoiceRooms\Contracts\RoomBackgroundSource::class)->applyToRoom((int) $room->id, (int) $request->room_background);
+                    $background_me = \Modules\VoiceRooms\Support\Ports::roomBackgroundSource()->applyToRoom((int) $room->id, (int) $request->room_background);
                     if ($background_me === null) {
                         return Common::apiResponse(false, 'background not found', null, 404);
                     }

@@ -36,7 +36,7 @@ class NowRoomUserResource extends JsonResource
         $pk = $this->lastPk;
         $achievement_images = ($this->owner && \App\Support\UserExtensions::hasMethod('wornRoomAchievementImages') ? $this->owner->wornRoomAchievementImages() : []);
         $isParty = $this->roomCategory && $this->roomCategory->type === 'party';
-        $have_luck_box = app(\Modules\VoiceRooms\Contracts\RoomBoxPresence::class)->hasOpenBox($this->resource);
+        $have_luck_box = \Modules\VoiceRooms\Support\Ports::boxPresence()->hasOpenBox($this->resource);
         $isHideCountry = \App\Support\UserPayload::value(null, 'hide_country', $this->owner, false);
 
         if ($this->owner->relationLoaded('chatRoomsAsUser') || $this->owner->relationLoaded('chatRoomsAsUser2')) {

@@ -48,7 +48,7 @@ class RoomSearchResource extends JsonResource
             'password_status'     => !(@$this->room_pass == ""),
             'type-number'                => @$this->room_type ?? 0,
             'type' => @$this->myType ?: new \stdClass(),
-            "is_pk"               => (bool) (!is_null(@$this?->room_id) ? app(\Modules\VoiceRooms\Contracts\RoomPks::class)->runningStatus((int) $this->room_id) : 0),
+            "is_pk"               => (bool) (!is_null(@$this?->room_id) ? \Modules\VoiceRooms\Support\Ports::roomPks()->runningStatus((int) $this->room_id) : 0),
 
             "room_pass" => $this->room_pass ?? '',
             "uid" => $this->uid ?? 0,

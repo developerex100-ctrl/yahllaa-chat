@@ -175,7 +175,7 @@ class RoomListController extends Controller
 
         // One query: room_ids on this page that have an active box this viewer
         // has NOT picked from. Everything else is false.
-        $luckyRoomIds = collect(app(\Modules\VoiceRooms\Contracts\RoomBoxPresence::class)->roomsWithBoxFor($roomIds, $userId))->flip();
+        $luckyRoomIds = collect(\Modules\VoiceRooms\Support\Ports::boxPresence()->roomsWithBoxFor($roomIds, $userId))->flip();
 
         foreach ($payload['data'] as &$room) {
             if (isset($room['id'])) {
@@ -284,7 +284,7 @@ class RoomListController extends Controller
         // seat state, so no initial fetch is shipped here.
         $collections = [
             'achievements'      => $this->roomBoomPresenter?->achievementLevels($owner_id) ?? [],
-            'boxes'             => app(\Modules\VoiceRooms\Contracts\RoomBoxPresence::class)->boxesPayload($room->id, Auth::id()),
+            'boxes'             => \Modules\VoiceRooms\Support\Ports::boxPresence()->boxesPayload($room->id, Auth::id()),
             'open_boom'       => $openBoom ? new RoomBoomResource($openBoom) : null,
         ];
         return Common::apiResponse(true, 'successfully', $collections);
@@ -306,7 +306,7 @@ class RoomListController extends Controller
         // seat state, so no initial fetch is shipped here.
         $collections = [
             'achievements'      => $this->roomBoomPresenter?->achievementLevels($owner_id) ?? [],
-            'boxes'             => app(\Modules\VoiceRooms\Contracts\RoomBoxPresence::class)->boxesPayload($room->id, Auth::id()),
+            'boxes'             => \Modules\VoiceRooms\Support\Ports::boxPresence()->boxesPayload($room->id, Auth::id()),
             'open_boom'       => $openBoom ? new RoomBoomResource($openBoom) : null,
         ];
         return Common::apiResponse(true, 'successfully', $collections);
