@@ -57,7 +57,7 @@ _brand/
 # Signing & service credentials — never commit; keep local only (rotate if ever exposed)
 android/key.properties
 android/fastlane/*.json
-android/app/google-services.json
+# google-services.json is committed on purpose for this private repo (client keys only)
 ios/Runner/GoogleService-Info.plist
 
 # Signing keystores — never commit

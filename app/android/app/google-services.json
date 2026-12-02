@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "663127379394",
+    "project_id": "yahllaachat",
+    "storage_bucket": "yahllaachat.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:663127379394:android:87dcc8266fe01fb3529a5b",
+        "android_client_info": {
+          "package_name": "com.yahllaachat.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDUwPsK4K1OYBGlxyz4fFCavrN1nmYIpnI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
