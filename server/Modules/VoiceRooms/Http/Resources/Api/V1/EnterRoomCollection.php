@@ -24,7 +24,7 @@ class EnterRoomCollection extends JsonResource
     public function toArray($request)
     {
 
-        $pkBlock = \Modules\VoiceRooms\Support\Ports::roomPks()->enterPayload((int) $this->id);
+        $pkBlock = app(\Modules\VoiceRooms\Contracts\RoomPks::class)->enterPayload((int) $this->id);
 
         request()->type = 1;
         $owner = $this->owner;

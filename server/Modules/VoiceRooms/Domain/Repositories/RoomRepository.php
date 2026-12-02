@@ -156,7 +156,7 @@ class RoomRepository extends AbstractRepository
             ->with([
                 'lastPk',
                 'roomCategory',
-                ...\Modules\VoiceRooms\Support\Ports::boxPresence()->eager(),
+                ...app(\Modules\VoiceRooms\Contracts\RoomBoxPresence::class)->eager(),
                 'roomLevel',
                 'owner.profile',
                 'owner.country',
@@ -208,7 +208,7 @@ class RoomRepository extends AbstractRepository
         // under the SAME column name; the real per-viewer truth is overlaid by
         // the controller on a deep clone of the cached array per request.
         // the column list comes first: a select() after the flag would throw the is_lucky_box column away
-        $result = \Modules\VoiceRooms\Support\Ports::boxPresence()
+        $result = app(\Modules\VoiceRooms\Contracts\RoomBoxPresence::class)
             ->flagQuery($this->model->newQuery()->select(['rooms.id', 'rooms.uid', 'rooms.room_name', 'rooms.room_background', 'rooms.room_cover', 'rooms.room_description', 'rooms.level_id', 'rooms.room_status', 'rooms.room_pass', 'rooms.room_admin', 'rooms.room_black', 'rooms.room_speak', 'rooms.room_sound', 'rooms.microphone', 'rooms.free_mic', 'rooms.max_admin', 'rooms.is_recommended', 'rooms.is_popular', 'rooms.is_live', 'rooms.hot', 'rooms.pin', 'rooms.top_room', 'rooms.hour_hot', 'rooms.type', 'rooms.mode', 'rooms.created_at', 'rooms.target_lifetime_diamonds']), $shared ? null : $user->id)
             ->with([
                 // Only the relations the list-path RoomResource actually reads.
@@ -221,7 +221,7 @@ class RoomRepository extends AbstractRepository
                 'roomVisitorUsers' => fn($q) => $q->with('profile:id,user_id,avatar')->limit(5), // visitors_images
                 'roomCategory:id,type',                                           // is_party
                 'roomVisitors',                                                   // count_room_socket_v2 (visitors_count) without per-row count query
-                ...\Modules\VoiceRooms\Support\Ports::boxPresence()->eager(\Modules\VoiceRooms\Contracts\RoomBoxPresence::FLAG), // have_luck_box
+                ...app(\Modules\VoiceRooms\Contracts\RoomBoxPresence::class)->eager(\Modules\VoiceRooms\Contracts\RoomBoxPresence::FLAG), // have_luck_box
                 'owner' => [
                     'enabledMedals',                       // medals
                     'agency:id,name',                      // agency
@@ -501,7 +501,7 @@ class RoomRepository extends AbstractRepository
                 ...\App\Support\UserPayload::value(null, 'bag_eager', 'owner', [], ['shape' => 'eligible']),
                 'owner.profile',
                 'owner.medals.achievementLevel.achievement',
-                ...\Modules\VoiceRooms\Support\Ports::boxPresence()->eager(),
+                ...app(\Modules\VoiceRooms\Contracts\RoomBoxPresence::class)->eager(),
                 ...\App\Support\KnownRelations::of(Room::class, ['taskStream', 'taskStreamRoom']),
             ])
             ->withCount('roomVisitors')
@@ -557,7 +557,7 @@ class RoomRepository extends AbstractRepository
                 ...\App\Support\UserPayload::value(null, 'bag_eager', 'owner', [], ['shape' => 'eligible']),
                 'owner.profile',
                 'owner.medals.achievementLevel.achievement',
-                ...\Modules\VoiceRooms\Support\Ports::boxPresence()->eager(),
+                ...app(\Modules\VoiceRooms\Contracts\RoomBoxPresence::class)->eager(),
                 'owner.chatRoomsAsUser' => function ($q) use ($authUserId) {
                     $q->where('user_id2', $authUserId)
                         ->withCount(['messages as unread_messages_count' => function ($query) use ($authUserId) {
