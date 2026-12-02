@@ -94,7 +94,10 @@ android {
             debuggable true
         }
         release {
-            signingConfig signingConfigs.release
+            // Release signing needs android/key.properties plus the keystore it names.
+            // Without them the build still has to produce an installable APK, so it
+            // falls back to the debug key instead of failing at :app:packageRelease.
+            signingConfig keystorePropertiesFile.exists() ? signingConfigs.release : signingConfigs.debug
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
