@@ -1,0 +1,146 @@
+{
+    "default": {
+        "six": {
+            "primary": "#047857",
+            "secondary": "#1D4ED8",
+            "background": "#F6F8FC",
+            "card": "#FFFFFF",
+            "text": "#0B1020",
+            "header": "#FFFFFF"
+        },
+        "light": {
+            "background": "#F6F8FC",
+            "background_alt": "#F6F8FC",
+            "card": "#FFFFFF",
+            "text": "#0B1020",
+            "text_secondary": "#545863"
+        },
+        "dark": {
+            "background": "#0B1221",
+            "background_alt": "#0D1628",
+            "card": "#101B30",
+            "text": "#E5EAF5",
+            "text_secondary": "#A5ACBA"
+        }
+    },
+    "red": {
+        "six": {
+            "primary": "#DC2626",
+            "secondary": "#1D4ED8",
+            "background": "#F6F8FC",
+            "card": "#FFFFFF",
+            "text": "#0B1020",
+            "header": "#FFFFFF"
+        },
+        "light": {
+            "background": "#F6F8FC",
+            "background_alt": "#F6F8FC",
+            "card": "#FFFFFF",
+            "text": "#0B1020",
+            "text_secondary": "#545863"
+        },
+        "dark": {
+            "background": "#0B1221",
+            "background_alt": "#0D1628",
+            "card": "#101B30",
+            "text": "#E5EAF5",
+            "text_secondary": "#A5ACBA"
+        }
+    },
+    "yellow_cream": {
+        "six": {
+            "primary": "#FFD400",
+            "secondary": "#1D4ED8",
+            "background": "#FFF6DC",
+            "card": "#FFFFFF",
+            "text": "#0B1020",
+            "header": "#FFFFFF"
+        },
+        "light": {
+            "background": "#FFF6DC",
+            "background_alt": "#FFF6DC",
+            "card": "#FFFFFF",
+            "text": "#0B1020",
+            "text_secondary": "#545863"
+        },
+        "dark": {
+            "background": "#1A1811",
+            "background_alt": "#201D15",
+            "card": "#26231A",
+            "text": "#F5F2E5",
+            "text_secondary": "#B7B4A8"
+        }
+    },
+    "amber": {
+        "six": {
+            "primary": "#B45309",
+            "secondary": "#7C3AED",
+            "background": "#FFF7ED",
+            "card": "#FFFBF5",
+            "text": "#2A1A0B",
+            "header": "#FFEDD5"
+        },
+        "light": {
+            "background": "#FFF7ED",
+            "background_alt": "#FFF7ED",
+            "card": "#FFFBF5",
+            "text": "#2A1A0B",
+            "text_secondary": "#6A5E51"
+        },
+        "dark": {
+            "background": "#1A1611",
+            "background_alt": "#201B15",
+            "card": "#26211A",
+            "text": "#F5EEE5",
+            "text_secondary": "#B7B1A8"
+        }
+    },
+    "night": {
+        "six": {
+            "primary": "#EF4444",
+            "secondary": "#06B6D4",
+            "background": "#111827",
+            "card": "#1F2937",
+            "text": "#F3F4F6",
+            "header": "#0F172A"
+        },
+        "light": {
+            "background": "#111827",
+            "background_alt": "#111827",
+            "card": "#1F2937",
+            "text": "#F3F4F6",
+            "text_secondary": "#B3B7BD"
+        },
+        "dark": {
+            "background": "#0D131E",
+            "background_alt": "#101725",
+            "card": "#131B2C",
+            "text": "#E5EBF5",
+            "text_secondary": "#A6ADB9"
+        }
+    },
+    "pastel": {
+        "six": {
+            "primary": "#9AE6B4",
+            "secondary": "#1D4ED8",
+            "background": "#F6F8FC",
+            "card": "#FFFFFF",
+            "text": "#0B1020",
+            "header": "#FFFFFF"
+        },
+        "light": {
+            "background": "#F6F8FC",
+            "background_alt": "#F6F8FC",
+            "card": "#FFFFFF",
+            "text": "#0B1020",
+            "text_secondary": "#545863"
+        },
+        "dark": {
+            "background": "#0B1221",
+            "background_alt": "#0D1628",
+            "card": "#101B30",
+            "text": "#E5EAF5",
+            "text_secondary": "#A5ACBA"
+        }
+    }
+}

@@ -6,13 +6,21 @@ import 'package:general/src/components/web_view/web_view_module.dart';
 import 'package:general/src/features/animated_media/animation_player_module.dart';
 import 'package:general/src/features/animated_media/pag/pag_module.dart';
 import 'package:general/src/features/auth/auth_module.dart';
+import 'package:general/src/features/banners/banners_module.dart';
 import 'package:general/src/features/chats/chats_module.dart';
+import 'package:general/src/features/daily_prize/daily_prize_module.dart';
+import 'package:general/src/features/gift/gift_module.dart';
 import 'package:general/src/features/layout/layout_module.dart';
+import 'package:general/src/features/levels/levels_module.dart';
 import 'package:general/src/features/mall/mall_module.dart';
 import 'package:general/src/features/messages/messages_module.dart';
 import 'package:general/src/features/moment/moment_module.dart';
+import 'package:general/src/features/payment_gateways/charge_agency_module.dart';
+import 'package:general/src/features/payment_gateways/payment_gateways_module.dart';
 import 'package:general/src/features/profile/profile_module.dart';
+import 'package:general/src/features/ranking/ranking_module.dart';
 import 'package:general/src/features/room/room_module.dart';
+import 'package:general/src/features/room_emoji/room_emoji_module.dart';
 import 'package:general/src/features/setting/setting_module.dart';
 import 'package:general/src/features/themes/themes_module.dart';
 import 'package:general/src/features/user_search/user_search_module.dart';
@@ -25,14 +33,22 @@ import 'package:general/src/features/wallet/wallet_module.dart';
 final List<FeatureModule> appModules = [
   AuthModule(),
   ProfileModule(),
+  LevelsModule(),
+  DailyPrizeModule(),
   ChatsModule(),
   MessagesModule(),
   SettingModule(),
+  GiftModule(),
   MomentModule(),
   WalletModule(),
+  PaymentGatewaysModule(),
+  ChargeAgencyModule(),
+  BannersModule(),
   UserSearchModule(),
   MallModule(),
   RoomModule(),
+  RoomEmojiModule(),
+  RankingModule(),
   LayoutModule(),
   ThemesModule(),
   AnimationPlayerModule(),

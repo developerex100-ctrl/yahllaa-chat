@@ -1,0 +1,7 @@
+{
+    "emojis_id_482_before_the_migration": {
+        "name": "Flag Palestinian Territories",
+        "name_en": "Flag Palestinian Territories"
+    },
+    "note": "Restore by hand: UPDATE emojis SET name = <name>, name_en = <name_en> WHERE name = 'Flag Palestine' (and the same for name_en). The migration's down() does exactly this."
+}
