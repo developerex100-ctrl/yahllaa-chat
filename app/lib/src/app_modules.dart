@@ -8,6 +8,7 @@ import 'package:general/src/features/animated_media/pag/pag_module.dart';
 import 'package:general/src/features/auth/auth_module.dart';
 import 'package:general/src/features/chats/chats_module.dart';
 import 'package:general/src/features/layout/layout_module.dart';
+import 'package:general/src/features/mall/mall_module.dart';
 import 'package:general/src/features/messages/messages_module.dart';
 import 'package:general/src/features/moment/moment_module.dart';
 import 'package:general/src/features/profile/profile_module.dart';
@@ -29,6 +30,7 @@ final List<FeatureModule> appModules = [
   MomentModule(),
   WalletModule(),
   UserSearchModule(),
+  MallModule(),
   RoomModule(),
   LayoutModule(),
   AnimationPlayerModule(),

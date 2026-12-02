@@ -142,6 +142,7 @@ dependencies:
   audioplayers: ^6.4.0
   # Glow effect around avatar (mic speaking indicator)
   avatar_glow: ^3.0.1
+  bloc_concurrency: ^0.3.0
   # Carousel slider
   carousel_slider: ^5.0.0
   # Country flags (the flag next to a name and in the country list)
@@ -290,6 +291,10 @@ flutter:
     - lib/src/components/board_standing/assets/icons/podium_third.png
     - lib/src/features/chats/assets/icons/chats.webp
     - lib/src/features/chats/assets/sounds/chat_notification.wav
+    - lib/src/features/mall/assets/icons/coin_payment.png
+    - lib/src/features/mall/assets/icons/mall.webp
+    - lib/src/features/mall/assets/icons/play_circle.png
+    - lib/src/features/mall/assets/icons/ui_icons/ic_decoration.webp
     - lib/src/features/moment/assets/icons/add_images.png
     - lib/src/features/moment/assets/icons/comment_icon.png
     - lib/src/features/moment/assets/icons/danger_icon.png
