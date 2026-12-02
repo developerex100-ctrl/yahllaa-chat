@@ -460,6 +460,43 @@ flutter:
     - lib/src/features/room/interactions/assets/images/img_1.png
     - lib/src/features/room/interactions/assets/images/img_2.png
     - lib/src/features/room/interactions/assets/images/img_3.png
+    - lib/src/features/themes/assets/header/mico_header.json
+    - lib/src/features/themes/assets/header/nuo_header.webp
+    - lib/src/features/themes/assets/images/email.png
+    - lib/src/features/themes/assets/nav/naddy_discover_active.webp
+    - lib/src/features/themes/assets/nav/naddy_discover_inactive.webp
+    - lib/src/features/themes/assets/nav/naddy_message_active.webp
+    - lib/src/features/themes/assets/nav/naddy_message_inactive.webp
+    - lib/src/features/themes/assets/nav/naddy_mine_active.webp
+    - lib/src/features/themes/assets/nav/naddy_mine_inactive.webp
+    - lib/src/features/themes/assets/nav/naddy_party_active.webp
+    - lib/src/features/themes/assets/nav/naddy_party_inactive.webp
+    - lib/src/features/themes/assets/nav/naddy_reels_active.webp
+    - lib/src/features/themes/assets/nav/naddy_reels_inactive.webp
+    - lib/src/features/themes/assets/nav/nav_audio_active.svg
+    - lib/src/features/themes/assets/nav/nav_audio_inactive.svg
+    - lib/src/features/themes/assets/nav/nav_chat_active.svg
+    - lib/src/features/themes/assets/nav/nav_chat_inactive.svg
+    - lib/src/features/themes/assets/nav/nav_home_active.svg
+    - lib/src/features/themes/assets/nav/nav_home_inactive.svg
+    - lib/src/features/themes/assets/nav/nav_me_active.svg
+    - lib/src/features/themes/assets/nav/nav_me_inactive.svg
+    - lib/src/features/themes/assets/nav/nav_moments_active.svg
+    - lib/src/features/themes/assets/nav/nav_moments_inactive.svg
+    - lib/src/features/themes/assets/nav/nav_reels_active.svg
+    - lib/src/features/themes/assets/nav/nav_reels_inactive.svg
+    - lib/src/features/themes/assets/snapy/main_icon_nav_dynamic_normal.webp
+    - lib/src/features/themes/assets/snapy/main_icon_nav_dynamic_select.webp
+    - lib/src/features/themes/assets/snapy/main_icon_nav_live_normal.webp
+    - lib/src/features/themes/assets/snapy/main_icon_nav_live_select.webp
+    - lib/src/features/themes/assets/snapy/main_icon_nav_me_normal.webp
+    - lib/src/features/themes/assets/snapy/main_icon_nav_me_select.webp
+    - lib/src/features/themes/assets/snapy/main_icon_nav_msg_normal.webp
+    - lib/src/features/themes/assets/snapy/main_icon_nav_msg_select.webp
+    - lib/src/features/themes/assets/snapy/main_icon_nav_party_normal.webp
+    - lib/src/features/themes/assets/snapy/main_icon_nav_party_select.webp
+    - lib/src/features/themes/assets/snapy/main_icon_nav_reels_normal.webp
+    - lib/src/features/themes/assets/snapy/main_icon_nav_reels_select.webp
     - lib/src/features/wallet/assets/icons/coin.png
     - lib/src/features/wallet/assets/icons/diamonds_icon.png
     - lib/src/features/wallet/assets/icons/dimond_icon.png

@@ -14,6 +14,7 @@ import 'package:general/src/features/moment/moment_module.dart';
 import 'package:general/src/features/profile/profile_module.dart';
 import 'package:general/src/features/room/room_module.dart';
 import 'package:general/src/features/setting/setting_module.dart';
+import 'package:general/src/features/themes/themes_module.dart';
 import 'package:general/src/features/user_search/user_search_module.dart';
 import 'package:general/src/features/wallet/wallet_module.dart';
 
@@ -33,6 +34,7 @@ final List<FeatureModule> appModules = [
   MallModule(),
   RoomModule(),
   LayoutModule(),
+  ThemesModule(),
   AnimationPlayerModule(),
   PagModule(),
   PartialBanModule(),
