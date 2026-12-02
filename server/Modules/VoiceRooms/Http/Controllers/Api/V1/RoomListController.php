@@ -24,10 +24,13 @@ class RoomListController extends Controller
 
     public function __construct(
         RoomReads $reads,
-        \Modules\RoomBoom\Domain\Services\RoomBoomPresenter $roomBoomPresenter,
     ) {
         $this->reads = $reads;
-        $this->roomBoomPresenter = $roomBoomPresenter;
+        // Room Boom is a separate paid add-on. The room list and the room detail
+        // must keep working on a server that does not run it, so the presenter is
+        // resolved only when that module is actually installed.
+        $presenter = \Modules\RoomBoom\Domain\Services\RoomBoomPresenter::class;
+        $this->roomBoomPresenter = class_exists($presenter) ? app($presenter) : null;
     }
 
     public function index(Request $request)
@@ -275,12 +278,12 @@ class RoomListController extends Controller
         $room = $this->reads->findAudioRoomUser($owner_id);
         if (!$room) return Common::apiResponse(false, 'No Room Founded');
 
-        $openBoom = $this->roomBoomPresenter->openBoomForRoom($room);
+        $openBoom = $this->roomBoomPresenter?->openBoomForRoom($room);
 
         // Charisma is client-side now: it starts at 0 on room open and lives in
         // seat state, so no initial fetch is shipped here.
         $collections = [
-            'achievements'      => $this->roomBoomPresenter->achievementLevels($owner_id),
+            'achievements'      => $this->roomBoomPresenter?->achievementLevels($owner_id) ?? [],
             'boxes'             => app(\Modules\VoiceRooms\Contracts\RoomBoxPresence::class)->boxesPayload($room->id, Auth::id()),
             'open_boom'       => $openBoom ? new RoomBoomResource($openBoom) : null,
         ];
@@ -297,12 +300,12 @@ class RoomListController extends Controller
         if (!$room) return Common::apiResponse(false, 'No Room Founded');
         $owner_id = $room->uid;
 
-        $openBoom = $this->roomBoomPresenter->openBoomForRoom($room);
+        $openBoom = $this->roomBoomPresenter?->openBoomForRoom($room);
 
         // Charisma is client-side now: it starts at 0 on room open and lives in
         // seat state, so no initial fetch is shipped here.
         $collections = [
-            'achievements'      => $this->roomBoomPresenter->achievementLevels($owner_id),
+            'achievements'      => $this->roomBoomPresenter?->achievementLevels($owner_id) ?? [],
             'boxes'             => app(\Modules\VoiceRooms\Contracts\RoomBoxPresence::class)->boxesPayload($room->id, Auth::id()),
             'open_boom'       => $openBoom ? new RoomBoomResource($openBoom) : null,
         ];
