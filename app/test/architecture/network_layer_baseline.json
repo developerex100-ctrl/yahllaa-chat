@@ -198,6 +198,7 @@
     "dioFactory": 1
   },
   "features/themes": {
+    "dioFactory": 1,
     "emptyCatch": 1
   },
   "features/user_search": {

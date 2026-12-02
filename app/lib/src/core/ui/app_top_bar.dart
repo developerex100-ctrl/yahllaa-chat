@@ -2,6 +2,7 @@ import 'package:general/src/core/base/look.dart';
 import 'package:general/src/core/base/theme_header_arts.dart';
 import 'package:general/src/core/base/theme_palette.dart';
 import 'package:general/src/core/index.dart';
+import 'package:general/src/core/ui/theme_header.dart';
 
 /// What a top bar is painted with while a named theme is chosen: the theme's own header colours (the same ones its home and profile run under the status
 /// bar), held still, with the ink the theme fixed for them, clean (no shadow: the real mico draws its white on the band without one, an exception to 4.5:1 kept on purpose). Null while no theme brings its own (the panel's colours, as every bar always read them).
@@ -69,7 +70,7 @@ class PageHeaderPaint {
 /// The top bar of a page, the one every screen draws: the panel's header colours by default, and while a named theme (mico, snapy, nuo, naqi, asri, zujaji) is chosen
 /// the theme's own header gradient with its ink, so an inner page wears what the home and the profile wear. A screen passes no colour: the title, the leading widget
 /// and the actions are all it says. [fixedDark] is for a screen that is dark in both looks (a player, a camera): the theme does not paint it.
-class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
+class AppTopBar extends StatelessWidget implements PreferredSizeWidget, HasToolbarExtent {
   const AppTopBar({
     super.key,
     this.title,
@@ -99,6 +100,9 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
   final bool fixedDark;
 
   @override
+  double get toolbarExtent => height ?? kToolbarHeight;
+
+  @override
   Size get preferredSize => Size.fromHeight((height ?? kToolbarHeight) + (bottom?.preferredSize.height ?? 0));
 
   static Widget _backChevron(BuildContext context, Color color) => IconButton(
@@ -114,7 +118,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
     final Widget? titleW = titleWidget ??
         (title == null
             ? null
-            : Text(title!, style: (titleStyle ?? context.titleMedium.w600).copyWith(color: ink, fontSize: paint?.titleSize, fontWeight: paint?.titleWeight, shadows: paint != null ? const <Shadow>[] : null)));
+            : Text(title!.tr(), style: (titleStyle ?? context.titleMedium.w600).copyWith(color: ink, fontSize: paint?.titleSize, fontWeight: paint?.titleWeight, shadows: paint != null ? const <Shadow>[] : null)));
     return AppBar(
       toolbarHeight: height,
       backgroundColor: paint != null ? ColorManager.transparent : (fixedDark ? AppRole.fixedDarkBg : AppRole.bar),

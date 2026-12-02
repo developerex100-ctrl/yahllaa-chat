@@ -114,6 +114,10 @@ const _warm = <String, _Warm>{
     decor: 1,
     what: 'value and edge of a stat tile, one colour per tile -> AppRole.accent for all of them; the icon tells them apart',
   ),
+  'features/agency/presentation/search_agency_screen/view/visitor/agency_visitor_view.dart': _Warm(
+    meaning: 7,
+    what: 'approved design, item 56 (Khaled, owner): the gold ring of the agency card and the gold gradient of the letter avatar (3 reads), the podium ring of the star ranking (1st gold, 3rd bronze), the crown over the first star and the rating star'
+  ),
   'features/agency/presentation/ranking/old/old_rank_agency_body.dart': _Warm(
     decor: 4,
     what: 'bgColor argument that OldAgencyRankContainerWidget never reads -> drop the argument and the parameter',

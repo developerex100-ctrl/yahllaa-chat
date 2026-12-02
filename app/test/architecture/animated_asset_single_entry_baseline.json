@@ -1,7 +1,6 @@
 {
  "lib/src/features/achievement/view/components/medal_description_dialog.dart": 1,
  "lib/src/features/agency/presentation/ranking/old/old_top_three_agency_widget.dart": 1,
- "lib/src/features/agency/presentation/search_agency_screen/view/component/item_rank_top_three.dart": 1,
  "lib/src/features/cp/presentation/profile/cp_relation_card.dart": 2,
  "lib/src/features/daily_prize/presentation/view/daily_prize_item.dart": 1,
  "lib/src/features/daily_prize/presentation/view/daily_prize_picked.dart": 1,

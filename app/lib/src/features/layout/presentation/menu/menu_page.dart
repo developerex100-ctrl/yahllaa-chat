@@ -17,6 +17,7 @@ class MenuPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BackgroundImgWidget(
+      headerMode: HeaderMode.main,
       child: Scaffold(
         backgroundColor: BackgroundImgWidget.pageFillUnderHeaderBand(
           ColorManager.transparent,

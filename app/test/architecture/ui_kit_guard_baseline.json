@@ -33,18 +33,17 @@
   },
   "feature:agency": {
    "dialog_widget": 4,
+   "divider": 3,
    "icon_button": 5,
    "raw_fontsize": 12,
-   "raw_gap": 161
+   "raw_gap": 162,
+   "raw_size": 25
   },
   "feature:badges": {
    "scaffold": 1
   },
   "feature:channels": {
    "dialog_widget": 1
-  },
-  "feature:chats": {
-   "scaffold": 1
   },
   "feature:daily_prize": {
    "dialog_widget": 3
@@ -97,7 +96,7 @@
    "dialog_widget": 2,
    "icon_button": 5,
    "raw_gap": 14,
-   "scaffold": 2
+   "scaffold": 1
   },
   "feature:moment": {
    "circle_avatar": 2
@@ -119,11 +118,13 @@
    "icon_button": 1,
    "raw_fontsize": 22,
    "raw_gap": 66,
+   "raw_size": 1,
    "scaffold": 7
   },
   "feature:ranking": {
    "raw_fontsize": 1,
-   "raw_gap": 3
+   "raw_gap": 22,
+   "raw_size": 11
   },
   "feature:reels": {
    "circle_avatar": 2,

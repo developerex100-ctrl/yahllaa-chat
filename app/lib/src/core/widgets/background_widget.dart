@@ -7,12 +7,16 @@ class BackgroundImgWidget extends StatelessWidget {
   final bool? resize;
   final double? bottom;
 
+  /// The big header that melts into the page is for the pages of the bottom tabs only ([HeaderMode.main]); the rest wear the small clean one.
+  final HeaderMode headerMode;
+
   const BackgroundImgWidget({
     required this.child,
     this.bottom,
     this.img,
     super.key,
     this.resize,
+    this.headerMode = HeaderMode.inner,
   });
 
   /// True when the buyer CHOSE the top bar — the seven brand colours, or a
@@ -44,8 +48,8 @@ class BackgroundImgWidget extends StatelessWidget {
   /// ONE place answers this for every such shell. Separate copies of one decision
   /// are how two screens of the same look came to disagree about
   /// `brand_header_bg`.
-  static Widget headerBandIfChosen(Widget child) =>
-      hasChosenHeaderBand ? BackgroundImgWidget(child: child) : child;
+  static Widget headerBandIfChosen(Widget child, {HeaderMode mode = HeaderMode.inner}) =>
+      hasChosenHeaderBand ? BackgroundImgWidget(headerMode: mode, child: child) : child;
 
   /// A page's own fill, or transparent while the band is behind it.
   ///
@@ -78,6 +82,9 @@ class BackgroundImgWidget extends StatelessWidget {
     return _buildDefaultBackground(context);
   }
 
+  Widget _header(BuildContext context) =>
+      headerMode == HeaderMode.main ? ThemeHeader(solidUntil: ThemeHeader.barReach(context)) : ThemeHeader.inner(reach: ThemeHeader.toolbarReach(context));
+
   Widget _buildBodyTheme(BuildContext context) {
     // A panel BODY design paints the page from the app root, so this shell has
     // nothing of its own to draw — but the TOP BAR is a different region with a
@@ -97,7 +104,7 @@ class BackgroundImgWidget extends StatelessWidget {
       backgroundColor: ColorManager.transparent,
       body: Stack(
         children: [
-          Positioned(top: 0, left: 0, right: 0, child: ThemeHeader(solidUntil: ThemeHeader.barReach(context))),
+          Positioned(top: 0, left: 0, right: 0, child: _header(context)),
           ThemeHeaderScope(child: child),
         ],
       ),
@@ -127,7 +134,7 @@ class BackgroundImgWidget extends StatelessWidget {
               child: ImageViewWidget(url: background, height: 220.h, width: ScreenUtil().screenWidth, boxFit: BoxFit.cover),
             ),
           )
-        : ThemeHeader(solidUntil: ThemeHeader.barReach(context));
+        : _header(context);
 
     return Scaffold(
       resizeToAvoidBottomInset: resize ?? true,

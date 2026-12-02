@@ -12,7 +12,6 @@
   "features/family/presentation/manger_family/bloc/manager_family_bloc.dart": 1,
   "features/gift/domain/gift_transport.dart": 1,
   "features/gift/presentation/messages/gift_chat_line.dart": 1,
-  "features/gift/presentation/view/component/gift_banners/gift_banner_widget.dart": 2,
   "features/gift/presentation/view/component/normal_gift/gift_bottom_bar.dart": 3,
   "features/host_level/view/daily_level.dart": 1,
   "features/levels/data/charge_level_model.dart": 1,

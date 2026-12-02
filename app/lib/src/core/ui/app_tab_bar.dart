@@ -582,7 +582,7 @@ class AppTabPages extends StatelessWidget {
 /// end. It is a page header: while a named theme is chosen it wears the theme header gradient with its lit and idle ink (PageHeaderPaint), else fill and ink come from [AppRole.bar] / [AppRole.onBar]; where the accent would not read on the bar (a purple
 /// header) the selected pill uses the bar ink instead. Give it to [AppScaffold.appBar]; pair it with [AppTabPages].
 /// Uses [controller], or the `DefaultTabController` above it.
-class AppTabsAppBar extends StatelessWidget implements PreferredSizeWidget {
+class AppTabsAppBar extends StatelessWidget implements PreferredSizeWidget, HasToolbarExtent {
   const AppTabsAppBar({super.key, required this.tabs, this.controller, this.actions = const [], this.leading, this.onPage = false, this.inset});
 
   /// The space before the pills; null: the kit's small one.
@@ -598,6 +598,9 @@ class AppTabsAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// True when the page behind is painted by something else (an image or gradient body): the bar is then transparent and
   /// the title, pills and icons read as text on the page.
   final bool onPage;
+
+  @override
+  double get toolbarExtent => kToolbarHeight;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);

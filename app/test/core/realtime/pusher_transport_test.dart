@@ -1,18 +1,23 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleState, SizedBox;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:general/src/core/app_settings/remote_app_config.dart';
+import 'package:general/src/core/base/active_sessions.dart';
 import 'package:general/src/core/base/slots.dart';
 import 'package:general/src/core/base/strip_queue.dart';
 import 'package:general/src/core/realtime/ban_subscription.dart';
 import 'package:general/src/core/realtime/pusher_transport.dart';
+import 'package:general/src/core/realtime/realtime_event_handlers.dart';
 import 'package:general/src/core/realtime/realtime_link.dart';
 import 'package:general/src/core/realtime/ticker_subscription.dart';
 import 'package:general/src/core/services/ban_service.dart';
 import 'package:pusher_channels_flutter/pusher_channels_flutter.dart';
+
+import '../../support/ticker_server_payloads.dart';
 
 class _Port implements PusherPort {
   final log = <String>[];
@@ -183,7 +188,7 @@ void main() {
     BanSubscription.detach();
   });
 
-  test('a ticker event with a kind is queued for the strip; one without is dropped', () async {
+  test('a ticker event with a kind is queued for the strip; one with neither a kind nor an event is dropped', () async {
     stripRenderers.register(StripRenderer(id: 'text', builder: (_, __, ___) => const SizedBox()));
     addTearDown(stripRenderers.clear);
     await transport.connect();
@@ -196,6 +201,105 @@ void main() {
     expect(StripQueue.current.value?.kind, 'text');
     expect(StripQueue.waiting, 0);
     TickerSubscription.detach();
+  });
+
+  group('the banners the server sends on the ticker (no kind: the event they carry names the handler)', () {
+    late Map<String, List<dynamic>> handled;
+
+    setUp(() {
+      handled = {};
+      for (final name in ['gift_banner', 'win.lucky.gift.event', 'game.win.event', 'room.comment.event']) {
+        realtimeEventHandlers.register(RealtimeEventHandler(
+          id: name,
+          handle: (p) => (handled[name] ??= []).add(p),
+          sessionIdOf: (p) {
+            if (p is! Map) return null;
+            final c = p['messageContent'];
+            if (c is Map) return c['place_id'] ?? (c['room'] is Map ? c['room']['id'] : null);
+            return p['gift'] is Map ? p['gift']['place_id'] : null;
+          },
+        ));
+      }
+    });
+
+    tearDown(() {
+      TickerSubscription.detach();
+      realtimeEventHandlers.clear();
+      ActiveSessions.clear();
+    });
+
+    Future<void> send(String json) async {
+      port.event(_event('ticker', TickerSubscription.eventName, json));
+      await Future<void>.delayed(Duration.zero);
+    }
+
+    test('each reaches the handler of its event, whole, and nothing goes into the strip line', () async {
+      await transport.connect();
+      TickerSubscription.attach(transport);
+      await Future<void>.delayed(Duration.zero);
+      expect(port.log, contains('subscribe ticker'), reason: 'handlers alone are enough to take the channel');
+
+      await send(TickerServerPayloads.giftOutside);
+      await send(TickerServerPayloads.luckyOutside);
+      await send(TickerServerPayloads.gameOutside);
+      await send(TickerServerPayloads.specialOutside);
+
+      expect(handled['gift_banner'], [jsonDecode(TickerServerPayloads.giftOutside)]);
+      expect(handled['win.lucky.gift.event'], [jsonDecode(TickerServerPayloads.luckyOutside)]);
+      expect(handled['game.win.event'], [jsonDecode(TickerServerPayloads.gameOutside)]);
+      expect(handled['room.comment.event'], [jsonDecode(TickerServerPayloads.specialOutside)]);
+      expect(StripQueue.current.value, isNull);
+    });
+
+    test('inside a session the copy about that session is dropped (the in-session copy shows it), another one is not', () async {
+      var place = '12';
+      ActiveSessions.register(ActiveSession(
+        id: 'probe',
+        isActive: () => true,
+        leave: (_, __) async {},
+        currentId: () => place,
+      ));
+      await transport.connect();
+      TickerSubscription.attach(transport);
+      await Future<void>.delayed(Duration.zero);
+
+      await send(TickerServerPayloads.giftOutside);
+      await send(TickerServerPayloads.luckyOutside);
+      await send(TickerServerPayloads.specialOutside);
+      await send(TickerServerPayloads.gameOutside);
+      expect(handled.keys, ['game.win.event'], reason: 'the three are about place 12; the game names none');
+
+      place = '13';
+      await send(TickerServerPayloads.giftOutside);
+      expect(handled['gift_banner'], hasLength(1));
+    });
+
+    test('an event nobody handles, and an event on another name than Ticker, reach nobody', () async {
+      await transport.connect();
+      TickerSubscription.attach(transport);
+      await Future<void>.delayed(Duration.zero);
+
+      await send('{"event":"nobody"}');
+      await send('{"messageContent":{"event":""}}');
+      port.event(_event('ticker', 'gift_banner', TickerServerPayloads.giftOutside));
+      await Future<void>.delayed(Duration.zero);
+      expect(handled, isEmpty);
+
+      await send('{"kind":"k","id":"k1","event":"gift_banner"}');
+      expect(handled, isEmpty, reason: 'a message with a kind goes to the strip line, not to a handler');
+      expect(StripQueue.current.value?.id, 'k1');
+    });
+
+    test('the event is read at the top first, then in messageContent', () async {
+      await transport.connect();
+      TickerSubscription.attach(transport);
+      await Future<void>.delayed(Duration.zero);
+
+      await send('{"event":"gift_banner","messageContent":{"event":"game.win.event"}}');
+      expect(handled.keys, ['gift_banner']);
+      await send('{"event":"","messageContent":{"event":"game.win.event"}}');
+      expect(handled.keys, ['gift_banner', 'game.win.event']);
+    });
   });
 
   test('a 403 on a channel authorization is not asked again; user_banned stops the connection', () async {

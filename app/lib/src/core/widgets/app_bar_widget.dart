@@ -50,7 +50,8 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (_wearsPageTone) {
+    // Over the app's one header (an AppScaffold with a theme chosen) the bar never has a colour of its own: it is the shared see-through bar whatever a screen asked for.
+    if (_wearsPageTone || ThemeHeaderScope.of(context)) {
       // the ink is the header's, whatever a screen wrote for its own page tone (iconColor and the colour of titleStyle are ignored here)
       final ink = PageHeaderPaint.barInk;
       return AppTopBar(
