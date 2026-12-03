@@ -231,7 +231,9 @@ class RoomSettingsStoreOwnsOnlyItsKeysTest extends TestCase
         preg_match_all('~name="([a-z_]+)"~', $blade, $m);
         // #767: the two mic inputs are drawn by voice_rooms::admin.partials.mic-image from this literal key list
         preg_match_all("~'((?:open|close)_mic_image)' => \[~", $blade, $mic);
-        $posted = array_values(array_unique(array_merge($m[1], $mic[1])));
+        // the default room background (12-02) is drawn by the same partial with a literal `'inputName' => '<key>'`
+        preg_match_all("~'inputName' => '(default_room_background)'~", $blade, $named);
+        $posted = array_values(array_unique(array_merge($m[1], $mic[1], $named[1])));
 
         $owned = array_merge(RoomSettingsController::OWNED_KEYS, RoomSettingsController::FILE_KEYS);
 

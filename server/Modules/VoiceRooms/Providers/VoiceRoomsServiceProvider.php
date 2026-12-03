@@ -611,6 +611,25 @@ class VoiceRoomsServiceProvider extends ServiceProvider
 
             return ['open' => $images['open_mic_image'] ?? '', 'close' => $images['close_mic_image'] ?? ''];
         });
+        // the default background of the rooms in the app-check: the app draws it behind a room that has none of its own (the app listens for this key).
+        // The rooms own the key (owner decision 12-02), also on a server that still holds the room backgrounds add-on from before it moved here (older than
+        // 1.3.21, installed, open or closed): that add-on registered it first, and taking it over after every provider has booted is what keeps the answer
+        // coming from the rooms whatever the order and the add-on's switch (an older add-on that is closed would make the key unanswered).
+        app()->booted(static function (): void {
+            $answer = fn (): string => \Modules\VoiceRooms\Support\DefaultRoomBackground::get();
+            $key = \Modules\VoiceRooms\Support\DefaultRoomBackground::CONFIG_NAME;
+            if (method_exists(\App\Support\VersionPayload::class, 'takeOver')) {
+                \App\Support\VersionPayload::takeOver($key, 'voice_rooms', $answer);
+
+                return;
+            }
+            // a base without takeOver (older than the one that has it): the add-on that registered the key first keeps it, and nothing throws
+            try {
+                \App\Support\VersionPayload::register($key, 'voice_rooms', $answer);
+            } catch (\LogicException $taken) {
+                \Illuminate\Support\Facades\Log::warning('voice_rooms: ' . $taken->getMessage() . ' (the base has no VersionPayload::takeOver; update room_backgrounds to 1.3.21 or later together with voice_rooms)');
+            }
+        });
         // the app-check flag of the room PK switch (#298: room PK and stream PK are two independent switches)
         \App\Support\VersionPayload::register('is_pk_room_active', 'voice_rooms', fn (): bool => (bool) \App\Services\AppFeatureService::isEnable('pk_room'));
         \App\Support\VersionPayload::register('audio_room_enabled', 'voice_rooms', fn (): array => ['enable' => (bool) (\App\Services\SettingsService::getSettingValue('audio_room') ?? true), 'metadata' => ['default_screen' => \App\Services\SettingsService::getSettingValue('default_screen') ?? 'audio_room']]);

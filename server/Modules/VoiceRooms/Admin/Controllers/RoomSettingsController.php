@@ -42,7 +42,10 @@ class RoomSettingsController extends Controller
         'special_message_coin', 'max_room_admin', 'show_room', 'new_room_days',
     ];
 
-    public const FILE_KEYS = ['open_mic_image', 'close_mic_image'];
+    public const FILE_KEYS = ['open_mic_image', 'close_mic_image', 'default_room_background'];
+
+    /** the biggest picture each file key takes, in KB (the default background is a full-screen picture: 8 MB, as it always was) */
+    private const FILE_MAX_KB = ['default_room_background' => 8192];
 
     /**
      * What each owned key may hold, checked before anything is uploaded or written (#594). The values
@@ -123,7 +126,7 @@ class RoomSettingsController extends Controller
     }
 
     /** the tabs of this page, by id: a section id an add-on cannot take (it would open or hide a tab of the page itself) */
-    public const OWN_TAB_IDS = ['PaidRoom', 'additional_settings', 'admin_settings', 'show_room', 'microphone_settings', 'room_modes', 'utd_stream', 'room_addons'];
+    public const OWN_TAB_IDS = ['PaidRoom', 'additional_settings', 'admin_settings', 'show_room', 'microphone_settings', 'room_background', 'room_modes', 'utd_stream', 'room_addons'];
 
     /**
      * The sections add-ons put on this page (`room_settings.section`, PanelSlots): each is a tab after the page's own, drawn from the view the add-on
@@ -430,6 +433,11 @@ class RoomSettingsController extends Controller
             Config::where('name', $field)->delete();
             $this->deleteUploadIfUnshared($path);
         });
+        if ($field === \Modules\VoiceRooms\Support\DefaultRoomBackground::CONFIG_NAME) {
+            // a builder delete fires no model event: the configs cache and the rooms' cache of the default are dropped here
+            \Illuminate\Support\Facades\Cache::forget('all_configs');
+            \Modules\VoiceRooms\Support\DefaultRoomBackground::forget();
+        }
         admin_toastr(__('The picture is back to the default.'), 'success');
 
         return back();
@@ -509,10 +517,9 @@ class RoomSettingsController extends Controller
         $this->validateValues($request);
 
         $request->validate(
-            array_fill_keys(
-                $fileFields,
-                ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:5120']
-            )
+            collect($fileFields)->mapWithKeys(fn (string $field) => [
+                $field => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:' . (self::FILE_MAX_KB[$field] ?? 5120)],
+            ])->all()
         );
 
         foreach ($fileFields as $field) {

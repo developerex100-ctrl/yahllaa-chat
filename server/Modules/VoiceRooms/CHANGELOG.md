@@ -1,5 +1,11 @@
 # Changelog: voice_rooms
 
+## [1.5.205] - 2026-12-02
+- The rooms have a default background of their own (owner decision 12-02): a picture that ships with the rooms (`images/room-defaults/background.webp`, purple, Khaled; the dark indigo one is kept as a ready picture to upload: `images/room-ready/background_indigo.webp`), and the admin's own in Room Settings > **Room background** (upload, and "back to default"), with no store and no add-on. A room that has none of its own opens with it; it is also in the app-check (`default_room_background`), which the rooms register themselves after every provider has booted. What an admin already uploaded through the room backgrounds add-on is the same `default_room_background` row: it stays and is read as it is (no data moves).
+- The rooms own the app-check key `default_room_background`, also when an older room backgrounds add-on (before 1.3.21), open or closed, registered it first: the rooms take it over after every provider has booted (`VersionPayload::takeOver`, a request to the base; a base without it leaves the key to the add-on and writes a warning, as before). The shared cache keeps only what the admin set; the address of the shipped picture is built at each read.
+- The complete fix of the default background needs a base with `VersionPayload::takeOver` (base 1.1.2): the rooms take the app-check key over from an older room backgrounds add-on with it. On an older base the rooms keep the old behaviour (they leave the key to the add-on and write a warning in the log): if the add-on 1.3.20 is installed there (closed, as on a fresh install), the cold start carries no default background and the rooms stay without one until that add-on is updated to 1.3.21 or removed (the rooms themselves still answer it in every room list and entrance). `room_backgrounds` 1.3.21 leaves the key to the rooms when they are 1.5.205 or newer and answers it itself when they are older (tested both ways).
+- The empty seat has a light ring inside a dark one, so it shows on a light and on a dark room (app).
+
 ## [1.5.204] - 2026-12-02
 - App: the audio room's tools sheet has a tile for the lucky box (it opens the box page with the room's id; owner decision of 12-01: the box shows inside the room). It is drawn only while the lucky box feature is open. No server change.
 

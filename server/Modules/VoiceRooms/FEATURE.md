@@ -119,6 +119,7 @@ class RoomModeCpServiceProvider extends ServiceProvider
 - **إعدادات الغرف** (جدول `configs`، شاشة «Room Settings»، المفاتيح بس هي اللي في `RoomSettingsController::OWNED_KEYS`، أي مفتاح غيرها بيتـرفض 422):
   - `paid_room` و`paid_room_amount`: الغرفة المدفوعة وسعرها.
   - (سعر رفع الخلفية ومدتها بقوا في إضافة الخلفيات، شاشتها وراوتها؛ الغرف ما بتحفظهمش.)
+  - **الخلفية الافتراضية للغرف (من 1.5.205):** تاب «Room background» في إعدادات الغرف (نفس خانة `default_room_background` في `configs`، رفع وزرار «Back to default» بمسار `reset-mic-image`)، وصورة جاية مع الغرف `images/room-defaults/background.webp`؛ `DefaultRoomBackground::get()` مابترجعش null. مفتاح app-check `default_room_background` بتسجّله الغرف بعد إقلاع كل المزوّدين (ومعاه حارس: لو إضافة الخلفيات الأقدم من 1.3.21 سجّلته قبل كده، الغرف مابترميش).
   - `room_rule` و`room_rule_en`: نص قواعد الغرفة. `pk_background`: خلفية الـPK.
   - `private_comment_price` (1 فأكتر): سعر التعليق الخاص. `total_gift_price` (الافتراضي 2000): حد سعر الهدية اللي من عنده بتظهر بانر «هدية غالية» في الغرفة (`GiftLogService`). `special_message_coin`: سعر الرسالة المميزة (إضافة `special_message`، `SpecialMessageService`، 0 = مجاني).
   - `max_room_admin` (1 إلى 100): أقصى عدد مشرفين. `show_room`: عرض الغرف كشبكة (`is_show_grid_view` في `VersionController`).

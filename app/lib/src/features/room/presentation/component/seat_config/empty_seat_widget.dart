@@ -16,6 +16,14 @@ abstract final class EmptySeatStrings {
   static const String host = "Host";
 }
 
+/// The width of the two rings around an empty seat (dp).
+abstract final class EmptySeatRing {
+  const EmptySeatRing._();
+
+  static const double inner = 1.0;
+  static const double outer = 1.5;
+}
+
 class EmptySeat extends StatelessWidget {
   final int index;
 
@@ -54,23 +62,29 @@ class EmptySeat extends StatelessWidget {
           face = f.builder.face(context, index);
           if (face != null) break;
         }
-        face ??= Container(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: ColorManager.onDark.withValues(alpha: 0.4),
-          ),
-          child: ValueListenableBuilder<int>(
-            valueListenable: MicImageStore.roomSeatRevision,
-            builder: (context, _, __) {
-              final path = MicImageStore.seatPathFor(MicSide.open);
-              return path != null
+        face ??= ValueListenableBuilder<int>(
+          valueListenable: MicImageStore.roomSeatRevision,
+          builder: (context, _, __) {
+            final path = MicImageStore.seatPathFor(MicSide.open);
+            // The seat picture that ships with the app is a see-through white: on a light room colour it vanished, so it wears a light ring inside a dark one
+            // (it reads on a light and on a dark background). A picture the owner chose has its own design and its own frame: no ring on it.
+            final ring = path == null;
+            return Container(
+              key: const ValueKey('emptySeatFace'),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: ColorManager.onDark.withValues(alpha: 0.4),
+                border: ring ? Border.all(color: ColorManager.onDark.withValues(alpha: 0.9), width: EmptySeatRing.inner) : null,
+                boxShadow: ring ? [BoxShadow(color: ColorManager.black.withValues(alpha: 0.5), spreadRadius: EmptySeatRing.outer)] : null,
+              ),
+              child: path != null
                   ? Image.file(File(path), fit: BoxFit.cover)
                   : Image.asset(
                       RoomAssets.seat,
                       color: ColorManager.onDark.withValues(alpha: 0.5),
-                    );
-            },
-          ),
+                    ),
+            );
+          },
         );
         return SeatFaceWithIndex(
           metrics: m,

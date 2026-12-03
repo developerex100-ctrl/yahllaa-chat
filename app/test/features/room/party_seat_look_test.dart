@@ -388,9 +388,10 @@ void main() {
     });
   });
 
-  // the room is always a dark scene (the owner's rule): the goldens are drawn on it only
-  for (final light in [false]) {
+  // the room is a dark scene in the owner's rule, but a room with no picture takes the colour of a light theme (a developer's report, 12-02): the light one is drawn left-to-right to hold the ring of the empty chair
+  for (final light in [false, true]) {
     for (final dir in [TextDirection.ltr, TextDirection.rtl]) {
+      if (light && dir == TextDirection.rtl) continue;
       final name = '${light ? 'light' : 'dark'}_${dir == TextDirection.ltr ? 'ltr' : 'rtl'}';
       testWidgets('golden: the party seats, $name room, 360 wide (host chair, owner, admin muted, member, locked, empty)', (tester) async {
         await tester.runAsync(() async {

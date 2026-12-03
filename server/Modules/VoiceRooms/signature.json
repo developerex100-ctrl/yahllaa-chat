@@ -2,8 +2,8 @@
     "version": 1,
     "slug": "voice_rooms",
     "module": "VoiceRooms",
-    "feature_version": "1.5.204",
-    "sha256": "0e5b43c8ec4b2b8b8c49eec43d9346d01b0b0b76353b8136ff9e5fa9f8fe1fab",
+    "feature_version": "1.5.205",
+    "sha256": "a03af5fb3e58f041aa497bd5c839a16db3508a78d3e4c8ab5ebb14fec0b5726c",
     "releases": {
         "1.1.2": "8ff8c2a226ca59ff6fbb75f01a7a521f40c3b04a3b5d4d88b00cad9c1438d55f",
         "1.3.4": "c35c5b3ba0f8ef83596cffa315d28c6177fab8dd782f769a8dd7962a0f6fb89e",
@@ -282,7 +282,8 @@
         "1.5.200": "11f1a59a3af27158523938b6092cf7c4bbfd8585679e311dda5be784ee76ec4e",
         "1.5.201": "99ed115a0c39103dc7c86d09ae049fac05c107a21b3e2460eaa5224c68edd161",
         "1.5.202": "5d77fb7aa2c3b538c653c19c831077609c8d2855b9a3698135ab22340e7d6ede",
-        "1.5.204": "0e5b43c8ec4b2b8b8c49eec43d9346d01b0b0b76353b8136ff9e5fa9f8fe1fab"
+        "1.5.204": "0e5b43c8ec4b2b8b8c49eec43d9346d01b0b0b76353b8136ff9e5fa9f8fe1fab",
+        "1.5.205": "a03af5fb3e58f041aa497bd5c839a16db3508a78d3e4c8ab5ebb14fec0b5726c"
     },
     "changelog": {
         "1.1.2": "cf50942b92ab1663524a8dea64d1bd6c3820a59a0fec948746bd4a3ee2a072ce",
@@ -559,8 +560,9 @@
         "1.5.200": "7eb15197dd4c353d07a3834c6e977cdafedb3649472531263d101b4ea6c04ef4",
         "1.5.201": "c0e30bc68bb4ef1b397cc4c1aac79f973695eedbb647c250718a761fb2d311f7",
         "1.5.202": "4db9a986f17cc3e5726a1173e1db77c5d30c9cb7467db7bc252a3e30679dd268",
-        "1.5.204": "8f42f9859cc62daf01f493d29ae53059fd6f81dc6d341780e80d8c1d0b66eb51"
+        "1.5.204": "8f42f9859cc62daf01f493d29ae53059fd6f81dc6d341780e80d8c1d0b66eb51",
+        "1.5.205": "d9b48188a6690ca56ce1cce6b98295d3a4697c3efc8b9356fc5fc229a3437611"
     },
     "key_id": "ce76393fa901c372",
-    "signature": "5ZbBmZmLM73GyKNRCl26ILdVMWEW3ncY3UDMrAMvnNJM1K8TjD9Kajz9SobAhAydylP39fctP4JFPyvxqkpaBw=="
+    "signature": "DBBaOP3iG9VfBT6xYpib05SaL8zqhQa0MknvVj9k5pfVjFZq6hNPriKXWbMa0U2KO5mvJxmxy1DBOB6Xx8UuBQ=="
 }

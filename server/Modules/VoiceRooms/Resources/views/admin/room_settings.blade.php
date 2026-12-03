@@ -7,6 +7,7 @@
         'admin_settings' => __('Admin settings'),
         'show_room' => __('show rooms'),
         'microphone_settings' => __('Microphone settings'),
+        'room_background' => __('Room background'),
         'room_modes' => __('Room Modes'),
         'utd_stream' => __('Engine (UTD Stream)'),
     ];
@@ -118,6 +119,29 @@
         </form>
         <form id="reset-open_mic_image" action="{{ route('admin.room-settings.reset-mic-image') }}" method="POST" hidden>@csrf<input type="hidden" name="field" value="open_mic_image"></form>
         <form id="reset-close_mic_image" action="{{ route('admin.room-settings.reset-mic-image') }}" method="POST" hidden>@csrf<input type="hidden" name="field" value="close_mic_image"></form>
+    </div>
+
+    {{-- ═════════════ Room background (the default one: no add-on needed) ═════════════ --}}
+    <div id="room_background" role="tabpanel" @if ($firstTab !== 'room_background') hidden @endif>
+        <form action="{{ $store }}" method="POST" enctype="multipart/form-data">
+            @csrf
+            <x-panel.form-section :title="__('Room background')" :description="__('The picture behind a room that has no background of its own. It is also what the room opens with when the store is not installed.')" :columns="1">
+                <div class="pnl-imgslots">
+                    @include('voice_rooms::admin.partials.mic-image', [
+                        'label' => __('Default room background'),
+                        'srLabel' => __('Default room background'),
+                        'inputName' => 'default_room_background',
+                        'previewKey' => 'default_room_background',
+                        'current' => $settings['default_room_background'] ?? null,
+                        'defaultUrl' => \Modules\VoiceRooms\Support\DefaultRoomBackground::shipped(),
+                        'resetFormId' => 'reset-default_room_background',
+                        'hint' => __('Upload a picture (JPG, PNG or WEBP, up to 8 MB).'),
+                    ])
+                </div>
+                <x-slot:foot><button type="submit" class="pnl-btn pnl-btn--primary">{{ __('save') }}</button></x-slot:foot>
+            </x-panel.form-section>
+        </form>
+        <form id="reset-default_room_background" action="{{ route('admin.room-settings.reset-mic-image') }}" method="POST" hidden>@csrf<input type="hidden" name="field" value="default_room_background"></form>
     </div>
 
     {{-- ═════════════ Engine ═════════════ --}}

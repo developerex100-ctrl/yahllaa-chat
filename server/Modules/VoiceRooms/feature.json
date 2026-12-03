@@ -2,7 +2,7 @@
     "contract": "2.1",
     "slug": "voice_rooms",
     "kind": "feature",
-    "version": "1.5.204",
+    "version": "1.5.205",
     "name": {
         "key": "voice_rooms::feature.name"
     },
