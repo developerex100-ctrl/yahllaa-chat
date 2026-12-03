@@ -8,6 +8,7 @@ import 'package:general/src/core/index.dart';
 import 'package:general/src/core/entities/user_entity.dart';
 import 'package:general/src/features/profile/presentation/profile/view/page/user_profile/widget/user_images_carousel.dart';
 import 'package:general/src/features/profile/presentation/common/profile_image_sizes.dart';
+import 'package:general/src/features/profile/presentation/common/profile_avatar_overlay_metrics.dart';
 import 'package:general/src/features/profile/presentation/common/profile_full_cover.dart';
 
 /// Header: Cover photo + Avatar with frame + Name + badges + ID + tags
@@ -72,9 +73,13 @@ class VisitorProfileHeader extends StatelessWidget {
                         final badges = ProfileAvatarMarks.entries();
                         final extraWidth = ProfileAvatarMarks.extraWidth(badges);
 
+                        // The block is as big as the frame art it holds, so the
+                        // ring never hangs past the row into the counters below.
+                        final double avatarSize = 44.h;
+                        final double frameSize = ProfileAvatarOverlayMetrics.overlayFor(avatarSize);
                         return SizedBox(
-                          width: 100.w + extraWidth,
-                          height: 100.h,
+                          width: frameSize + extraWidth,
+                          height: frameSize,
                           child: Stack(
                             clipBehavior: Clip.none,
                             children: [
@@ -90,8 +95,8 @@ class VisitorProfileHeader extends StatelessWidget {
                                       ? UserImage(
                                           image: user?.profile?.image ?? '',
                                           displayName: user?.name,
-                                          imageSize: 50.h,
-                                          overlaySize: 100.w,
+                                          imageSize: avatarSize,
+                                          overlaySize: frameSize,
                                           overlay: ProfileAvatarOverlay.of(user?.extras)?.url,
                                           overlayType: ProfileAvatarOverlay.of(user?.extras)?.type,
                                           boxFit: BoxFit.cover,
