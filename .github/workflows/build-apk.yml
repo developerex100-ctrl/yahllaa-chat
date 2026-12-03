@@ -125,7 +125,10 @@ jobs:
       - name: Build APK
         working-directory: app
         run: |
+          # arm64 only: every phone that installs this app is 64-bit, and the
+          # fat APK carried three copies of the Flutter engine for nothing.
           flutter build apk --"$BUILD_KIND" \
+            --target-platform android-arm64 \
             --dart-define=API_BASE_URL="$API_BASE_URL" \
             --dart-define=APP_BRAND_NAME="$APP_BRAND_NAME"
           df -h /
