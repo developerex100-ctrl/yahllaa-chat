@@ -19,6 +19,12 @@ class AppUpdateService {
   /// the check is skipped.
   static const int build = int.fromEnvironment('APP_BUILD', defaultValue: 0);
 
+  /// The switch that removes this feature from a build. The Play Store handles
+  /// updates itself and refuses an app that installs packages on its own, so a
+  /// Play build is made with `--dart-define=IN_APP_UPDATE=false` and carries no
+  /// dialog, no download and no install hand-off.
+  static const bool enabled = bool.fromEnvironment('IN_APP_UPDATE', defaultValue: true);
+
   /// One check per app start: a second one after the user said "later" would
   /// only nag.
   static bool _asked = false;
@@ -37,7 +43,7 @@ class AppUpdateService {
   /// Reads the version file and shows the dialog when the page holds a newer
   /// build. Silent on every failure: an update check must never block the app.
   static Future<void> checkAndPrompt(BuildContext context) async {
-    if (_asked || build <= 0) return;
+    if (!enabled || _asked || build <= 0) return;
     _asked = true;
 
     final Map<String, dynamic> info;
