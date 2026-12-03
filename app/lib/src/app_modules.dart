@@ -3,6 +3,7 @@ import 'package:general/src/core/base/feature_module.dart';
 import 'package:general/src/components/discover/discover_module.dart';
 import 'package:general/src/components/partial_ban/partial_ban_module.dart';
 import 'package:general/src/components/web_view/web_view_module.dart';
+import 'package:general/src/features/advanced_login/advanced_login_module.dart';
 import 'package:general/src/features/animated_media/animation_player_module.dart';
 import 'package:general/src/features/animated_media/pag/pag_module.dart';
 import 'package:general/src/features/auth/auth_module.dart';
@@ -34,6 +35,7 @@ import 'package:general/src/features/wallet/wallet_module.dart';
 /// a feature that is not listed is not part of the app.
 final List<FeatureModule> appModules = [
   AuthModule(),
+  AdvancedLoginModule(),
   ProfileModule(),
   LevelsModule(),
   DailyPrizeModule(),

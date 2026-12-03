@@ -161,6 +161,12 @@ dependencies:
   # Vap2 video effects
   flutter_vap2: ^2.0.1
   flutter_video_thumbnail_plus: ^1.0.5
+  # Social sign-in by the platform's page in the browser (Facebook, TikTok, X, Snapchat)
+  flutter_web_auth_2: ^4.1.0
+  # Google sign-in
+  google_sign_in: ^6.2.1
+  # HTTP requests (Google profile)
+  http: ^1.2.2
   # Image decoding for the alpha cache
   image: ^4.10.1
   # Crop a photo in the preview (its crop screen is the UCropActivity the profile's native.yaml declares)
@@ -290,6 +296,8 @@ flutter:
     - lib/src/components/board_standing/assets/icons/podium_first.png
     - lib/src/components/board_standing/assets/icons/podium_second.png
     - lib/src/components/board_standing/assets/icons/podium_third.png
+    - lib/src/features/advanced_login/assets/icons/google_account.png
+    - lib/src/features/advanced_login/assets/icons/google_intro.png
     - lib/src/features/chats/assets/icons/chats.webp
     - lib/src/features/chats/assets/sounds/chat_notification.wav
     - lib/src/features/daily_prize/assets/icons/daily_prize.webp
