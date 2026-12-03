@@ -9,6 +9,8 @@ import 'package:general/src/features/auth/auth_module.dart';
 import 'package:general/src/features/banners/banners_module.dart';
 import 'package:general/src/features/chats/chats_module.dart';
 import 'package:general/src/features/daily_prize/daily_prize_module.dart';
+import 'package:general/src/features/games/games_module.dart';
+import 'package:general/src/features/games_utd/games_utd_module.dart';
 import 'package:general/src/features/gift/gift_module.dart';
 import 'package:general/src/features/layout/layout_module.dart';
 import 'package:general/src/features/levels/levels_module.dart';
@@ -38,6 +40,8 @@ final List<FeatureModule> appModules = [
   ChatsModule(),
   MessagesModule(),
   SettingModule(),
+  GamesModule(),
+  GamesUtdModule(),
   GiftModule(),
   MomentModule(),
   WalletModule(),

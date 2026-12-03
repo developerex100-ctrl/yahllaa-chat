@@ -1,0 +1,191 @@
+{
+  "slug": "games",
+  "feature_slug": "games",
+  "kind": "feature",
+  "addon_of": [],
+  "requires": [],
+  "in_progress": false,
+  "sort": 40,
+  "t": {
+    "en": {
+      "name": "Games",
+      "summary": "A games tab in your app, with a catalogue you control and rules for who can see it.",
+      "what": [
+        "Users get a Games tab showing the games you chose to publish, each with its name, picture and link.",
+        "You fill the catalogue from the dashboard: import games from a JSON link or pasted text, or add them by hand, and switch each game on or off.",
+        "You decide who sees games: hosts, charging agents, users who topped up a minimum amount, VIP members, or users above a sender level. You can also force games on or off for a single user.",
+        "The dashboard shows daily and detailed player reports (wins, losses and the app's profit per round). The home page can show today's top three winners."
+      ],
+      "addons": [
+        "UTD Games with coins: lets users actually play the games with their wallet coins, and adds the big-win banner."
+      ],
+      "deps": "Users (the visibility rules read recharge totals, VIP and sender level). Without the UTD Games add-on, the catalogue and the games tab appear but no game opens.",
+      "remove": "Disable the feature in the base with one command (shown on this page). The games menu and screens disappear, while the catalogue and all play history are kept. Remove it after any running round has finished."
+    },
+    "ar": {
+      "name": "الألعاب",
+      "summary": "تاب ألعاب في تطبيقك، بكتالوج إنت اللي بتتحكم فيه وقواعد لمين يشوفها.",
+      "what": [
+        "المستخدمين بيلاقوا تاب «الألعاب»، فيه الألعاب اللي إنت اخترت تنشرها، كل لعبة باسمها وصورتها ورابطها.",
+        "إنت بتملّى الكتالوج من اللوحة: تستورد ألعاب من رابط JSON أو من نص تلزقه، أو تضيفها بإيدك، وتشغّل أو توقّف كل لعبة.",
+        "إنت اللي بتحدد مين يشوف الألعاب: المضيفين، وكلاء الشحن، اللي شحنوا حد أدنى، أعضاء VIP، أو اللي مستوى إرسالهم فوق رقم معين. وتقدر تفتح أو تقفل الألعاب لمستخدم بعينه.",
+        "اللوحة بتعرض تقارير اللاعبين اليومية والتفصيلية (ربح وخسارة وربح التطبيق في كل جولة). والصفحة الرئيسية ممكن تعرض أكبر 3 رابحين النهارده."
+      ],
+      "addons": [
+        "ألعاب UTD Games بالكوينز: بتخلّي المستخدمين يلعبوا الألعاب فعلًا بكوينز المحفظة، وبتضيف بانر الفوز الكبير."
+      ],
+      "deps": "المستخدمين (قواعد الظهور بتقرا إجمالي الشحن والـVIP ومستوى الإرسال). من غير إضافة UTD Games الكتالوج وتاب الألعاب بيظهروا لكن مفيش لعبة بتتفتح.",
+      "remove": "بتوقّف الميزة من البيس بأمر واحد (موضّح في الصفحة). منيو وشاشات الألعاب بتختفي، والكتالوج وكل سجل اللعب بيفضلوا. شيلها بعد ما أي جولة شغّالة تخلص."
+    },
+    "fr": {
+      "name": "Jeux",
+      "summary": "Un onglet Jeux dans votre application, avec un catalogue que vous gérez et des règles pour savoir qui le voit.",
+      "what": [
+        "Les utilisateurs disposent d'un onglet Jeux et d'un panneau de jeux dans les salons vocaux, avec les jeux que vous avez choisi de publier, chacun avec son nom, son image et son lien.",
+        "Vous remplissez le catalogue depuis le tableau de bord : importez des jeux depuis un lien JSON ou un texte collé, ou ajoutez-les à la main, et activez ou désactivez chaque jeu.",
+        "Vous décidez qui voit les jeux : les hôtes, les agents de recharge, les utilisateurs ayant rechargé un montant minimum, les membres VIP ou ceux dépassant un niveau d'envoi. Vous pouvez aussi forcer l'affichage ou le masquage pour un utilisateur précis.",
+        "Le tableau de bord affiche des rapports de joueurs quotidiens et détaillés (gains, pertes et profit de l'application par manche). La page d'accueil peut montrer les trois plus gros gagnants du jour."
+      ],
+      "addons": [
+        "UTD Games avec pièces : permet aux utilisateurs de vraiment jouer avec les pièces de leur portefeuille et ajoute la bannière de gros gain."
+      ],
+      "deps": "Les utilisateurs (les règles de visibilité lisent le total des recharges, le VIP et le niveau d'envoi). Sans l'extension UTD Games, le catalogue et l'onglet apparaissent mais aucun jeu ne s'ouvre.",
+      "remove": "Désactivez la fonctionnalité dans la base avec une seule commande (indiquée sur cette page). Le menu et les écrans des jeux disparaissent, tandis que le catalogue et tout l'historique de jeu sont conservés. Retirez-la après la fin des manches en cours."
+    },
+    "hi": {
+      "name": "गेम्स",
+      "summary": "आपके ऐप में गेम्स टैब, ऐसा कैटलॉग जिसे आप नियंत्रित करते हैं, और कौन देखे इसके नियम।",
+      "what": [
+        "यूज़र्स को वॉइस रूम के अंदर गेम्स टैब और गेम्स पैनल मिलता है, जिसमें वही गेम्स दिखते हैं जिन्हें आपने प्रकाशित किया है, हर गेम अपने नाम, तस्वीर और लिंक के साथ।",
+        "आप डैशबोर्ड से कैटलॉग भरते हैं: JSON लिंक या पेस्ट किए टेक्स्ट से गेम्स इम्पोर्ट करें, या हाथ से जोड़ें, और हर गेम को चालू या बंद करें।",
+        "गेम्स कौन देखे यह आप तय करते हैं: होस्ट, चार्जिंग एजेंट, न्यूनतम राशि टॉप-अप करने वाले, VIP सदस्य, या एक तय सेंडर लेवल से ऊपर के यूज़र। किसी एक यूज़र के लिए गेम्स ज़बरदस्ती चालू या बंद भी कर सकते हैं।",
+        "डैशबोर्ड में रोज़ाना और विस्तृत प्लेयर रिपोर्ट दिखती हैं (हर राउंड में जीत, हार और ऐप का मुनाफ़ा)। होम पेज आज के शीर्ष तीन विजेता दिखा सकता है।"
+      ],
+      "addons": [
+        "कॉइन्स वाले UTD Games: यूज़र्स को वॉलेट के कॉइन्स से सच में गेम खेलने देता है और बड़ी जीत का बैनर जोड़ता है।"
+      ],
+      "deps": "यूज़र्स (दिखने के नियम टॉप-अप कुल, VIP और सेंडर लेवल पढ़ते हैं)। UTD Games ऐड-ऑन के बिना कैटलॉग और गेम्स टैब दिखते हैं, पर कोई गेम नहीं खुलता।",
+      "remove": "बेस में एक कमांड से फ़ीचर बंद करें (इसी पेज पर दिखाई गई है)। गेम्स का मेन्यू और स्क्रीन गायब हो जाते हैं, जबकि कैटलॉग और पूरा खेल इतिहास सुरक्षित रहता है। चल रहे राउंड खत्म होने के बाद ही हटाएँ।"
+    },
+    "bn": {
+      "name": "গেমস",
+      "summary": "আপনার অ্যাপে গেমস ট্যাব, আপনার নিয়ন্ত্রিত ক্যাটালগ, এবং কে দেখবে তার নিয়ম।",
+      "what": [
+        "ইউজাররা ভয়েস রুমের ভেতরে একটি গেমস ট্যাব ও গেমস প্যানেল পায়, যেখানে আপনার প্রকাশ করা গেমগুলো দেখা যায়, প্রতিটির নাম, ছবি ও লিংকসহ।",
+        "আপনি ড্যাশবোর্ড থেকে ক্যাটালগ ভরেন: JSON লিংক বা পেস্ট করা টেক্সট থেকে গেম ইমপোর্ট করুন, অথবা হাতে যোগ করুন, এবং প্রতিটি গেম চালু বা বন্ধ করুন।",
+        "কে গেম দেখবে তা আপনি ঠিক করেন: হোস্ট, চার্জিং এজেন্ট, ন্যূনতম পরিমাণ টপ-আপ করা ইউজার, VIP সদস্য, বা নির্দিষ্ট সেন্ডার লেভেলের ওপরের ইউজার। নির্দিষ্ট একজন ইউজারের জন্য গেম জোর করে চালু বা বন্ধও করা যায়।",
+        "ড্যাশবোর্ডে দৈনিক ও বিস্তারিত প্লেয়ার রিপোর্ট দেখা যায় (প্রতি রাউন্ডে জয়, পরাজয় ও অ্যাপের লাভ)। হোম পেজে আজকের সেরা তিন বিজয়ী দেখানো যায়।"
+      ],
+      "addons": [
+        "কয়েনসহ UTD Games: ইউজাররা ওয়ালেটের কয়েন দিয়ে সত্যিই গেম খেলতে পারে এবং বড় জয়ের ব্যানার যোগ হয়।"
+      ],
+      "deps": "ইউজার (দেখানোর নিয়ম টপ-আপের মোট, VIP ও সেন্ডার লেভেল পড়ে)। UTD Games অ্যাড-অন ছাড়া ক্যাটালগ ও গেমস ট্যাব দেখা যায়, কিন্তু কোনো গেম খোলে না।",
+      "remove": "বেসে একটি কমান্ডে ফিচারটি বন্ধ করুন (এই পেজেই দেখানো আছে)। গেমসের মেনু ও স্ক্রিন মিলিয়ে যায়, কিন্তু ক্যাটালগ ও পুরো খেলার ইতিহাস থেকে যায়। চলমান রাউন্ড শেষ হওয়ার পর সরান।"
+    },
+    "ur": {
+      "name": "گیمز",
+      "summary": "آپ کی ایپ میں گیمز ٹیب، ایسا کیٹلاگ جو آپ کے کنٹرول میں ہے، اور یہ طے کرنے کے اصول کہ کون دیکھے۔",
+      "what": [
+        "صارفین کو وائس رومز کے اندر گیمز ٹیب اور گیمز پینل ملتا ہے، جس میں وہ گیمز نظر آتے ہیں جو آپ نے شائع کیے ہیں، ہر گیم اپنے نام، تصویر اور لنک کے ساتھ۔",
+        "آپ ڈیش بورڈ سے کیٹلاگ بھرتے ہیں: JSON لنک یا پیسٹ کیے گئے متن سے گیمز امپورٹ کریں، یا ہاتھ سے شامل کریں، اور ہر گیم کو آن یا آف کریں۔",
+        "گیمز کون دیکھے یہ آپ طے کرتے ہیں: ہوسٹ، چارجنگ ایجنٹ، کم از کم رقم ٹاپ اپ کرنے والے، VIP ممبران، یا ایک مقررہ سینڈر لیول سے اوپر کے صارفین۔ کسی ایک صارف کے لیے گیمز زبردستی آن یا آف بھی کیے جا سکتے ہیں۔",
+        "ڈیش بورڈ روزانہ اور تفصیلی پلیئر رپورٹس دکھاتا ہے (ہر راؤنڈ میں جیت، ہار اور ایپ کا منافع)۔ ہوم پیج آج کے سرفہرست تین فاتحین دکھا سکتا ہے۔"
+      ],
+      "addons": [
+        "کوائنز کے ساتھ UTD Games: صارفین کو والیٹ کے کوائنز سے واقعی گیمز کھیلنے دیتا ہے اور بڑی جیت کا بینر شامل کرتا ہے۔"
+      ],
+      "deps": "صارفین (ظاہر ہونے کے اصول ٹاپ اپ کا کل، VIP اور سینڈر لیول پڑھتے ہیں)۔ UTD Games ایڈ آن کے بغیر کیٹلاگ اور گیمز ٹیب نظر آتے ہیں مگر کوئی گیم نہیں کھلتا۔",
+      "remove": "بیس میں ایک کمانڈ سے فیچر بند کریں (اسی صفحے پر دکھائی گئی ہے)۔ گیمز کا مینو اور اسکرینیں غائب ہو جاتی ہیں، جبکہ کیٹلاگ اور کھیل کی پوری تاریخ محفوظ رہتی ہے۔ چلتے ہوئے راؤنڈ ختم ہونے کے بعد ہٹائیں۔"
+    },
+    "tr": {
+      "name": "Oyunlar",
+      "summary": "Uygulamanızda bir Oyunlar sekmesi, sizin yönettiğiniz bir katalog ve kimin göreceğine dair kurallar.",
+      "what": [
+        "Kullanıcılar sesli odaların içinde bir Oyunlar sekmesi ve oyun paneli görür; burada yayınlamayı seçtiğiniz oyunlar adı, resmi ve bağlantısıyla listelenir.",
+        "Kataloğu panelden doldurursunuz: oyunları bir JSON bağlantısından ya da yapıştırılan metinden içe aktarın veya elle ekleyin, her oyunu açıp kapatın.",
+        "Oyunları kimin göreceğine siz karar verirsiniz: sunucular, yükleme acentaları, en az belirli bir tutarda yükleme yapanlar, VIP üyeler veya belirli bir gönderici seviyesinin üzerindeki kullanıcılar. Tek bir kullanıcı için oyunları zorla açabilir veya kapatabilirsiniz.",
+        "Panel günlük ve ayrıntılı oyuncu raporlarını gösterir (her turda kazanç, kayıp ve uygulamanın karı). Ana sayfa bugünün en çok kazanan üç kişisini gösterebilir."
+      ],
+      "addons": [
+        "Jetonlu UTD Games: kullanıcıların cüzdan jetonlarıyla gerçekten oyun oynamasını sağlar ve büyük kazanç bannerı ekler."
+      ],
+      "deps": "Kullanıcılar (görünürlük kuralları toplam yüklemeyi, VIP durumunu ve gönderici seviyesini okur). UTD Games eklentisi olmadan katalog ve Oyunlar sekmesi görünür ama hiçbir oyun açılmaz.",
+      "remove": "Özelliği temelde tek bir komutla kapatın (bu sayfada gösterilir). Oyun menüsü ve ekranları kaybolur; katalog ve tüm oyun geçmişi korunur. Devam eden turlar bittikten sonra kaldırın."
+    },
+    "fa": {
+      "name": "بازی‌ها",
+      "summary": "یک تب بازی‌ها در برنامه شما، با کاتالوگی که خودتان مدیریت می‌کنید و قوانینی برای اینکه چه کسی آن را ببیند.",
+      "what": [
+        "کاربران یک تب بازی‌ها و یک پنل بازی داخل اتاق‌های صوتی دارند که بازی‌هایی را که شما منتشر کرده‌اید نشان می‌دهد، هر بازی با نام، تصویر و پیوند خودش.",
+        "کاتالوگ را از داشبورد پر می‌کنید: بازی‌ها را از یک پیوند JSON یا متن چسبانده‌شده وارد کنید یا دستی اضافه کنید و هر بازی را روشن یا خاموش کنید.",
+        "شما تعیین می‌کنید چه کسی بازی‌ها را ببیند: میزبان‌ها، نمایندگان شارژ، کسانی که حداقل مبلغی شارژ کرده‌اند، اعضای VIP یا کاربران بالاتر از یک سطح ارسال‌کننده. می‌توانید بازی‌ها را برای یک کاربر مشخص اجباری روشن یا خاموش کنید.",
+        "داشبورد گزارش‌های روزانه و تفصیلی بازیکنان را نشان می‌دهد (برد، باخت و سود برنامه در هر دور). صفحهٔ اصلی می‌تواند سه برندهٔ برتر امروز را نمایش دهد."
+      ],
+      "addons": [
+        "UTD Games با سکه: به کاربران اجازه می‌دهد واقعاً با سکه‌های کیف پول بازی کنند و بنر برد بزرگ را اضافه می‌کند."
+      ],
+      "deps": "کاربران (قوانین نمایش مجموع شارژ، VIP و سطح ارسال‌کننده را می‌خوانند). بدون افزونهٔ UTD Games کاتالوگ و تب بازی‌ها دیده می‌شوند اما هیچ بازی‌ای باز نمی‌شود.",
+      "remove": "قابلیت را در پایه با یک دستور غیرفعال کنید (در همین صفحه نشان داده شده). منو و صفحه‌های بازی‌ها ناپدید می‌شوند، اما کاتالوگ و کل تاریخچهٔ بازی می‌مانند. آن را پس از پایان دورهای در حال اجرا حذف کنید."
+    },
+    "de": {
+      "name": "Spiele",
+      "summary": "Ein Spiele-Tab in deiner App, mit einem Katalog, den du steuerst, und Regeln, wer ihn sieht.",
+      "what": [
+        "Nutzer erhalten einen Spiele-Tab und ein Spiele-Panel in den Sprachräumen, mit den Spielen, die du veröffentlicht hast, jeweils mit Name, Bild und Link.",
+        "Du füllst den Katalog im Dashboard: Spiele aus einem JSON-Link oder eingefügtem Text importieren oder von Hand hinzufügen und jedes Spiel ein- oder ausschalten.",
+        "Du entscheidest, wer Spiele sieht: Hosts, Aufladeagenten, Nutzer mit einer Mindestaufladung, VIP-Mitglieder oder Nutzer über einer bestimmten Sender-Stufe. Für einen einzelnen Nutzer kannst du Spiele auch erzwungen ein- oder ausschalten.",
+        "Das Dashboard zeigt tägliche und detaillierte Spielerberichte (Gewinne, Verluste und der Gewinn der App pro Runde). Die Startseite kann die drei größten Gewinner des Tages anzeigen."
+      ],
+      "addons": [
+        "UTD Games mit Coins: lässt Nutzer wirklich mit ihren Wallet-Coins spielen und fügt das Banner für große Gewinne hinzu."
+      ],
+      "deps": "Nutzer (die Sichtbarkeitsregeln lesen Aufladesumme, VIP und Sender-Stufe). Ohne das Add-on UTD Games erscheinen Katalog und Spiele-Tab, aber kein Spiel öffnet sich.",
+      "remove": "Deaktiviere die Funktion in der Basis mit einem einzigen Befehl (auf dieser Seite angezeigt). Menü und Bildschirme der Spiele verschwinden, Katalog und gesamter Spielverlauf bleiben erhalten. Entferne sie, nachdem laufende Runden beendet sind."
+    },
+    "ru": {
+      "name": "Игры",
+      "summary": "Вкладка «Игры» в вашем приложении, каталог под вашим управлением и правила, кто его видит.",
+      "what": [
+        "У пользователей появляется вкладка «Игры» и панель игр внутри голосовых комнат с теми играми, которые вы решили опубликовать; у каждой есть название, картинка и ссылка.",
+        "Каталог вы заполняете из панели: импортируйте игры по JSON-ссылке или из вставленного текста либо добавляйте вручную, включайте и выключайте каждую игру.",
+        "Вы решаете, кто видит игры: ведущие, агенты по пополнению, пользователи с минимальным пополнением, VIP-участники или пользователи выше заданного уровня отправителя. Для отдельного пользователя можно принудительно включить или выключить игры.",
+        "В панели есть ежедневные и подробные отчёты по игрокам (выигрыши, проигрыши и прибыль приложения за раунд). На главной можно показывать трёх главных победителей дня."
+      ],
+      "addons": [
+        "UTD Games с монетами: позволяет пользователям по-настоящему играть на монеты кошелька и добавляет баннер крупного выигрыша."
+      ],
+      "deps": "Пользователи (правила видимости читают сумму пополнений, VIP и уровень отправителя). Без дополнения UTD Games каталог и вкладка «Игры» отображаются, но ни одна игра не открывается.",
+      "remove": "Отключите функцию в базе одной командой (она показана на этой странице). Меню и экраны игр исчезают, а каталог и вся история игр сохраняются. Удаляйте после завершения идущих раундов."
+    },
+    "zh": {
+      "name": "游戏",
+      "summary": "应用里的游戏标签页，由你掌控的游戏目录，以及决定谁能看到的规则。",
+      "what": [
+        "用户会在语音房间内看到“游戏”标签页和游戏面板，里面是你选择发布的游戏，每个游戏都有名称、图片和链接。",
+        "你在后台填充游戏目录：可通过 JSON 链接或粘贴的文本导入游戏，也可手动添加，并随时开启或关闭每个游戏。",
+        "由你决定谁能看到游戏：主持人、充值代理、充值达到最低金额的用户、VIP 会员，或送礼等级高于设定值的用户。你还可以针对单个用户强制开启或关闭游戏。",
+        "后台提供每日和详细的玩家报表（每局的输赢和应用收益）。首页可展示今日赢家前三名。"
+      ],
+      "addons": [
+        "使用金币的 UTD Games：让用户真正用钱包里的金币玩游戏，并加入大奖横幅。"
+      ],
+      "deps": "用户（可见性规则会读取充值总额、VIP 和送礼等级）。没有 UTD Games 附加功能时，游戏目录和游戏标签页仍会显示，但无法打开任何游戏。",
+      "remove": "用一条命令在基础应用中停用此功能（命令显示在本页）。游戏菜单和页面会消失，而游戏目录和全部游玩记录会保留。请在正在进行的游戏局结束后再移除。"
+    },
+    "ko": {
+      "name": "게임",
+      "summary": "앱에 게임 탭을 추가하고, 직접 관리하는 게임 목록과 누가 볼 수 있는지 정하는 규칙을 제공합니다.",
+      "what": [
+        "사용자는 음성 방 안에서 게임 탭과 게임 패널을 보게 되며, 직접 공개하기로 한 게임이 이름, 이미지, 링크와 함께 표시됩니다.",
+        "게임 목록은 대시보드에서 채웁니다. JSON 링크나 붙여넣은 텍스트로 게임을 가져오거나 직접 추가하고, 게임마다 켜고 끌 수 있습니다.",
+        "누가 게임을 볼 수 있는지는 직접 정합니다. 호스트, 충전 에이전트, 최소 금액 이상 충전한 사용자, VIP 회원, 또는 일정 보내는 사람 레벨 이상의 사용자입니다. 특정 사용자 한 명에게는 게임을 강제로 켜거나 끌 수도 있습니다.",
+        "대시보드에서 일별 및 상세 플레이어 리포트(라운드별 승패와 앱 수익)를 볼 수 있습니다. 홈 화면에는 오늘의 상위 3명의 승자를 보여줄 수 있습니다."
+      ],
+      "addons": [
+        "코인으로 즐기는 UTD Games: 사용자가 지갑의 코인으로 실제로 게임을 플레이하게 하고 대박 배너를 추가합니다."
+      ],
+      "deps": "사용자(표시 규칙이 충전 합계, VIP, 보내는 사람 레벨을 읽습니다). UTD Games 애드온이 없으면 게임 목록과 게임 탭은 보이지만 어떤 게임도 열리지 않습니다.",
+      "remove": "기본 앱에서 명령어 하나로 기능을 끕니다(이 페이지에 표시됨). 게임 메뉴와 화면은 사라지지만 게임 목록과 모든 플레이 기록은 유지됩니다. 진행 중인 라운드가 끝난 뒤에 제거하세요."
+    }
+  }
+}

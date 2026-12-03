@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:general/src/components/person_look/avatar_overlay_metrics.dart';
 import 'package:general/src/core/index.dart';
+import 'package:general/src/features/room/engine/participant_avatar.dart';
 import 'package:general/src/features/room/api.dart';
 import 'package:general/src/features/room/presentation/component/seat_config/empty_seat_widget.dart' show EmptySeatStrings;
 import 'package:general/src/features/room/presentation/component/seat_config/seat_avatar_widget.dart';
@@ -113,7 +114,7 @@ class StarSeatLook extends RoomSeatLook {
   @override
   Widget occupied(BuildContext context, {required String userId, required Map<String, String> attributes}) {
     final name = attributes['name'] ?? '';
-    final photo = attributes['avatar'] ?? '';
+    final photo = participantAvatar(attributes, userId);
     final frame = attributes['fr'];
     final frameType = attributes['frt'];
     return ValueListenableBuilder<int>(

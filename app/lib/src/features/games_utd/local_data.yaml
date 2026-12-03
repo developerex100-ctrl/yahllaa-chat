@@ -1,0 +1,5 @@
+# What UTD Games with coins keeps on the device: nothing.
+# The game url, the user, the token and the language are built per launch and never stored.
+shared_preferences: []
+hive: []
+purge_on_feature_removal: false

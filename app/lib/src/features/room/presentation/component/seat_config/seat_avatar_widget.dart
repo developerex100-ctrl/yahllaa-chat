@@ -1,4 +1,5 @@
 import 'package:general/src/features/room/room_assets.dart';
+import 'package:general/src/features/room/engine/participant_avatar.dart';
 import 'dart:math' as math;
 
 import 'package:avatar_glow/avatar_glow.dart';
@@ -46,7 +47,7 @@ class SeatAvatarWidget extends StatelessWidget {
     if (look != null) return look.occupied(context, userId: userId, attributes: attributes);
 
     // All data comes from backend metadata (attributes) — no local cache.
-    final String resolvedImage = attributes['avatar'] ?? "";
+    final String resolvedImage = participantAvatar(attributes, userId);
     final String? frame = attributes['fr'];
     final String? frameType = attributes['frt'];
     final String displayName = attributes['name'] ?? "";

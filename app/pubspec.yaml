@@ -293,6 +293,11 @@ flutter:
     - lib/src/features/chats/assets/icons/chats.webp
     - lib/src/features/chats/assets/sounds/chat_notification.wav
     - lib/src/features/daily_prize/assets/icons/daily_prize.webp
+    - lib/src/features/games/assets/icons/coin_payment.png
+    - lib/src/features/games/assets/icons/family_detail_reward_cup_ic.png
+    - lib/src/features/games/assets/icons/games.webp
+    - lib/src/features/games/assets/videos/games_background.mp4
+    - lib/src/features/games_utd/assets/images/banner_game_win_screen.svga
     - lib/src/features/gift/assets/icons/briefcase.png
     - lib/src/features/gift/assets/icons/coin_payment.png
     - lib/src/features/gift/assets/icons/gift_button.svga

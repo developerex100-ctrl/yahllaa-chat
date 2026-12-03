@@ -1,0 +1,35 @@
+{
+    "api/leader-cc-game/change-balance": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "Modules\\GamesUtd\\Http\\Middleware\\MeasureRequestTimeMiddleware",
+            "api",
+            "verify.game.signature"
+        ]
+    },
+    "api/leader-cc-game/get-user-info": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "Modules\\GamesUtd\\Http\\Middleware\\MeasureRequestTimeMiddleware",
+            "api",
+            "verify.game.signature"
+        ]
+    },
+    "api/leader-cc-game/make-up-orders": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "Modules\\GamesUtd\\Http\\Middleware\\MeasureRequestTimeMiddleware",
+            "api",
+            "verify.game.signature"
+        ]
+    }
+}

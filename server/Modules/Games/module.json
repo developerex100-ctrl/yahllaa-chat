@@ -1,0 +1,13 @@
+{
+    "name": "Games",
+    "alias": "games",
+    "description": "The games: the catalogue, who may play, the play log with its reports, and the panel entries of their screens. The provider side is the games_utd add-on.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Games\\Providers\\GamesServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

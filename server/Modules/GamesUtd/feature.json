@@ -1,0 +1,170 @@
+{
+    "contract": "2.1",
+    "slug": "games_utd",
+    "kind": "feature",
+    "version": "2.1.26",
+    "name": {
+        "key": "games_utd::feature.name"
+    },
+    "description": {
+        "key": "games_utd::feature.description"
+    },
+    "app_switch": "games_utd",
+    "requires": [
+        "base:users@1",
+        "base:features@1",
+        "wallet@^1",
+        "games@^1",
+        "profile@^2"
+    ],
+    "bundles": [
+        "games"
+    ],
+    "requires_services": [
+        "pusher"
+    ],
+    "slots": {
+        "routes": {
+            "provider_callbacks": {
+                "file": "Routes/leader-cc-game.php"
+            }
+        },
+        "data": {
+            "secrets": {
+                "columns": [
+                    {
+                        "table": "game_provider_settings",
+                        "column": "app_key"
+                    }
+                ]
+            },
+            "tables": [
+                "game_provider_settings",
+                "game_processed_orders",
+                "percentage_games",
+                "percentage_game_users",
+                "f_games_utd__game_win_marks",
+                "f_games_utd__world_launch_tokens",
+                "f_games_utd__world_purchases"
+            ],
+            "grandfathered": [
+                "game_seats",
+                "game_sessions",
+                "reward_winner_games",
+                "game_provider_settings",
+                "game_processed_orders",
+                "percentage_games",
+                "percentage_game_users"
+            ],
+            "reads": [
+                "all_games",
+                "coin_game_users",
+                "users.di"
+            ],
+            "legacy_migrations": [
+                "2026_02_03_094340_create_percentage_game_users_table",
+                "2026_02_03_094831_create_percentage_games_table",
+                "2026_02_08_083533_drop_percentage_games_table",
+                "2026_02_18_060353_create_game_provider_settings_table",
+                "2026_03_01_104502_add_column_to_game_provider_settings",
+                "2026_03_02_074639_add_column_to_game_provider_settings_",
+                "2026_04_29_054831_create_percentage_games_table",
+                "2026_04_30_084603_create_game_seats_table",
+                "2026_04_30_095442_create_game_sessions_table",
+                "2026_04_30_105143_create_reward_winner_games_table",
+                "2026_05_03_074921_add_coin_reward_to_game_seats",
+                "2026_06_18_140000_delete_deprecated_game_providers",
+                "2026_06_20_000001_add_indexes_and_seat_guard_to_game_seats",
+                "2026_06_20_130000_add_webhook_sign_key_source_to_game_provider_settings",
+                "2026_06_20_140000_add_ip_allowlist_to_game_provider_settings",
+                "2026_06_20_141000_create_game_processed_orders_table",
+                "2026_09_30_100000_restore_percentage_games_table",
+                "2026_10_21_100000_drop_the_mic_seat_games_and_dead_provider_columns"
+            ],
+            "alters": [
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "the open_the_games_utd_switch_row migration puts the games_utd switch row there (insert-if-missing, open when the server's games switch is open, closed otherwise; an existing row is never touched)"
+                },
+                {
+                    "table": "coin_game_users_archive",
+                    "kind": "other",
+                    "reason": "2026_11_15_110000 adds the index (user_id, game_id, round_id) to the games archive (a table of the games feature) so the win mark finds a bet of the same round without scanning the player's archived rounds; an index only, nothing in the table changes"
+                }
+            ]
+        },
+        "panel_screens": [
+            {
+                "id": "admin-game-provider-setting",
+                "path": "game-provider-setting",
+                "scope": "global",
+                "controller": "Modules\\GamesUtd\\Http\\Controllers\\Web\\GameProviderSettingController",
+                "portals": {
+                    "admin": [
+                        [
+                            "post",
+                            "game-provider-setting",
+                            "save",
+                            null,
+                            null,
+                            {
+                                "middleware": [
+                                    "appFeatureEnable:games"
+                                ]
+                            }
+                        ]
+                    ]
+                },
+                "models": [
+                    "Modules\\GamesUtd\\Entities\\GameProviderSetting"
+                ]
+            },
+            {
+                "id": "admin-unmatched-game-wins",
+                "path": "unmatched-game-wins",
+                "scope": "global",
+                "controller": "Modules\\GamesUtd\\Http\\Controllers\\Web\\UnmatchedWinController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "unmatched-game-wins",
+                            "index",
+                            "unmatched-game-wins.index",
+                            null,
+                            {
+                                "middleware": [
+                                    "appFeatureEnable:games"
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        "panel_menu": [
+            {
+                "title": "Games",
+                "icon": "fa-gamepad",
+                "children": [
+                    {
+                        "title": "Wins with no matching bet",
+                        "uri": "unmatched-game-wins",
+                        "permission": "games_utd.browse-unmatched-wins"
+                    }
+                ]
+            }
+        ],
+        "panel_permissions": [
+            {
+                "key": "games_utd.browse-unmatched-wins",
+                "category": "Games",
+                "default_positions": [
+                    "admin"
+                ]
+            }
+        ]
+    },
+    "namespace": "Modules\\GamesUtd"
+}

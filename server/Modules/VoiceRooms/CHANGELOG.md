@@ -1,5 +1,8 @@
 # Changelog: voice_rooms
 
+## [1.5.206] - 2026-12-03
+- App: a seat and a gift recipient show the person's profile picture when he has one, and the first letter only when he has none (the seat drew the letter over a picture that was there). No server change.
+
 ## [1.5.205] - 2026-12-02
 - The rooms have a default background of their own (owner decision 12-02): a picture that ships with the rooms (`images/room-defaults/background.webp`, purple, Khaled; the dark indigo one is kept as a ready picture to upload: `images/room-ready/background_indigo.webp`), and the admin's own in Room Settings > **Room background** (upload, and "back to default"), with no store and no add-on. A room that has none of its own opens with it; it is also in the app-check (`default_room_background`), which the rooms register themselves after every provider has booted. What an admin already uploaded through the room backgrounds add-on is the same `default_room_background` row: it stays and is read as it is (no data moves).
 - The rooms own the app-check key `default_room_background`, also when an older room backgrounds add-on (before 1.3.21), open or closed, registered it first: the rooms take it over after every provider has booted (`VersionPayload::takeOver`, a request to the base; a base without it leaves the key to the add-on and writes a warning, as before). The shared cache keeps only what the admin set; the address of the shipped picture is built at each read.
