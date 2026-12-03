@@ -115,8 +115,8 @@ class StarSeatLook extends RoomSeatLook {
   Widget occupied(BuildContext context, {required String userId, required Map<String, String> attributes}) {
     final name = attributes['name'] ?? '';
     final photo = participantAvatar(attributes, userId);
-    final frame = participantFrame(attributes);
-    final frameType = attributes['frt'];
+    final frame = participantFrame(attributes, userId);
+    final frameType = participantFrameType(attributes, userId);
     return ValueListenableBuilder<int>(
       // the owner's or the admin's mark beside the name follows the room's roles
       valueListenable: RoomData.instance.roleVersion,

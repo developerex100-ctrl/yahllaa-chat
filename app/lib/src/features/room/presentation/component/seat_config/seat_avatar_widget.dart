@@ -48,8 +48,8 @@ class SeatAvatarWidget extends StatelessWidget {
 
     // All data comes from backend metadata (attributes) — no local cache.
     final String resolvedImage = participantAvatar(attributes, userId);
-    final String? frame = participantFrame(attributes);
-    final String? frameType = attributes['frt'];
+    final String? frame = participantFrame(attributes, userId);
+    final String? frameType = participantFrameType(attributes, userId);
     final String displayName = attributes['name'] ?? "";
     final String colorName = UTDAttributeKeys.readNameColor(attributes) ?? '';
 
