@@ -1,4 +1,5 @@
 import 'package:general/src/features/profile/presentation/common/profile_identity_subject.dart';
+import 'package:general/src/features/profile/presentation/common/profile_avatar_overlay_metrics.dart';
 import 'package:general/src/components/id_look/decorated_id_view.dart';
 import 'package:general/src/features/profile/me_looks/me_blocked_list.dart';
 import 'package:general/src/components/id_look/id_look_of_user.dart';
@@ -194,7 +195,7 @@ class _HeaderArtMeBody extends StatelessWidget {
               displayName: user.name ?? '',
               overlay: user.extras.text('frame'),
               overlayType: user.extras.text('frame_type'),
-              overlaySize: AvatarOverlayMetrics.overlayFor(75.w),
+              overlaySize: ProfileAvatarOverlayMetrics.overlayFor(75.w),
               image: EndPoints.getImage(user.profile?.image ?? ''),
             ),
           ),

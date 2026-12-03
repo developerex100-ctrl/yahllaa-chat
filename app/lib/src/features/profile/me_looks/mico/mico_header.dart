@@ -109,7 +109,7 @@ class MicoHeader extends StatelessWidget {
                         borderRadius: 41.radius,
                         overlay: frame,
                         overlayType: user.extras.text('frame_type') ?? '',
-                        overlaySize: hasFrame ? 112.w : 81.w,
+                        overlaySize: hasFrame ? 127.w : 81.w,
                         boxFit: BoxFit.fill,
                       ),
                     ),
