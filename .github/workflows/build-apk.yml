@@ -125,10 +125,12 @@ jobs:
       - name: Build APK
         working-directory: app
         run: |
-          # arm64 only: every phone that installs this app is 64-bit, and the
-          # fat APK carried three copies of the Flutter engine for nothing.
+          # One APK per architecture: the fat APK carried three copies of the
+          # Flutter engine, and nobody needs the other two. arm64 covers every
+          # modern phone, arm keeps the old 32-bit ones installable.
           flutter build apk --"$BUILD_KIND" \
-            --target-platform android-arm64 \
+            --split-per-abi \
+            --target-platform android-arm,android-arm64 \
             --dart-define=API_BASE_URL="$API_BASE_URL" \
             --dart-define=APP_BRAND_NAME="$APP_BRAND_NAME" \
             --dart-define=APP_BUILD="$GITHUB_RUN_NUMBER"
@@ -140,7 +142,12 @@ jobs:
           cp app/build/app/outputs/flutter-apk/*.apk dist/ 2>/dev/null || true
           cd dist
           for f in *.apk; do
-            mv "$f" "yahllaa-chat-${BUILD_KIND}-${GITHUB_RUN_NUMBER}.apk"
+            case "$f" in
+              *arm64-v8a*) abi=arm64 ;;
+              *armeabi-v7a*) abi=armv7 ;;
+              *) abi=other ;;
+            esac
+            mv "$f" "yahllaa-chat-${BUILD_KIND}-${GITHUB_RUN_NUMBER}-${abi}.apk"
           done
           ls -lh
           sha256sum *.apk | tee SHA256SUMS.txt
