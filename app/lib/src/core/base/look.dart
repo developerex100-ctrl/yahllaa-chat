@@ -17,7 +17,12 @@ import 'package:general/src/core/base/slot_registry.dart';
 /// the owner decides the type, and asks for it with the same type.
 @immutable
 class LookRegistration<T extends Object> implements SlotEntry {
-  const LookRegistration({required this.point, required this.look, required this.value});
+  const LookRegistration({
+    required this.point,
+    required this.look,
+    required this.value,
+    this.requiresFeatures = const <String>[],
+  });
 
   /// The page, as the owning feature names it.
   final String point;
@@ -26,6 +31,11 @@ class LookRegistration<T extends Object> implements SlotEntry {
   final String look;
 
   final T value;
+
+  /// Features this way of drawing needs (the `requires_features` the server
+  /// declares). When one of them is not installed or closed, the page draws
+  /// its default instead of this look.
+  final List<String> requiresFeatures;
 
   @override
   String get id => '$point#$look';
@@ -86,6 +96,19 @@ abstract final class Look {
 
   /// The id chosen for [point], or null.
   static String? idOf(String point) => isOpen() ? _chosen.value[point] : null;
+
+  /// Features the registrations of [look] at [point] declare they need; empty
+  /// when nothing is declared, which reads as "no requirement".
+  static List<String> requiresOf(String look, {required String point}) {
+    final out = <String>[];
+    for (final e in lookRegistry.all) {
+      if (e.point != point || e.look != look) continue;
+      for (final f in e.requiresFeatures) {
+        if (!out.contains(f)) out.add(f);
+      }
+    }
+    return out;
+  }
 
   /// The value the owner registered for the look chosen at [point], or null (draw the default).
   /// Read it where the widget builds, never in an initState or a static: the choice arrives
