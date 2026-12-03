@@ -134,6 +134,12 @@ jobs:
             --dart-define=API_BASE_URL="$API_BASE_URL" \
             --dart-define=APP_BRAND_NAME="$APP_BRAND_NAME" \
             --dart-define=APP_BUILD="$GITHUB_RUN_NUMBER"
+          # The universal APK for anyone whose phone reports neither name: the
+          # same app with every engine inside, which is the big one.
+          flutter build apk --"$BUILD_KIND" \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --dart-define=APP_BRAND_NAME="$APP_BRAND_NAME" \
+            --dart-define=APP_BUILD="$GITHUB_RUN_NUMBER"
           df -h /
 
       - name: Collect artifact
@@ -145,7 +151,7 @@ jobs:
             case "$f" in
               *arm64-v8a*) abi=arm64 ;;
               *armeabi-v7a*) abi=armv7 ;;
-              *) abi=other ;;
+              *) abi=universal ;;
             esac
             mv "$f" "yahllaa-chat-${BUILD_KIND}-${GITHUB_RUN_NUMBER}-${abi}.apk"
           done
