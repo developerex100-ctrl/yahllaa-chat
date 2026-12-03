@@ -15,9 +15,11 @@ void registerShellLooks() {
     value: LayoutShellLook(keepAlive: true, hiddenTabs: {'games'}),
   ));
   // `party`: the default bar with the rooms tab named the party (the live is its own tab, put there by the live feature: this look hides nothing of it).
+  // both bars below are the voice rooms' tabs: `requiresFeatures` is the `requires_features` the server declares in `base_looks.json`; without the rooms (not in the app, or closed) the page draws its default
   lookRegistry.register(LookRegistration<LayoutShellLook>(
     point: layoutShellPoint,
     look: shellParty,
+    requiresFeatures: const ['voice_rooms'],
     value: LayoutShellLook(keepAlive: true, hiddenTabs: {'games'}, tabLabels: {'home': partyTabKey}),
   ));
   // `audio_social`: the bar is Home / Audio / Chat / Moments / Reels / Me, every one an icon. Audio (the voice rooms as a list) is made here;
@@ -25,6 +27,7 @@ void registerShellLooks() {
   lookRegistry.register(LookRegistration<LayoutShellLook>(
     point: layoutShellPoint,
     look: shellAudioSocial,
+    requiresFeatures: const ['voice_rooms'],
     // Home is the live page here (Mico and Tego: follow and trending are broadcasts) and Audio is the party: the live tab the live feature registers would show the broadcasts twice, so this look leaves it out
     value: LayoutShellLook(keepAlive: true, hiddenTabs: {'games', 'live'}, extraTabs: [audioNavTab], tabIcons: audioSocialTabIcons, tabLabels: {'home': StringManager.home}, hidesNewChatButton: true),
   ));

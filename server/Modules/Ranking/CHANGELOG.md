@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.8.2] - 2026-12-03
+- The permission `ranking.board.view` now has its name in the Arabic and English panel (the English text of `ranking::feature.permission_board_view` is a key of ar.json and en.json), so the role screen shows it translated.
+
 ## [1.8.0] - 2026-11-29
 - New panel page Ranking > Ranking board (`ranking-board`, permission `ranking.board.view`, read only): the app's boards (wealth, charm, games, lucky, and agencies where that feature serves them) for the hour, day, week and month, 10, 30 or 50 rows. The rows come from `RankingService::panelBoard`, the same top-N read, hydration and row building the API answers with (the two now share one `boardTopN`), so the figures are the app's; the panel shows every total (`RankingVisibility::seesEverything()`), the public number of the person (not users.id), the levels and VIP, the first three medals, the total in full and short, and the gap to the row above. Existing servers get the menu row and the permission with `feature:upgrade ranking --apply` (the permission is given to no existing role; an administrator holds all). No change in what the API answers. The ranking page also declares a third look, `naddy` (slots.theme_looks, point `ranking.board`, names `ranking::looks.board_naddy` in Arabic and English), for the Naddy Star theme; the default stays `classic`
 

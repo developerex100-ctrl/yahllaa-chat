@@ -48,7 +48,7 @@ class SeatAvatarWidget extends StatelessWidget {
 
     // All data comes from backend metadata (attributes) — no local cache.
     final String resolvedImage = participantAvatar(attributes, userId);
-    final String? frame = attributes['fr'];
+    final String? frame = participantFrame(attributes);
     final String? frameType = attributes['frt'];
     final String displayName = attributes['name'] ?? "";
     final String colorName = UTDAttributeKeys.readNameColor(attributes) ?? '';
@@ -99,7 +99,7 @@ class SeatAvatarWidget extends StatelessWidget {
 
         final faceTop = (boxH - avatarSize) / 2;
         final faceSide = (boxW - avatarSize) / 2;
-        final bool framed = frame != null && frame != "";
+        final bool framed = frame != null;
         final labelTop = faceTop + avatarSize + m.nameGapFor(party: spec.seatRoles, framed: framed);
 
         final nameStyle = context.bodyMedium
@@ -164,7 +164,7 @@ class SeatAvatarWidget extends StatelessWidget {
               ),
 
               // ================== Frame ==================
-              if (frame != null && frame != "")
+              if (frame != null)
                 SeatFrameBox(
                   boxWidth: boxW,
                   boxHeight: boxH,

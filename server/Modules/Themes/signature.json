@@ -2,8 +2,8 @@
     "version": 1,
     "slug": "themes",
     "module": "Themes",
-    "feature_version": "1.18.4",
-    "sha256": "54d58319147b585113c83f61a49280b23cf093bb2f8f46e91d0f53914619b504",
+    "feature_version": "1.18.5",
+    "sha256": "d1c61abde460f99e0218de4b28b7c8b6a5b2bafa864c489def342f842f36e652",
     "releases": {
         "1.0.0": "ad918883671b92efdacf2706ecb2a4eda311e14a339b0da3cd9e3ae968fe8233",
         "1.1.1": "b98dc019eee3c97ff075c783776170d87616d71fad2dc3c44ab9e1fb79ee09d1",
@@ -83,7 +83,8 @@
         "1.17.3": "0783a176ac1ec2f3040c1175e57e241711c43cb7997f07022b97f871d3f52bce",
         "1.18.1": "7a23563933319e1595630b85f334bc75def836b9b7a25037fe4e733838b73d75",
         "1.18.3": "a9a62e1b402da82154d33cc29be8a5a366505cfd5b84f1404d19484b219e08f0",
-        "1.18.4": "54d58319147b585113c83f61a49280b23cf093bb2f8f46e91d0f53914619b504"
+        "1.18.4": "54d58319147b585113c83f61a49280b23cf093bb2f8f46e91d0f53914619b504",
+        "1.18.5": "d1c61abde460f99e0218de4b28b7c8b6a5b2bafa864c489def342f842f36e652"
     },
     "changelog": {
         "1.0.0": "c461c45f56e3532f18c49563d29ba361b6f76fa2675812fc0fe80a1a971b7d61",
@@ -164,8 +165,9 @@
         "1.17.3": "b1b4d7c9275a3a7f0a5cc1c9829edb53e81c43512f7d30f596d14f2f7a3369aa",
         "1.18.1": "fdc8e6b678355f61819bc621df760ff40466f6e40fed4ae41b80c031e25b0ca9",
         "1.18.3": "919a94689dafec8af8d52f2f01e0439bec1b0063abca60d9bb83032edd76ead0",
-        "1.18.4": "1ee637ca510694828d17c03406fd74d11b5ebdf19867a1591718e33a072077fc"
+        "1.18.4": "1ee637ca510694828d17c03406fd74d11b5ebdf19867a1591718e33a072077fc",
+        "1.18.5": "98b46598bb0ccaa1e81026a2c8355e3d7882b6c54819a84eff52a2554e7eec5b"
     },
     "key_id": "ce76393fa901c372",
-    "signature": "ZeIRC2jsYCcMoJJiblMxhrEL5rARuhB5WS5gcq0M5CLzAQypb9P5BA63mYhPz0uxt1h4EQJvrVpZgtwLdOlpBw=="
+    "signature": "4nQAwyVOyZd/5x+Lb251tcB2lUMP7Q/pU8qlDZetuXh5f0ltCb7a33EhSNTriJS1u3gKPSW50Rw2xgJ2FgPRAA=="
 }

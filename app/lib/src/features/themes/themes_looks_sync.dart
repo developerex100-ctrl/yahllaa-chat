@@ -37,6 +37,8 @@ abstract final class ThemesLooksSync {
     ThemesResumeRefresh.markAsked();
     final looks = _looksOf(value['looks']);
     Look.apply(looks);
+    // the table of features arrives after this answer is parsed (same as the gate above): a look whose feature is not there goes once it has
+    scheduleMicrotask(() => _dropUnavailable(looks));
     // the pictures of the theme come and go with it: an answer without them (an older server, or a theme with none) leaves the pages with none
     ThemeImages.apply(value['images']);
     if (keepOnDevice) {
@@ -45,13 +47,30 @@ abstract final class ThemesLooksSync {
     }
   }
 
+  /// Takes out of the choice the looks whose feature is not installed and open (`requiresFeatures` of their registration, [Look.requiresOf]), so the page draws its default, and keeps the rest on the phone.
+  static void _dropUnavailable(Map<String, String> looks) {
+    // a newer answer already replaced this one: it has its own check
+    if (!mapEquals(Look.chosen.value, looks)) return;
+    final kept = {
+      for (final e in looks.entries)
+        if (_available(e.key, e.value)) e.key: e.value,
+    };
+    if (kept.length == looks.length) return;
+    Look.apply(kept);
+    if (keepOnDevice) HiveManager().saveData(KeysManager.USER_BOX, _stored, jsonEncode(kept));
+  }
+
+  static bool _available(String point, String look) => Look.requiresOf(look, point: point).every((feature) => AppFeatures.isInstalledAndOpen(feature));
+
   /// Cold start: the choice of the last answer.
   static void restore() {
     if (!keepOnDevice) return;
     try {
       final raw = HiveManager().getData<String>(KeysManager.USER_BOX, _stored);
       if (raw == null || raw.isEmpty) return;
-      Look.apply(_looksOf(jsonDecode(raw)));
+      // the table of features is not kept on the phone: here it is known only when the modules register again (a logout), and then a feature the server closed takes its look out at once;
+      // on a cold start it is empty and the choice kept (already without the looks the last answer closed) stands until the answer comes and [apply] checks it
+      Look.apply(_looksOf(jsonDecode(raw), stillOpen: _notClosed));
       final images = HiveManager().getData<String>(KeysManager.USER_BOX, _storedImages);
       if (images != null && images.isNotEmpty) ThemeImages.apply(jsonDecode(images));
     } catch (_) {
@@ -60,11 +79,14 @@ abstract final class ThemesLooksSync {
   }
 
   /// Only text pairs count; an empty list is how an empty object arrives from some servers.
-  static Map<String, String> _looksOf(dynamic raw) {
+  static Map<String, String> _looksOf(dynamic raw, {bool Function(String point, String look)? stillOpen}) {
     if (raw is! Map) return const <String, String>{};
     return {
       for (final e in raw.entries)
-        if (e.key is String && e.value is String) e.key as String: e.value as String,
+        if (e.key is String && e.value is String && (stillOpen?.call(e.key as String, e.value as String) ?? true)) e.key as String: e.value as String,
     };
   }
+
+  /// A look is kept unless the server's table says, with a row, that the feature it needs is closed.
+  static bool _notClosed(String point, String look) => Look.requiresOf(look, point: point).every(AppFeatures.isEnabled);
 }

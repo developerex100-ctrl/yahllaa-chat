@@ -308,7 +308,7 @@ final class ThemesPanelTest extends TestCase
         $this->post('/admin/themes/from-template', ['template' => 'naqi'])->assertRedirect();
         $theme = Theme::query()->sole();
         $this->assertSame('نقي', $theme->name);
-        $this->assertSame(['layout.bottom_bar' => 'icons_only', 'layout.shell' => 'party', 'profile.me' => 'header_art', 'themes.palette' => 'naqi'], $theme->looks()->pluck('look_id', 'point')->all(), 'only the pages the app itself declares is in the template: the test features declare none of the others');
+        $this->assertSame(['layout.bottom_bar' => 'icons_only', 'profile.me' => 'header_art', 'themes.palette' => 'naqi'], $theme->looks()->pluck('look_id', 'point')->all(), 'only the pages the app itself declares is in the template: the test features declare none of the others, and the party shell needs the voice rooms (not among them)');
 
         $this->post('/admin/themes/from-template', ['template' => 'no_such_template'])->assertNotFound();
         $this->post('/admin/themes/from-template', [])->assertSessionHasErrors('template');

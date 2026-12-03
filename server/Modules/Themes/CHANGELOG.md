@@ -1,5 +1,8 @@
 # Changelog: themes
 
+## [1.18.5] - 2026-12-03
+- A look can declare `requires_features` (slugs). The party bar and the four-tab bar of `layout.shell` need `voice_rooms`: on a server without it (a live-only app) they are not declared, so the form does not offer them, a template leaves them out and a theme that stored one draws the default shell (its row stays, also through a save of the form, and the look is back with the feature). App: the same needs are checked on the phone. No migration.
+
 ## [1.18.4] - 2026-12-02
 - App: the active theme is asked again when the app returns to the foreground (at most every 5 min), so a theme changed on the panel reaches a phone that stays open. No server change.
 

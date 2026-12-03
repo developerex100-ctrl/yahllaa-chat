@@ -2,8 +2,8 @@
     "version": 1,
     "slug": "ranking",
     "module": "Ranking",
-    "feature_version": "1.8.0",
-    "sha256": "b38559f1d6b60de655d350f46e933791aea86361230cdd8e302977ba5c8eccbd",
+    "feature_version": "1.8.2",
+    "sha256": "8286093e26907dcbeccfe96a25d8bcb82cd6185d92ac506ae9e691a8ea95ef7e",
     "releases": {
         "1.1.1": "4fc7935553f1022e8c87816b72dac1aa58176091e6f18700e3eed279abdd2f46",
         "1.2.0": "fb0c8f5c35f06d4ec3f719127941ab60caa9c5fb9323e547d52370c8e5a2c34a",
@@ -61,7 +61,8 @@
         "1.6.4": "123ed27168130371f5d93cf163b587159d287361f17b9b6ca368320f780d258f",
         "1.7.0": "9a4658cbfdb08d0052188100f7bbf22962707230b8144a17a637dd8ac6a609f2",
         "1.7.2": "db1912e67e817e97501624877acae6bc4ee3c46463c0929e5df4a5e8a1260671",
-        "1.8.0": "b38559f1d6b60de655d350f46e933791aea86361230cdd8e302977ba5c8eccbd"
+        "1.8.0": "b38559f1d6b60de655d350f46e933791aea86361230cdd8e302977ba5c8eccbd",
+        "1.8.2": "8286093e26907dcbeccfe96a25d8bcb82cd6185d92ac506ae9e691a8ea95ef7e"
     },
     "changelog": {
         "1.1.1": "c6464815f1d17d1082bab7a4e7445964d2d43a690efa9abfeef9da34720bad08",
@@ -120,8 +121,9 @@
         "1.6.4": "2090e74c9dd764a7e6c226d04375d9089025c276d3ec57f77aaa9e33677cdcf9",
         "1.7.0": "bb631d16c6ad81e5a2d0a0204ee7b89da33f4c89b47c5d16ced98ec8052e4e3d",
         "1.7.2": "fce77eade96b40c0d0da26385eae7a24bd5b304fcd8205fce17227b4336b8304",
-        "1.8.0": "9ffe10852e773ec3bf257678af5fc7ee8d4979c94475a922f9bac27b64ad4b7e"
+        "1.8.0": "9ffe10852e773ec3bf257678af5fc7ee8d4979c94475a922f9bac27b64ad4b7e",
+        "1.8.2": "469a24d468c9240b1ee4eba49cf465c471138876b9df67e0a20a69b5eb2ce6ca"
     },
     "key_id": "ce76393fa901c372",
-    "signature": "yr2QKEyKVDngFMTyHAt65ismNi/cD2MUHg5NJBOKwAcXufNYa0oGAgy1B4/6rjPFjVueJsfrwBlJhVcRtBfSAA=="
+    "signature": "YVPKmdC0lJcJVxLAf+LjZvu57mOy4GJtjGaP8LJW88uBNaK58O4YIgDkjuAacUMb0eUvBCOgWXONfwIaP14ICw=="
 }

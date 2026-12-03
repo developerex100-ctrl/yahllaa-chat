@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:general/src/features/ranking/presentation/widgets/rank_games_mark.dart';
 import 'package:general/src/features/ranking/domain/rank_standing.dart';
 import 'package:general/src/features/ranking/presentation/widgets/rank_standing_widget.dart';
@@ -11,6 +13,7 @@ import 'package:general/src/features/ranking/presentation/rank_boards.dart';
 import 'package:general/src/features/ranking/presentation/old_ranking/widgets/old_rank_self_row.dart';
 import 'package:general/src/features/ranking/presentation/components/rank_header_scrim.dart';
 import 'package:general/src/features/ranking/presentation/old_ranking/widgets/old_podium_art.dart';
+import 'package:general/src/features/ranking/presentation/widgets/rank_prizes_button.dart';
 import 'package:general/src/features/ranking/presentation/widgets/rank_tab_bar.dart';
 import 'package:general/src/features/ranking/domain/entities/ranking_entity.dart';
 import 'package:general/src/features/ranking/domain/entities/user_top_entity.dart';
@@ -43,6 +46,7 @@ class OldRankScreenState extends State<OldRankScreen>
   late final TabController _wealthController;
   late final TabController _gameController;
   late final TabController _luckyController;
+  final RankPrizesStore _prizes = RankPrizesStore();
   static late ValueNotifier<int> innerTabNotifier;
 
   int? _lastTabIndex;
@@ -150,6 +154,7 @@ class OldRankScreenState extends State<OldRankScreen>
       c.dispose();
     }
 
+    _prizes.dispose();
     innerTabNotifier.dispose();
     super.dispose();
   }
@@ -429,6 +434,16 @@ class OldRankScreenState extends State<OldRankScreen>
                           RankingColors.headerInk,
                         ),
                         iconColor: RankingColors.headerInk,
+                        actions: [
+                          RankPrizesButton(
+                            controller: _rankController,
+                            legacyIndexes: [
+                              for (final b in _boards) b.legacyIndex,
+                            ],
+                            innerTab: (legacy) => _innerFor(legacy)?.index ?? 0,
+                            store: _prizes,
+                          ),
+                        ],
                       ),
                     ),
                   ],

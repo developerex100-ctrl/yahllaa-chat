@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
 use Modules\Profile\Database\Seeders\WorldCountriesSeeder;
 
 /*
- * Owner rule (KB, «Israel is not a country, there is Palestine only»): PS is Palestine in every language, never "the Palestinian territories".
+ * Owner rule (KB, «there is Palestine only»): PS is Palestine in every language, never "the Palestinian territories".
  * WorldCountriesSeeder took the names of PS from ICU («الأراضي الفلسطينية», "Palestinian Territories", 巴勒斯坦领土, Wilayah Palestina, ...); it now
  * carries our own names (WorldCountriesSeeder::FIXED_NAMES). This puts them on what the old seeder already wrote, found by iso = 'PS' (never by id):
  *   - countries: e_name, name and every language of `translations`;

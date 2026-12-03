@@ -51,11 +51,13 @@
             },
             {
                 "id": "party",
-                "label": "themes::looks.shell_party"
+                "label": "themes::looks.shell_party",
+                "requires_features": ["voice_rooms"]
             },
             {
                 "id": "audio_social",
                 "label": "themes::looks.shell_audio_social",
+                "requires_features": ["voice_rooms"],
                 "preset_only": true
             }
         ]

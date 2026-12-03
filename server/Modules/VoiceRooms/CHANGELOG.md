@@ -1,5 +1,8 @@
 # Changelog: voice_rooms
 
+## [1.5.207] - 2026-12-03
+- App: a seat no longer loads a frame named "0" (a person with no frame has the value 0, and the seat asked the server for an image of that name). No server change.
+
 ## [1.5.206] - 2026-12-03
 - App: a seat and a gift recipient show the person's profile picture when he has one, and the first letter only when he has none (the seat drew the letter over a picture that was there). No server change.
 

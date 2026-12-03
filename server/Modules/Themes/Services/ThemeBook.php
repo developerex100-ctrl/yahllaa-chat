@@ -222,8 +222,10 @@ final class ThemeBook
             $theme->save();
             $kept = [];
             if (! $fromTemplate) {
+                $waiting = DeclaredLooks::waiting();
                 foreach ($theme->looks()->get() as $row) {
-                    if (DeclaredLooks::isPresetOnly((string) $row->point, (string) $row->look_id)) {
+                    // a look the form cannot show: a client's package, or one asleep because the feature it needs is off (it must be there when the feature is back)
+                    if (DeclaredLooks::isPresetOnly((string) $row->point, (string) $row->look_id) || isset($waiting[$row->point . '#' . $row->look_id])) {
                         $kept[] = (string) $row->point;
                     }
                 }

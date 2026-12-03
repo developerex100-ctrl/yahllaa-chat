@@ -12,7 +12,7 @@ use Modules\Profile\PersonalData\Entities\Country;
 use Tests\TestCase;
 
 /**
- * Owner rule (KB, «Israel is not a country, there is Palestine only»): PS is Palestine in every language, never "the Palestinian territories".
+ * Owner rule (KB, «there is Palestine only»): PS is Palestine in every language, never "the Palestinian territories".
  * The seeder names PS from our own list (ICU said «الأراضي الفلسطينية», "Palestinian Territories", 巴勒斯坦领土, Wilayah Palestina...), and the
  * migration 2026_11_30_100000 puts our names on the rows the old seeder wrote: only a value that is, whole, ICU's old name; never a hand edit;
  * nothing on a server whose PS row already says Palestine.
@@ -188,5 +188,14 @@ final class PalestineIsNamedPalestineTest extends TestCase
         $this->assertSame('Palestine', DB::table('translation_keys')->where('id', $key->id)->value('source_text'));
         $this->assertSame('فلسطين', DB::table('translation_values')->where('key_id', $key->id)->where('language_code', 'ar')->value('text'));
         $this->assertSame('Filistin Devleti', DB::table('translation_values')->where('key_id', $key->id)->where('language_code', 'tr')->value('text'), 'a hand-written value stays');
+    }
+
+    /** 2.11.48 reworded the owner-rule comment of the published migration (a guard forbids the old wording in any shipped file): the code is the one 2.11.45 shipped, so every database ends with the same rows. sha256 of the file with comments and whitespace stripped, taken from the 2.11.45 file. */
+    public function test_the_migration_code_is_the_code_that_was_published(): void
+    {
+        $this->assertSame(
+            "cdf1741ba625a916146c07725afe4a9770c11402c1cecdff661dcd4e561ac54e",
+            hash("sha256", php_strip_whitespace(base_path(self::MIGRATION)))
+        );
     }
 }

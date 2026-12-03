@@ -22,5 +22,6 @@
     "Podium frames": "إطارات المنصة",
     "The frame inside the app is the default. A picture you upload here shows instead of it, in every theme, and the app picks it up the next time it starts.": "الإطار الموجود في التطبيق هو الافتراضي. الصورة التي ترفعها هنا تظهر مكانه في كل الثيمات، ويأخذها التطبيق عند تشغيله في المرة القادمة.",
     "Change the podium frames of the ranking page": "تغيير إطارات منصة صفحة الترتيب",
-    "Ranking board": "لوحة الترتيب"
+    "Ranking board": "لوحة الترتيب",
+    "View the ranking board in the panel": "عرض لوحة الترتيب في لوحة التحكم"
 }

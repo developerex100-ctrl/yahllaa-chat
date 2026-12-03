@@ -110,8 +110,9 @@ final class RankingBoardPageTest extends RegressionTestCase
         foreach (['الثراء', 'الجاذبية', 'الألعاب', 'هدايا الحظ', 'كل ساعة', 'يومي', 'أسبوعي', 'شهري'] as $text) {
             $this->assertStringContainsString($text, $html);
         }
-        $this->assertStringNotContainsStringIgnoringCase('israel', $html);
-        $this->assertStringNotContainsString('إسرائيل', $html);
+        foreach (\App\Support\Regions\ExcludedRegions::names() as $name) {
+            $this->assertStringNotContainsStringIgnoringCase($name, $html);
+        }
     }
 
     public function test_an_unknown_board_or_period_falls_back_to_the_default_instead_of_failing(): void

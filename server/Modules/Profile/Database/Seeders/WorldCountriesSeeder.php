@@ -103,7 +103,7 @@ class WorldCountriesSeeder extends Seeder
     }
 
     /**
-     * Names that are ours, not ICU's, in every language of Country::NAME_LOCALES. Owner rule (KB, «Israel is not a country, there is Palestine only»):
+     * Names that are ours, not ICU's, in every language of Country::NAME_LOCALES. Owner rule (KB, «there is Palestine only»):
      * PS is Palestine, never "the Palestinian territories" (ICU 72 says «الأراضي الفلسطينية», "Palestinian Territories", 巴勒斯坦领土, Wilayah Palestina...).
      * The migration 2026_11_30_100000 puts these on the rows that already hold ICU's names.
      */

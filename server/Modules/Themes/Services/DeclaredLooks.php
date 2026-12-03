@@ -43,7 +43,7 @@ final class DeclaredLooks
                 $default = null;
                 foreach ((array) ($item['looks'] ?? []) as $look) {
                     $id = is_array($look) ? ($look['id'] ?? null) : null;
-                    if (! is_string($id) || ! preg_match(self::ID, $id)) {
+                    if (! is_string($id) || ! preg_match(self::ID, $id) || ! self::needsAreOn($look['requires_features'] ?? [])) {
                         continue;
                     }
                     $looks[$id] = [
@@ -65,6 +65,60 @@ final class DeclaredLooks
 
         self::$memoKey = $key;
         self::$memo = $out;
+
+        return $out;
+    }
+
+    /**
+     * A look that works only with other features (its tab or page is theirs: the four-tab bar needs the voice rooms) is declared with `requires_features`
+     * (their slugs). While one of them is not installed or is off the look is not declared at all: the form does not offer it, a template leaves it out and a
+     * theme that stored it draws the page's default (read time). The stored row is not deleted by that, nor by a save of the form ([waiting] says which rows are
+     * only asleep), so the look is back when the feature is.
+     *
+     * @param mixed $slugs
+     */
+    private static function needsAreOn(mixed $slugs): bool
+    {
+        if (! is_array($slugs)) {
+            return true;
+        }
+        $known = FeatureSwitch::manifests();
+        foreach ($slugs as $slug) {
+            if (! is_string($slug) || ! isset($known[$slug]) || ! FeatureSwitch::ownerOn($slug)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * The looks that exist but are asleep because a feature they need is not installed or is off: `point#look` => true. A save of the theme form keeps the rows
+     * of these (the form cannot show them), so installing the feature again finds the look where the admin left it.
+     *
+     * @return array<string,true>
+     */
+    public static function waiting(): array
+    {
+        $out = [];
+        $sources = ['base' => ['slots' => ['theme_looks' => self::baseItems()]]] + FeatureSwitch::manifests();
+        foreach ($sources as $slug => $manifest) {
+            if ($slug !== 'base' && ! FeatureSwitch::ownerOn((string) $slug)) {
+                continue;
+            }
+            foreach ((array) ($manifest['slots']['theme_looks'] ?? []) as $item) {
+                $point = is_array($item) ? ($item['point'] ?? null) : null;
+                if (! is_string($point)) {
+                    continue;
+                }
+                foreach ((array) ($item['looks'] ?? []) as $look) {
+                    $id = is_array($look) ? ($look['id'] ?? null) : null;
+                    if (is_string($id) && ! self::needsAreOn($look['requires_features'] ?? [])) {
+                        $out["{$point}#{$id}"] = true;
+                    }
+                }
+            }
+        }
 
         return $out;
     }
@@ -104,9 +158,8 @@ final class DeclaredLooks
     {
         $parts = [];
         foreach (FeatureSwitch::manifests() as $slug => $manifest) {
-            if (! empty($manifest['slots']['theme_looks'])) {
-                $parts[] = $slug . '=' . (FeatureSwitch::ownerOn((string) $slug) ? '1' : '0') . ':' . md5(json_encode($manifest['slots']['theme_looks']));
-            }
+            // every feature counts (not only the ones that declare looks): a look may need one that declares none
+            $parts[] = $slug . '=' . (FeatureSwitch::ownerOn((string) $slug) ? '1' : '0') . (empty($manifest['slots']['theme_looks']) ? '' : ':' . md5(json_encode($manifest['slots']['theme_looks'])));
         }
         $file = module_path('Themes', 'Resources/base_looks.json');
         $parts[] = 'base=' . (is_file($file) ? filemtime($file) . ':' . filesize($file) : '0');
@@ -200,6 +253,10 @@ final class DeclaredLooks
                 // a picture of the module: a path under its Resources/public (published to public/ by feature:assets, the panel draws asset(path))
                 if ($preview !== null && (! is_string($preview) || str_contains($preview, '..') || ! preg_match('#^[A-Za-z0-9_\-]+(/[A-Za-z0-9_\-.]+)*\.(webp|png|jpe?g)$#D', $preview))) {
                     $v[] = ['code' => 'theme_look_preview', 'path' => "{$path}.looks.{$j}.preview", 'message' => 'preview is a webp, png or jpg path under the module\'s Resources/public (for example looks/<slug>/<id>.webp)'];
+                }
+                $needs = $look['requires_features'] ?? [];
+                if (! is_array($needs) || ! array_is_list($needs) || array_filter($needs, static fn ($x) => ! is_string($x) || ! preg_match(self::ID, $x)) !== []) {
+                    $v[] = ['code' => 'theme_look_requires_features', 'path' => "{$path}.looks.{$j}.requires_features", 'message' => 'requires_features is a list of feature slugs'];
                 }
                 $req = $look['requires_looks'] ?? [];
                 if (! is_array($req) || array_filter($req, static fn ($ids, $p) => ! is_string($p) || ! preg_match(self::POINT, $p) || ! is_array($ids) || array_filter($ids, static fn ($x) => ! is_string($x) || ! preg_match(self::ID, $x)) !== [], ARRAY_FILTER_USE_BOTH) !== []) {

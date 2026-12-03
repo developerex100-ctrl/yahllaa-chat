@@ -2,7 +2,7 @@
     "contract": "2.1",
     "slug": "themes",
     "kind": "feature",
-    "version": "1.18.4",
+    "version": "1.18.5",
     "name": {
         "key": "themes::feature.name"
     },

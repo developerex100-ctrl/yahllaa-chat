@@ -57,15 +57,20 @@ class OldItemRankTopThree extends StatelessWidget {
                 isAsset: true,
                 boxFit: BoxFit.cover,
               ),
-              AnimatedAsset(
-                kind: _kSvgaPlayer,
-                request: AnimatedAssetRequest(
-                  assetPath: frameImage,
-                  height: isUpper ? OldPodiumArt.firstPlacePicture.h : OldPodiumArt.otherPlacePicture,
-                  width: isUpper ? 380.w : 200.w,
-                  fit: BoxFit.fill,
-                  isPhoto: isPhoto,
-                  pngImg: assetImage,
+              // The first place is drawn over the second and third (OldTopThreeWidget) and its wide frame reaches over them: only its
+              // picture is its tap, the frame lets their taps through.
+              IgnorePointer(
+                ignoring: isUpper,
+                child: AnimatedAsset(
+                  kind: _kSvgaPlayer,
+                  request: AnimatedAssetRequest(
+                    assetPath: frameImage,
+                    height: isUpper ? OldPodiumArt.firstPlacePicture.h : OldPodiumArt.otherPlacePicture,
+                    width: isUpper ? 380.w : 200.w,
+                    fit: BoxFit.fill,
+                    isPhoto: isPhoto,
+                    pngImg: assetImage,
+                  ),
                 ),
               ),
             ],

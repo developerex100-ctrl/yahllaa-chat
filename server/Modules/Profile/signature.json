@@ -2,8 +2,8 @@
     "version": 1,
     "slug": "profile",
     "module": "Profile",
-    "feature_version": "2.11.47",
-    "sha256": "96b1c284f396fd98cc8f4cf6c99af2b45ce1cef174069b4b3a42a144404add53",
+    "feature_version": "2.11.48",
+    "sha256": "d7cb3596457d7d85299473f60dc2a1d7e7095c94f56b1828b6e36c03c9330a67",
     "releases": {
         "1.0.55": "2030166f3423363e7ee57b7a493d669be0e7117f5cd311e6755a2de420781aef",
         "1.0.56": "44e749fd310f31a00d989d5919cc9edf32d3046dbe6bde5f600c220557013935",
@@ -112,7 +112,8 @@
         "2.11.44": "c1a50683f22f33962d9ae8e6e9adb9d7cb90791aa0f1458e1529c7260597bc72",
         "2.11.45": "cea1f58bf6d8e18534d858755387e51c52884c50512e80682411640552c10991",
         "2.11.46": "11f569f35a26130e97a6e1f597bb2e0950d33a43e4a6b1f3bbd48ba657e26069",
-        "2.11.47": "96b1c284f396fd98cc8f4cf6c99af2b45ce1cef174069b4b3a42a144404add53"
+        "2.11.47": "96b1c284f396fd98cc8f4cf6c99af2b45ce1cef174069b4b3a42a144404add53",
+        "2.11.48": "d7cb3596457d7d85299473f60dc2a1d7e7095c94f56b1828b6e36c03c9330a67"
     },
     "changelog": {
         "1.0.55": "5a76a3723119713500a1cc04caef72b76fbde28f3e0136e6fc5a4f50972c4b75",
@@ -222,8 +223,9 @@
         "2.11.44": "e60a5770ccd865df247654de24d72815fd0aef8497ae7870ee3f791ad5c72a5b",
         "2.11.45": "47fba93a5992f0dff223502fb43d6a750891344d4e8801d8e19958f701c687e0",
         "2.11.46": "383fdbc2e7272429aac58df58f8bcbf782f0965ce4291a89c1919a8c5bb1680c",
-        "2.11.47": "0a568914d9b8088438e315b8e4e4d523ffcc3d45c99db15ae9076619e3ed36c4"
+        "2.11.47": "0a568914d9b8088438e315b8e4e4d523ffcc3d45c99db15ae9076619e3ed36c4",
+        "2.11.48": "b33c773ca76ee8b30b5daf4832cd866de678bc00762488d5d5f4bf45d9079c0b"
     },
     "key_id": "ce76393fa901c372",
-    "signature": "zD24oD/Ic6HfN3GOR08EVO70A6BJKM7pduV+aGKAFwVUIEnlQj5gncB9CZ8fW5nep96IGyEMPJHHH3JWoSOZCQ=="
+    "signature": "A/O9E6bg3Xr614FOBs18bspRMEp6QkzvWU8QQ9lzDW4WaJwTyjhmHJQkqL0kXwunHRizuqXvCG9E1gLxh2YbCw=="
 }

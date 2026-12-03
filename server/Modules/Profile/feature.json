@@ -2,7 +2,7 @@
     "contract": "2.1",
     "slug": "profile",
     "kind": "feature",
-    "version": "2.11.47",
+    "version": "2.11.48",
     "name": {
         "key": "profile::feature.name"
     },

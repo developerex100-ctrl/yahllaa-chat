@@ -72,14 +72,9 @@ class VisitorProfileHeader extends StatelessWidget {
                         final badges = ProfileAvatarMarks.entries();
                         final extraWidth = ProfileAvatarMarks.extraWidth(badges);
 
-                        // The photo keeps its size; only the frame art is drawn
-                        // tighter than the 130/75 used on seats, because at that
-                        // ratio the ring looked oversized on this header.
-                        final double avatarSize = 50.h;
-                        final double frameSize = avatarSize * 1.4;
                         return SizedBox(
-                          width: frameSize + extraWidth,
-                          height: frameSize,
+                          width: 100.w + extraWidth,
+                          height: 100.h,
                           child: Stack(
                             clipBehavior: Clip.none,
                             children: [
@@ -95,8 +90,8 @@ class VisitorProfileHeader extends StatelessWidget {
                                       ? UserImage(
                                           image: user?.profile?.image ?? '',
                                           displayName: user?.name,
-                                          imageSize: avatarSize,
-                                          overlaySize: frameSize,
+                                          imageSize: 50.h,
+                                          overlaySize: 100.w,
                                           overlay: ProfileAvatarOverlay.of(user?.extras)?.url,
                                           overlayType: ProfileAvatarOverlay.of(user?.extras)?.type,
                                           boxFit: BoxFit.cover,

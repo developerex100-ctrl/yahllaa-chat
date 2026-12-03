@@ -35,32 +35,6 @@ class OldTopThreeWidget extends StatelessWidget {
         alignment: AlignmentDirectional.center,
         children: [
           Positioned(
-            top: -15.h,
-            child: OldItemRankTopThree(
-              userTopEntity: usersEntity.isNotEmpty ? usersEntity[0] : null,
-              frameImage:
-                  isCharm == true
-                      ? RankingAssets.charmRank1Frame
-                      : isWealth == true
-                      ? RankingAssets.wealthRank1Frame
-                      : RankingAssets.gameRank1Frame,
-              assetImage:
-                  isCharm == true
-                      ? RankingAssets.rankCharmFrame1
-                      : isWealth == true
-                      ? RankingAssets.rankWealthFrame1
-                      : RankingAssets.rankGamesFrame1,
-              isUpper: true,
-              isCharm: isCharm,
-              isCp: isCp,
-              isWealth: isWealth,
-              isNeedSmallIcon: isNeedSmallIcon,
-              onTapImage: onTapImage,
-              plate: plate,
-              isPhoto: isPhoto,
-            ),
-          ),
-          Positioned(
             bottom: 0.h,
             child: SizedBox(
               width: ScreenUtil().screenWidth,
@@ -121,6 +95,35 @@ class OldTopThreeWidget extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+          ),
+          // The first place is drawn last: the wings of the second and third reach into the middle, and drawn over it they hid its plate
+          // ("My total 4.7M" under them on a 360 phone, Snapy 11-29). Its frame art takes no tap (OldItemRankTopThree), so being on top
+          // does not take the second and third places' taps.
+          Positioned(
+            top: -15.h,
+            child: OldItemRankTopThree(
+              userTopEntity: usersEntity.isNotEmpty ? usersEntity[0] : null,
+              frameImage:
+                  isCharm == true
+                      ? RankingAssets.charmRank1Frame
+                      : isWealth == true
+                      ? RankingAssets.wealthRank1Frame
+                      : RankingAssets.gameRank1Frame,
+              assetImage:
+                  isCharm == true
+                      ? RankingAssets.rankCharmFrame1
+                      : isWealth == true
+                      ? RankingAssets.rankWealthFrame1
+                      : RankingAssets.rankGamesFrame1,
+              isUpper: true,
+              isCharm: isCharm,
+              isCp: isCp,
+              isWealth: isWealth,
+              isNeedSmallIcon: isNeedSmallIcon,
+              onTapImage: onTapImage,
+              plate: plate,
+              isPhoto: isPhoto,
             ),
           ),
         ],

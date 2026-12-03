@@ -2,7 +2,7 @@
     "contract": "2.1",
     "slug": "ranking",
     "kind": "feature",
-    "version": "1.8.0",
+    "version": "1.8.2",
     "name": {
         "key": "ranking::feature.name"
     },
