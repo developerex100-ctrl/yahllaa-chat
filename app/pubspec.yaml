@@ -102,6 +102,7 @@ dependencies:
 
   # Launch URLs
   url_launcher: ^6.3.1
+  open_filex: ^4.5.0
 
   # Firebase messaging (push notifications)
   firebase_messaging: ^16.0.1

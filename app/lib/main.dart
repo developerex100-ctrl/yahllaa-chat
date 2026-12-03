@@ -13,6 +13,7 @@ import 'package:general/src/core/index.dart';
 import 'package:general/src/core/services/firebase_config_store.dart';
 import 'package:general/src/core/cache/cache_version.dart';
 import 'package:general/src/core/app_settings/remote_app_config.dart';
+import 'package:general/src/core/app_update/app_update.dart';
 import 'package:general/src/core/services/notification/notification_service.dart';
 import 'package:general/src/app_modules.dart';
 import 'package:general/src/core/base/app_hooks.dart';
@@ -252,6 +253,12 @@ Future<void> main() async {
       // Non-blocking: cache eviction
       unawaited(CacheClearers.evictExpired());
       unawaited(CacheSpace.sweepOrphans());
+      // In-app update: reads the version file of the download page and offers
+      // the newer build. Silent when the page is unreachable or already current.
+      final updateContext = navKey.currentContext;
+      if (updateContext != null) {
+        unawaited(AppUpdateService.checkAndPrompt(updateContext));
+      }
     });
   }, (error, stack) => UncaughtErrors.zone(error, stack, firebaseReady: firebaseReady));
 }

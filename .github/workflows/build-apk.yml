@@ -130,7 +130,8 @@ jobs:
           flutter build apk --"$BUILD_KIND" \
             --target-platform android-arm64 \
             --dart-define=API_BASE_URL="$API_BASE_URL" \
-            --dart-define=APP_BRAND_NAME="$APP_BRAND_NAME"
+            --dart-define=APP_BRAND_NAME="$APP_BRAND_NAME" \
+            --dart-define=APP_BUILD="$GITHUB_RUN_NUMBER"
           df -h /
 
       - name: Collect artifact
