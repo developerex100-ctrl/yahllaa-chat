@@ -25,8 +25,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 final class MedalStub extends Model
 {
-    /** An existing table: the relation never reads it (every query is `1 = 0`). */
-    protected $table = 'users';
+    /** A base-owned, always empty table that carries the medal columns modules filter on. */
+    protected $table = 'medal_stub';
 
     public $timestamps = false;
 
