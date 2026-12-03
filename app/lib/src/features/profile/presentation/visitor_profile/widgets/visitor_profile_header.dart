@@ -1,5 +1,4 @@
 import 'package:general/src/features/profile/profile_reads.dart';
-import 'package:general/src/features/profile/presentation/common/profile_avatar_overlay_metrics.dart';
 import 'package:general/src/core/base/places.dart';
 import 'package:general/src/features/profile/presentation/common/profile_identity_subject.dart';
 import 'package:general/src/features/profile/profile_strings.dart';
@@ -92,7 +91,7 @@ class VisitorProfileHeader extends StatelessWidget {
                                           image: user?.profile?.image ?? '',
                                           displayName: user?.name,
                                           imageSize: 50.h,
-                                          overlaySize: ProfileAvatarOverlayMetrics.overlayFor(50.h),
+                                          overlaySize: 100.w,
                                           overlay: ProfileAvatarOverlay.of(user?.extras)?.url,
                                           overlayType: ProfileAvatarOverlay.of(user?.extras)?.type,
                                           boxFit: BoxFit.cover,
@@ -106,7 +105,7 @@ class VisitorProfileHeader extends StatelessWidget {
                                             image: user?.profile?.image ?? '',
                                             displayName: user?.name,
                                             imageSize: 70.h,
-                                            overlaySize: ProfileAvatarOverlayMetrics.overlayFor(70.h),
+                                            overlaySize: 80.r,
                                             overlay: ProfileAvatarOverlay.of(user?.extras)?.url,
                                             overlayType: ProfileAvatarOverlay.of(user?.extras)?.type,
                                             boxFit: BoxFit.cover,

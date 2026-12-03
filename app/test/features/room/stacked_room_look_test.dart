@@ -246,7 +246,7 @@ void main() {
           await _pumpSeat(tester, _stackedSpec);
           final seat = find.byType(SeatAvatarWidget);
 
-          expect(_avatarOf(tester, seat).width, closeTo(80 * 0.7 * 0.75, 0.01));
+          expect(_avatarOf(tester, seat).width, closeTo(80 * SeatMetrics.avatarRatio * 0.75, 0.01));
           _expectStackedOrder(tester, seat);
           expect(
             find.descendant(
@@ -283,7 +283,7 @@ void main() {
         );
         final label = tester.getRect(find.text('5'));
         final slot = tester.getRect(find.byType(EmptySeat));
-        expect(circle.width, closeTo(80 * 0.7 * 0.75, 0.01));
+        expect(circle.width, closeTo(80 * SeatMetrics.avatarRatio * 0.75, 0.01));
         expect((circle.center - slot.center).distance, lessThan(0.5));
         expect(label.top, greaterThanOrEqualTo(circle.bottom));
       },

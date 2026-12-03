@@ -60,7 +60,7 @@ class GridProfileHeader extends StatelessWidget {
             children: [
               // Avatar with a photo quick-edit badge.
               SizedBox(
-                height: (user.extras.text('frame') != null && user.extras.text('frame') != '') ? 125.w : 80.w,
+                height: (user.extras.text('frame') != null && user.extras.text('frame') != '') ? 130.w : 80.w,
                 child: Stack(
                   clipBehavior: Clip.none,
                   alignment: Alignment.center,
@@ -85,7 +85,7 @@ class GridProfileHeader extends StatelessWidget {
                         overlayType: user.extras.text('frame_type') ?? '',
                         overlaySize:
                             (user.extras.text('frame') != null && user.extras.text('frame') != '')
-                                ? 125.w
+                                ? 130.w
                                 : 80.w,
                         boxFit: BoxFit.fill,
                       ),

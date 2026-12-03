@@ -40,13 +40,13 @@ class ProfileUserImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return UserImage(
-      imageSize: 75.w,
+      imageSize: 83.w,
       borderRadius: 60.radius,
       boxFit: BoxFit.cover,
       displayName: user.name ?? '',
       overlay: ProfileAvatarOverlay.of(user.extras)?.url,
       overlayType: ProfileAvatarOverlay.of(user.extras)?.type,
-      overlaySize: ProfileAvatarOverlayMetrics.overlayFor(75.w),
+      overlaySize: ProfileAvatarOverlayMetrics.overlayFor(83.w),
       image: EndPoints.getImage(user.profile?.image ?? ''),
     );
   }

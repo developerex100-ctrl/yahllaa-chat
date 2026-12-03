@@ -54,7 +54,7 @@ void main() {
       final size = await _frameSize(tester, slot, m.frame);
       expect(size.width, closeTo(m.frame, 1e-6));
       expect(size.height, closeTo(m.frame, 1e-6));
-      expect(size.width / m.avatar, closeTo(AvatarOverlayMetrics.ratio, 1e-6));
+      expect(size.width / m.avatar, closeTo(SeatMetrics.frameRatio, 1e-6));
       final art = tester.getCenter(find.byKey(const Key('art')));
       final box = tester.getCenter(find.byType(SizedBox).at(1));
       expect(art.dx, closeTo(box.dx, 1e-6));

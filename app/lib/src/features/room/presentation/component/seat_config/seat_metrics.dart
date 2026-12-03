@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:general/src/components/person_look/avatar_overlay_metrics.dart';
 import 'package:general/src/features/room/api.dart';
 import 'package:general/src/features/room/room.dart';
 
@@ -26,7 +25,16 @@ class SeatMetrics {
   /// the seat slot. EVERY seat state (occupied avatar, empty, locked) derives
   /// its diameter from this one constant, so the three can never drift apart —
   /// change it here to resize all of them together.
-  static const double avatarRatio = 0.7;
+  /// Owner order 12-04: the frame must sit flush on the photo, with no ring of
+  /// empty space between the art and the face. The photo therefore fills
+  /// [frameRatio] of the frame box, and the box keeps the size it always had
+  /// (121% of the seat slot: 0.7 x 130/75) by growing the photo to meet it
+  /// instead of shrinking the art.
+  static const double avatarRatio = 0.7765;
+
+  /// The frame box over the photo: photo x 125 / 80, the ratio the room's
+  /// profile sheet already reads flush at.
+  static const double frameRatio = 125 / 80;
 
   /// Breathing room kept between a capped frame and the neighbour's name.
   static const double frameMargin = 2;
@@ -39,7 +47,7 @@ class SeatMetrics {
   /// the circle inside the SAME slot, so the slot and its centre never move.
   ///
   /// [cell] is the distance between neighbouring seat centres in a dense mode
-  /// (`null` = unconstrained). The frame is [AvatarOverlayMetrics.ratio] times
+  /// (`null` = unconstrained). The frame is [frameRatio] times
   /// the photo, so in a tight mode the photo is capped until the frame, and the
   /// name hanging under it, still fit the cell without touching the neighbour:
   /// `frame <= 2 * cell - seat` (half a seat of name on each side).
@@ -52,7 +60,7 @@ class SeatMetrics {
     if (cell != null) {
       avatar = math.min(
         avatar,
-        (2 * cell - seatSize - frameMargin) / AvatarOverlayMetrics.ratio,
+        (2 * cell - seatSize - frameMargin) / frameRatio,
       );
     }
     return SeatMetrics._(seatSize, avatar);
@@ -81,7 +89,7 @@ class SeatMetrics {
 
   /// Frame box around the avatar: the app-wide avatar/frame ratio, the same as
   /// the profile page, so a frame fits the photo identically everywhere.
-  double get frame => AvatarOverlayMetrics.overlayFor(avatar);
+  double get frame => avatar * frameRatio;
 
   /// Display-name font size (was a fixed `8`).
   double get nameFont => (avatar * 0.15).clamp(7.0, 13.0);
@@ -112,7 +120,7 @@ class SeatMetrics {
   /// The gap between the rows of the kit's own grid (it was the kit's 5): the room for a name clear of a frame, which hangs [frameReach] under the face.
   static const double gridRowSpacing = 38;
 
-  /// How far a worn frame hangs below the face: its box is [AvatarOverlayMetrics.ratio] times the photo, centred on it.
+  /// How far a worn frame hangs below the face: its box is [frameRatio] times the photo, centred on it.
   double get frameReach => (frame - avatar) / 2;
 
   /// The gap from the face's lower edge to the name: the base one, or, while a frame hangs on the face, the frame's reach plus [frameNameGap]
