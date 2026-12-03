@@ -151,6 +151,8 @@ abstract final class RoomStrings {
   static const String gameType = "gameType";
   static const String rps = "RPS";
   static const String luckyNumGame = "Lucky Number";
+  /// The tile of the lucky box in the tools sheet; its Arabic is in the lucky box feature's own texts.
+  static const String luckyBox = "Lucky Box";
   static const String enterRoomIntro = "Please enter the room intro";
   static const String roomNotice = "Room Notice";
   static const String roomName = "Room Name";

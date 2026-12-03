@@ -105,6 +105,7 @@ import 'package:general/src/features/room/presentation/component/room_header/exi
 import 'package:general/src/features/room/room_user_row.dart';
 import 'package:general/src/features/room/presentation/room_composer_ports_impl.dart';
 import 'package:general/src/features/room/room.dart';
+import 'package:general/src/features/room/room_boxes_tool.dart';
 
 /// Audio rooms and the live (video) room built on top of them: gifts, lucky
 /// box, PK, charisma, super bomb, music, YouTube, themes and room admin.
@@ -133,6 +134,7 @@ class RoomModule
   void registerDependencies(GetIt di) {
     registerRoomInteractions();
     registerRoomGamesButton();
+    registerRoomBoxesTool();
     WebViewBridge.command(openGamesWebPrefix, openGamesFromWeb, closesPage: true);
     registerStreamEngineErrors();
     gamesStamp.announce('games_image_time', 'room');

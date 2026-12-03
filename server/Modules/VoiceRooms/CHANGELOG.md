@@ -1,5 +1,8 @@
 # Changelog: voice_rooms
 
+## [1.5.204] - 2026-12-02
+- App: the audio room's tools sheet has a tile for the lucky box (it opens the box page with the room's id; owner decision of 12-01: the box shows inside the room). It is drawn only while the lucky box feature is open. No server change.
+
 ## [1.5.202] - 2026-12-02
 - App: a seat is drawn only while its occupant is in the room (the seat push can be late or lost; owner order 12-02). No server change.
 
@@ -26,7 +29,7 @@
 - Code comments and the description of `rooms:sync-occupancy` name the engine only as UTD Stream. A test (`NoEngineVendorNameTest`) fails when any file or file name of the module names the engine's vendor.
 
 ## [1.5.195] - 2026-11-30
-- The room country filter (`RoomReads`) leaves out the excluded regions through `App\Support\Regions\ExcludedRegions` (the one place of the server that names their codes; owner rule: Israel is not a country, Palestine is) instead of literal codes. Same rows as before; the filter stays for a database that still holds an old row.
+- The room country filter (`RoomReads`) leaves out the excluded regions through `App\Support\Regions\ExcludedRegions` (the one place of the server that names their codes; the owner-rule country guard) instead of literal codes. Same rows as before; the filter stays for a database that still holds an old row.
 - The migration inventory records `2026_11_29_150000_give_back_the_arabic_of_the_mine_tab` (it ran unrecorded; `tools/migrations/inventory.php` reported it NEW).
 - 1.5.194 is the number of the ZG handover builds (tests/baselines/handover-versions.json): never released here.
 
@@ -54,7 +57,7 @@
 
 ## [1.5.186] - 2026-11-29
 - Global sheet: `GET /room-countries?with_rooms=1` answers only the countries with an open room (same meaning of open as the room list), each with `iso`, `name` (reader language, Arabic by default), `flag` and `active_rooms`, biggest first. `rooms_count` and `country_id` stay as before. One grouped statement, kept 30 seconds.
-- Israel (`IL` / `ISR`) is never in the answer, with or without the flag. The answer without the flag is otherwise unchanged.
+- The excluded region (`IL` / `ISR`) is never in the answer, with or without the flag. The answer without the flag is otherwise unchanged.
 
 ## [1.5.185] - 2026-11-29
 - App texts: the Arabic of «Mine» (the first tab of the Naddy Star home, the only text of that home that had no Arabic; «New rooms» = «غرف جديدة» was already there).
