@@ -25,6 +25,6 @@ class ShippingAgencyPaymentCoinController extends MainController
 
     protected function screenTitle(): string
     {
-        return trans('payment-coins');
+        return __('Agency top-up methods');
     }
 }

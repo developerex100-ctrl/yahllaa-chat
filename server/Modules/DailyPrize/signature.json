@@ -2,8 +2,8 @@
     "version": 1,
     "slug": "daily_prize",
     "module": "DailyPrize",
-    "feature_version": "1.4.9",
-    "sha256": "851c6e0ed876fe76c6d3282c434c7b3067b859e985b87f28f271eb42d96b9d4a",
+    "feature_version": "1.4.10",
+    "sha256": "7042e79e66f745307cec6fe05740a67837b9167299ecc182592eca811a7ab201",
     "releases": {
         "1.0.0": "0123d7b39451699c1992693fe00986a9cc2ecb0ff862d7f0ea78345a22127a5e",
         "1.1.1": "7452c33ddab3650c658d05f5992c1cdf389e7629423db4de9d431ac8bad21b74",
@@ -66,7 +66,8 @@
         "1.4.6": "9c4b8d8bc915406531a41ab34fdb4f90529c3c773438c04af54b6374b6fe96ba",
         "1.4.7": "980fea1d6a736b38cb18b13fe6f66784d853ad73813fb364d24147f329862505",
         "1.4.8": "12e98b9fd03b964513edec64ead17e5f449aea977c1de1c95e3f88c5d80ef150",
-        "1.4.9": "851c6e0ed876fe76c6d3282c434c7b3067b859e985b87f28f271eb42d96b9d4a"
+        "1.4.9": "851c6e0ed876fe76c6d3282c434c7b3067b859e985b87f28f271eb42d96b9d4a",
+        "1.4.10": "7042e79e66f745307cec6fe05740a67837b9167299ecc182592eca811a7ab201"
     },
     "changelog": {
         "1.0.0": "6b22330c08cf6926fa5a525f5ab61996c70ed2a8ea78f208955c73f85c342ec5",
@@ -130,8 +131,9 @@
         "1.4.6": "5f54200b5662470b9943852a1b3c3f82b37807dc7a6941896c8c36ea79d7ab67",
         "1.4.7": "25c7287b08657f6e7009ba75b8270c03bb1f02ca39644e90a6abec2fa3eb7c55",
         "1.4.8": "846bae4186507898bfbeb2883b9ef9567cbe2a98cf12a43e7b3d45355be87bd7",
-        "1.4.9": "8d2e615b415b0fe30a5c9228f5cd846e10bc9255dce60c338e12d7a3f182de50"
+        "1.4.9": "8d2e615b415b0fe30a5c9228f5cd846e10bc9255dce60c338e12d7a3f182de50",
+        "1.4.10": "3f71949b18f31d7636cd031fc6884707f1ca04abd846b3be7c86e68a96b4c5d2"
     },
     "key_id": "ce76393fa901c372",
-    "signature": "tUGLfdFNZXdpiKCYjj+t24ykUi7wtxCMRjkA0+ztJsx1AOIAEAdmc5oQUqWIXx7uGWVLbD6iMUAoUiBZX35uCQ=="
+    "signature": "Oc7jQu28/V69J9k72cDhMu2K5wM0pNAxP649WUFColzqAgPE/HqCKFmxD+6pDuSljZpEFmU3yXEp9OkaqVmsDQ=="
 }

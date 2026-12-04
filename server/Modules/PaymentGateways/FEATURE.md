@@ -113,7 +113,7 @@ final class AcmeDriver extends GatewayDriver
 ### 4) الإعدادات والصلاحيات والمنيو
 - **الإعدادات (جدول `settings`، فورم تعديل البوابة في مركز الشحن (الـslot `payment_gateways.edit_form`)، مفيش تبويب دفع في الإعدادات العامة):** `is_<type>_active` لتشغيل كل بوابة، وأسرارها في `GatewaySecrets::KEYS` (`stripe_secret_key`, `stripe_webhook_secret`, `paypal_client_secret`, `cashfree_secret_key`, `opay_secret_key`, `codapay_api_key`...): ما بتتعرضش وما بتتمسحش بكتابة فاضية، وبوابة من غير أسرارها ما بتتفعّلش (`GatewaySettingsRule`). كل إضافة بتضيف حقولها (قسمها تحت/في FEATURE.md بتاعها). مفتاح الميزة `payment_gateways` (`appFeatureEnable:payment_gateways`) بيقفل عرض الباقات وبداية شراء جديد بس، ومش callback.
 - **الصلاحيات (`panel_permissions` في `feature.json`، فئة «Payment gateways»، للـadmin):** `browse|create|edit|delete|show-payment-coin`، و`browse|create|edit|delete|show-shipping-agency-payment-coin`، و`browse|create|edit|delete|show-coins`.
-- **المنيو:** «Charging» (`fa-credit-card`) ← «Recharge Center» (`uri: payment-coins`، الصلاحية `browse-payment-coin`). شاشات اللوحة: `payment-coins`, `shipping-agency-payment-coins`, `coins/{paymentGatwayId}`.
+- **المنيو:** «Charging» (`fa-credit-card`) ← «Recharge Center» (`uri: payment-coins`، الصلاحية `browse-payment-coin`). وكمان «Agency top-up methods» (`uri: shipping-agency-payment-coins`، الصلاحية `browse-shipping-agency-payment-coin`، بعد «Agency withdraw methods») = طرق شحن رصيد وكيل الشحن اللي بتظهر في شاشة «Top up balance» بالتطبيق؛ بتتضاف في التركيب وفي `feature:upgrade`، وصفحة طرق السحب فيها سطر بيودّي لها. شاشات اللوحة: `payment-coins`, `shipping-agency-payment-coins`, `coins/{paymentGatwayId}`.
 
 ### FeatureCalls المسجّلة
 

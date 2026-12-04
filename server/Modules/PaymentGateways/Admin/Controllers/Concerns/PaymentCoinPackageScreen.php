@@ -200,11 +200,16 @@ trait PaymentCoinPackageScreen
             return \Modules\PaymentGateways\Admin\Controllers\Concerns\GatewayRowCells::readiness($this);
         });
 
-        $grid->column('gateway_actions', __('paymentgateways::admin.actions'))->display(function () use ($permission, $sellsPackages) {
-            return \Modules\PaymentGateways\Admin\Controllers\Concerns\GatewayRowCells::actions($this, $permission, $sellsPackages);
+        $grid->column('gateway_actions', __('paymentgateways::admin.actions'))->display(function () use ($permission) {
+            return \Modules\PaymentGateways\Admin\Controllers\Concerns\GatewayRowCells::actions($this, $permission);
         });
         $grid->disableActions();
-        $grid->disableCreateButton();
+        // the users' gateways are rows their add-ons plant, so that screen never adds one; the charging agents' rows (manual transfers) exist only
+        // because an admin adds them here: the button shows to who holds the create grant (the route enforces it all the same)
+        $user = Admin::user();
+        if (! ($this->packageType() === 'shipping_agency' && $user && ($user->can('*') || $user->can('create-' . $this->permission_name)))) {
+            $grid->disableCreateButton();
+        }
         $this->extendGrid($grid);
         return $grid;
     }

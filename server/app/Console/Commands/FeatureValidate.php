@@ -66,6 +66,36 @@ class FeatureValidate extends Command
             }
         }
 
+        // a version constraint of requires that the feature on disk does not meet: a new one fails, a known one (requires-known-violations.json) is said
+        $bySlug = [];
+        foreach ($manifests as $m) {
+            if (is_string($m['slug'] ?? null)) {
+                $bySlug[$m['slug']] = $m;
+            }
+        }
+        $versions = \App\Features\RequiresVersions::versionsOf($bySlug);
+        $requiresWarnings = [];
+        foreach ($manifests as $dir => $m) {
+            if (! isset($report[$dir]) || ! is_string($m['slug'] ?? null)) {
+                continue;
+            }
+            $p = \App\Features\RequiresVersions::problems($m['slug'], $m, $versions);
+            foreach ($p['errors'] as $sentence) {
+                $report[$dir][] = ['code' => 'requires_version_unmet', 'path' => 'requires', 'message' => $sentence];
+                $total++;
+            }
+            foreach ($p['warnings'] as $sentence) {
+                $requiresWarnings[] = $sentence;
+            }
+            foreach (\App\Features\RequiresVersions::optionalUnmet($m['slug'], $m, $versions) as $sentence) {
+                $requiresWarnings[] = $sentence;
+            }
+            foreach (\App\Features\RequiresVersions::conflicting($m['slug'], $m, $versions) as $hit) {
+                $report[$dir][] = ['code' => 'conflicts_version_met', 'path' => 'conflicts', 'message' => $hit['sentence']];
+                $total++;
+            }
+        }
+
         if ($wanted && $report === []) {
             $this->error("No feature.json found for '{$wanted}'.");
 
@@ -76,7 +106,7 @@ class FeatureValidate extends Command
         $failed = $registry->failed() + (new \App\Features\PanelScreensRegistrar($registry))->conflicts();
 
         if ($this->option('json')) {
-            $this->line(json_encode(['violations' => $report, 'registry_failed' => $failed], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+            $this->line(json_encode(['violations' => $report, 'registry_failed' => $failed, 'requires_warnings' => $requiresWarnings], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
         } else {
             foreach ($report as $dir => $violations) {
                 $this->line(($violations ? '<fg=red>FAIL</>' : '<fg=green>OK</>') . "  {$dir}");
@@ -86,6 +116,9 @@ class FeatureValidate extends Command
             }
             foreach ($failed as $module => $reason) {
                 $this->line("<fg=yellow>registry:</> {$module} - {$reason}");
+            }
+            foreach ($requiresWarnings as $sentence) {
+                $this->line("<fg=yellow>requires:</> {$sentence}");
             }
         }
 

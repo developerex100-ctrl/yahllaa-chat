@@ -748,6 +748,11 @@ final class PanelSlotsApplier
 
             return;
         }
+        if (! $catalogue->isOurRelease($slug, base_path('Modules/' . $module))) {
+            $this->notSignedBecause = "'{$slug}' is a local fork (signed by this server's owner, not released by us): it keeps no legacy name";
+
+            return;
+        }
         // the names any signed first-party module keeps (a menu row of one feature may point at the permission another keeps); one read
         // of every module per process, the hash of each is the costly part
         self::$signedLegacy ??= $this->signedLegacyKeys($catalogue);
@@ -796,7 +801,7 @@ final class PanelSlotsApplier
         foreach (glob(base_path('Modules/*/feature.json')) ?: [] as $file) {
             $other = json_decode((string) file_get_contents($file), true);
             $otherSlug = is_array($other) ? ($other['slug'] ?? null) : null;
-            if (! is_string($otherSlug) || ! $catalogue->has($otherSlug) || $catalogue->problemInFull($otherSlug, dirname($file)) !== null) {
+            if (! is_string($otherSlug) || ! $catalogue->has($otherSlug) || ! $catalogue->isOurRelease($otherSlug, dirname($file))) {
                 continue;
             }
             foreach (['permissions' => 'panel_permissions', 'settings' => 'panel_settings'] as $kind => $slot) {

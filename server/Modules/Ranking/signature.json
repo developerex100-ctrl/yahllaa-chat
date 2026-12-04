@@ -2,8 +2,8 @@
     "version": 1,
     "slug": "ranking",
     "module": "Ranking",
-    "feature_version": "1.8.2",
-    "sha256": "8286093e26907dcbeccfe96a25d8bcb82cd6185d92ac506ae9e691a8ea95ef7e",
+    "feature_version": "1.8.4",
+    "sha256": "f42d50d183a5f474e6cfd0997a4a0486f865770b00fd5428cb2d6eecb638b2bf",
     "releases": {
         "1.1.1": "4fc7935553f1022e8c87816b72dac1aa58176091e6f18700e3eed279abdd2f46",
         "1.2.0": "fb0c8f5c35f06d4ec3f719127941ab60caa9c5fb9323e547d52370c8e5a2c34a",
@@ -62,7 +62,9 @@
         "1.7.0": "9a4658cbfdb08d0052188100f7bbf22962707230b8144a17a637dd8ac6a609f2",
         "1.7.2": "db1912e67e817e97501624877acae6bc4ee3c46463c0929e5df4a5e8a1260671",
         "1.8.0": "b38559f1d6b60de655d350f46e933791aea86361230cdd8e302977ba5c8eccbd",
-        "1.8.2": "8286093e26907dcbeccfe96a25d8bcb82cd6185d92ac506ae9e691a8ea95ef7e"
+        "1.8.2": "8286093e26907dcbeccfe96a25d8bcb82cd6185d92ac506ae9e691a8ea95ef7e",
+        "1.8.3": "7d091174ed8c1d68e0c6ceb2a7e304c3443293525a3442376d1b36d018f72431",
+        "1.8.4": "f42d50d183a5f474e6cfd0997a4a0486f865770b00fd5428cb2d6eecb638b2bf"
     },
     "changelog": {
         "1.1.1": "c6464815f1d17d1082bab7a4e7445964d2d43a690efa9abfeef9da34720bad08",
@@ -122,8 +124,10 @@
         "1.7.0": "bb631d16c6ad81e5a2d0a0204ee7b89da33f4c89b47c5d16ced98ec8052e4e3d",
         "1.7.2": "fce77eade96b40c0d0da26385eae7a24bd5b304fcd8205fce17227b4336b8304",
         "1.8.0": "9ffe10852e773ec3bf257678af5fc7ee8d4979c94475a922f9bac27b64ad4b7e",
-        "1.8.2": "469a24d468c9240b1ee4eba49cf465c471138876b9df67e0a20a69b5eb2ce6ca"
+        "1.8.2": "469a24d468c9240b1ee4eba49cf465c471138876b9df67e0a20a69b5eb2ce6ca",
+        "1.8.3": "5da1354127d62618b3f92d5c66fbaecbbdab7e60cf46066b16fb4730a1383d0b",
+        "1.8.4": "c00fa3fe01fed6091a16747c47078723eb77880f45a3dd0e7272b26ceebe9aab"
     },
     "key_id": "ce76393fa901c372",
-    "signature": "YVPKmdC0lJcJVxLAf+LjZvu57mOy4GJtjGaP8LJW88uBNaK58O4YIgDkjuAacUMb0eUvBCOgWXONfwIaP14ICw=="
+    "signature": "RB/GiTNcfI+hsWopSKhSkQ8+2m0wzxCD5MImebDuvzFJxPXKe6Psb4RMkI8jqkuD8BwWPWm/z4PvITtGphxZCg=="
 }

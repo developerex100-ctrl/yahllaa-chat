@@ -2,7 +2,7 @@
 
 namespace Modules\Ranking\Services;
 
-use App\Helpers\Common;
+use App\Support\Boundaries;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Redis;
 
@@ -44,9 +44,6 @@ class RankingScoreService
         return Carbon::now();
     }
 
-    /** the settings key the one-off ranking:freeze-legacy-week writes: the week that was open when the fixed Sunday week shipped */
-    public const LEGACY_WEEK_KEY = 'ranking_legacy_week';
-
     /** The week starts on Sunday and ends on Saturday, always (owner decision, 2026-11-26): no setting moves it. */
     public function weekStartDay(): int
     {
@@ -54,49 +51,16 @@ class RankingScoreService
     }
 
     /**
-     * The week that was open when the fixed Sunday week shipped, with the bounds it started under: it runs to its end,
-     * and only then does the Sunday week count. null once there is none.
-     *
-     * @return array{0: Carbon, 1: Carbon}|null
-     */
-    private function legacyWeek(): ?array
-    {
-        $raw = Common::getSettingValue(self::LEGACY_WEEK_KEY);
-        $data = is_string($raw) ? json_decode($raw, true) : null;
-        if (! is_array($data) || empty($data['start']) || empty($data['end'])) {
-            return null;
-        }
-
-        return [Carbon::parse($data['start']), Carbon::parse($data['end'])];
-    }
-
-    /**
-     * The inclusive [start, end] of the week that holds $at: Sunday to the next Sunday minus a microsecond. The week open at the
-     * release keeps its old bounds, and the days after it up to the first Sunday are one short week of their own (a Saturday-start
-     * server: the one Saturday), so no moment is in two weeks and none is left out.
+     * The inclusive [start, end] of the week that holds $at, from the ONE definition every feature counts with (App\Support\Boundaries): Sunday 00:00 GMT to
+     * the next Sunday minus a microsecond, and on a server whose old week was not Sunday the week that was open at the release (Boundaries' `week_cutover`,
+     * written by the upgrade) keeps its old edge and the first new week carries the days up to the first Saturday. The agencies' target and the host level
+     * read the same definition, so the three start and end a week at the same instant.
      *
      * @return array{0: Carbon, 1: Carbon}
      */
     public function weekWindowAt(Carbon $at): array
     {
-        $legacy = $this->legacyWeek();
-        if ($legacy !== null && $at->betweenIncluded($legacy[0], $legacy[1])) {
-            return $legacy;
-        }
-
-        $sunday = $at->copy()->startOfWeek(Carbon::SUNDAY);
-        $start = $sunday->copy();
-        $end = $sunday->copy()->addWeek()->subMicrosecond();
-
-        if ($legacy !== null) {
-            if ($at->gt($legacy[1]) && $legacy[1]->greaterThanOrEqualTo($start)) {
-                $start = $legacy[1]->copy()->addMicrosecond();
-            } elseif ($at->lt($legacy[0]) && $end->greaterThanOrEqualTo($legacy[0])) {
-                $end = $legacy[0]->copy()->subMicrosecond();
-            }
-        }
-
-        return [$start, $end];
+        return Boundaries::window('week', $at);
     }
 
     /** the finished week the weekly payout pays: the week just before the one that holds now */
@@ -123,8 +87,8 @@ class RankingScoreService
         return match ($period) {
             'hourly'  => [$now->copy()->startOfHour(), $now->copy()->endOfHour()],
             'weekly'  => $this->weekWindowAt($now),
-            'monthly' => [$now->copy()->startOfMonth(), $now->copy()->endOfMonth()],
-            default   => [$now->copy()->startOfDay(), $now->copy()->endOfDay()],
+            'monthly' => Boundaries::window('month', $now),
+            default   => Boundaries::window('day', $now),
         };
     }
 

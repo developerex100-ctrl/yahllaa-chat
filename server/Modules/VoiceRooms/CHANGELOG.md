@@ -1,5 +1,12 @@
 # Changelog: voice_rooms
 
+## [1.5.209] - 2026-12-03
+- App: the room counter is not 0 when the room is entered from a share link, second part: the entry screen takes the answer of the enter-room once. The room screen asks the same bloc for the success again while the entry screen is still leaving, and the entry screen closed the room that had just opened and pushed it again (the first room screen left the room on the server after the second had joined). No server change.
+
+## [1.5.208] - 2026-12-03
+- App: the room counter is not 0 when the room is entered from a share link (the link takes the enter-room answer once, and the same link delivered twice opens one entry screen).
+- App: a seat keeps the frame after a seat change (the frame is not sent again, so the seat reads the one the device holds), and a person who wears no frame publishes `fr` "0". No server change.
+
 ## [1.5.207] - 2026-12-03
 - App: a seat no longer loads a frame named "0" (a person with no frame has the value 0, and the seat asked the server for an image of that name). No server change.
 

@@ -19,6 +19,8 @@ class CoinController extends MainController
     public $hiddenColumns = [];
        public function index(Content $content)
     {
+        $this->requireGateway();
+
         return parent::index($content
             ->title(trans('coins'))
             ->body($this->grid()));
@@ -29,6 +31,8 @@ class CoinController extends MainController
 
     public function create(Content $content)
     {
+        $this->requireGateway();
+
         return parent::create($content
             ->title(trans('coins'))
             ->body($this->form()));
@@ -37,11 +41,22 @@ class CoinController extends MainController
     public function store()
     {
         Permission::check('create-' . $this->permission_name);
+        $this->requireGateway();
 
         return $this->form()->store();
     }
 
 
+
+    /** The packages of a gateway that is not there (a typed word for the id, a number no row has) are a 404, never a write: a package row without its gateway broke on the database (ZG 12-02). */
+    private function requireGateway(): int
+    {
+        $raw = (string) (request()->route('paymentGatwayId') ?? '');
+        $id = ctype_digit($raw) ? (int) $raw : 0;
+        abort_unless($id > 0 && \Modules\PaymentGateways\Entities\PaymentCoin::query()->whereKey($id)->exists(), 404);
+
+        return $id;
+    }
 
     /** The gateway row whose packages these are: the {paymentGatwayId} of the route (coins/{paymentGatwayId}), 0 when there is none. */
     private function gatewayId(): int
@@ -64,8 +79,10 @@ class CoinController extends MainController
             $actions->disableView();
         });
 
-        $grid->tools(function (Grid\Tools $tools) {
-            $url = url('admin/payment-coins');
+        $grid->tools(function (Grid\Tools $tools) use ($paymentGatwayId) {
+            // back to the screen the gateway row lives on: the users' recharge centre, or the charging agents' top-up methods
+            $agents = \Modules\PaymentGateways\Entities\PaymentCoin::query()->whereKey($paymentGatwayId)->value('package_type') === 'shipping_agency';
+            $url = url($agents ? 'admin/shipping-agency-payment-coins' : 'admin/payment-coins');
             $backLabel = __('Back');
             $customButtonHTML = <<<HTML
                      <div class="pnl-contents">

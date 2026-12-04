@@ -56,11 +56,12 @@ class ChargingAgentsServiceProvider extends ServiceProvider
 
         \Modules\PaymentGateways\Entities\ShippingAgency::observe(\Modules\PaymentGateways\Observers\ShippingAgencyObserver::class);
         // the charge agency a user owns (app_owner_id) is a row of this feature's agencies table: the relation is told to the base's User
-        // a server with no agents has no agencies table: the relation stays unregistered and the base sees the "nothing related" twin of Config/null_relations.php
-        if (\Modules\PaymentGateways\Support\ChargingAgents::available()) {
-            foreach (['shippingAgency', 'hasShippingAgencyV2'] as $relation) {
-                User::resolveRelationUsing($relation, fn (User $user) => $user->hasOne(\Modules\PaymentGateways\Entities\ShippingAgency::class, 'app_owner_id'));
-            }
+        // a server with no agents has no agencies table: the relation answers the "nothing related" twin of Config/null_relations.php.
+        // The schema is asked when the relation is used, never here: the app boots with no database at image build time.
+        foreach (['shippingAgency', 'hasShippingAgencyV2'] as $relation) {
+            User::resolveRelationUsing($relation, fn (User $user) => \Modules\PaymentGateways\Support\ChargingAgents::available()
+                ? $user->hasOne(\Modules\PaymentGateways\Entities\ShippingAgency::class, 'app_owner_id')
+                : new \App\Support\NullRelations\NullRelation($user, false));
         }
 
         // the dashboard's average agency wallet (agencies.coins is the charging agent's balance)

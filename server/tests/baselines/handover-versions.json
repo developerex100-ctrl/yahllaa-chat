@@ -1,0 +1,44 @@
+{
+    "note": "Versions released OUTSIDE this repository: the handover builds of 2026-11-30, one per client, of the modules installed there, signed with our release key into that client's own signature.json (other content than any build of ours). Written by _ops/handoffs/zg-1129/zg_handover_versions.py from zg_sign_release.php's output. ReleaseSigner refuses to sign these numbers here: a market release with the same number would never reach those clients. The next release of each of these modules is one patch above the number listed.",
+    "versions": {
+        "AdminPositions": [
+            "1.9.43"
+        ],
+        "AgencyApp": [
+            "1.8.47"
+        ],
+        "Badge": [
+            "1.8.1"
+        ],
+        "Bd": [
+            "1.2.152"
+        ],
+        "Gifts": [
+            "1.3.12"
+        ],
+        "LevelsCharge": [
+            "1.3.2"
+        ],
+        "Mall": [
+            "2.1.129"
+        ],
+        "Ranking": [
+            "1.8.1"
+        ],
+        "SpecialId": [
+            "1.3.52"
+        ],
+        "Targets": [
+            "1.4.5"
+        ],
+        "Themes": [
+            "1.18.2"
+        ],
+        "Vip": [
+            "1.1.170"
+        ],
+        "VoiceRooms": [
+            "1.5.194"
+        ]
+    }
+}

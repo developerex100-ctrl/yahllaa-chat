@@ -30,6 +30,7 @@ class DailyPrizeServiceProvider extends ServiceProvider
         \App\Admin\Support\PanelSlots::register('wallet.credit_reason', 'daily-gift', self::SLUG, ['type' => 'daily_gift']);
         $this->callAfterResolving(\App\Rewards\RewardSurfaces::class, fn (\App\Rewards\RewardSurfaces $surfaces) => $surfaces->register(\Modules\DailyPrize\Support\PrizeTypes::SURFACE, self::SLUG, coinReason: 'daily-gift'));
         $this->registerTranslations();
+        $this->loadViewsFrom(module_path($this->moduleName, 'Resources/views'), self::SLUG);
         $this->loadMigrationsFrom(module_path($this->moduleName, 'Database/Migrations'));
     }
 

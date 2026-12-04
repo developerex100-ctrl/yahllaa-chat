@@ -132,6 +132,13 @@
             "kind": "pending",
             "reason": "moves to Rewards::give with its feature (P3 of the rewards engine plan)"
         },
+        "Modules/RoomTarget/Services/RoomEarningsToCoins.php": {
+            "patterns": [
+                "coin_credit"
+            ],
+            "kind": "permanent",
+            "reason": "conversion of room earnings the user already owns: a money flow, not a reward"
+        },
         "Modules/Vip/Admin/Actions/DedicateVipLevelAction.php": {
             "patterns": [
                 "vip_create"
@@ -152,13 +159,6 @@
             ],
             "kind": "permanent",
             "reason": "a level BOUGHT in the store: a purchase with its charge (one transaction with the ledger), not a reward; the engine gives prizes, it never sells"
-        },
-        "Modules/VoiceRooms/Services/RoomEarningsToCoins.php": {
-            "patterns": [
-                "coin_credit"
-            ],
-            "kind": "permanent",
-            "reason": "conversion of room earnings the user already owns: a money flow, not a reward"
         }
     }
 }

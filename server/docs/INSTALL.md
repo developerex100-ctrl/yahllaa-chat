@@ -259,11 +259,20 @@ server sends none. The client-side Firebase keys are on another tab of the same 
    never picked up.
 
    The container gathers the supervisor programs of the features that are on (`Modules/<Module>/deploy/supervisor/jobs/*.conf`,
-   read against `/app/storage/app/modules_statuses.json` on the storage volume) **every time it starts**, not when the image is built.
+   read against the switch file the app reads: `MODULES_STATUSES_FILE` when the container sets it, as the example compose does for the storage
+   volume, else `/app/modules_statuses.json`) **every time it starts**, not when the image is built.
    After `feature:install`, `feature:upgrade`, `feature:remove`, `feature:open` or `feature:close`, run
    `docker compose restart appgo-jobs` so the workers of that feature start (or stop). `docker compose exec appgo-jobs supervisorctl status`
    lists what runs. Keep `QUEUE_CONNECTION=redis` on a live server: under `sync` the work runs inside the request (the panel
    password-reset mail then takes as long as the mail server does, and that time reaches the caller).
+
+   `appgo-app` does the same for the public files of the features that are on (`Modules/<Module>/Resources/public`, served from
+   `public/`): **each time it starts** it runs `php artisan feature:assets` before Octane (`docker/app-entrypoint.sh`), so a recreated
+   container gets them back with no step by hand. It reads the switch file the app reads (`MODULES_STATUSES_FILE` when the container
+   sets it, else `/app/modules_statuses.json`) and sets no variable of its own. A start that cannot publish writes one `app-entrypoint: ERROR feature:assets ...`
+   line with the reason (`docker compose logs appgo-app`) and starts anyway: the feature that could not publish its files, a
+   `modules_statuses.json` that is not valid JSON (no feature is named then), or a publish cut after 120 seconds. Code copied into the running container by a
+   deploy is published by running `feature:assets` again (or `docker compose restart appgo-app`).
 7. **After any change to `.env` from here on, remember:**
    `docker compose restart <service>` does **not** re-read `.env` — the
    values were already baked into the container's environment when it was
@@ -343,7 +352,7 @@ use it to update. The sync is idempotent and keeps what an admin changed (the si
 
    ```bash
    unzip appgo-server-<new release>.zip -d appgo-new
-   rsync -a --delete --exclude=.env --exclude=docker-compose.yml --exclude=Caddyfile --exclude=storage/ appgo-new/ appgo/
+   rsync -a --delete --exclude=.env --exclude=docker-compose.yml --exclude=Caddyfile --exclude=storage/ --exclude=Modules/ --exclude='modules_statuses*.json' appgo-new/ appgo/
    cat appgo/VERSION appgo/BUILD_SHA      # the release and the commit you meant
    ```
 

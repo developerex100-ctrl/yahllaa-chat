@@ -45,6 +45,9 @@ final class ReleaseSigner
         if (! is_string($version) || preg_match(Changelog::SEMVER, $version) !== 1) {
             throw new ReleaseRefused("feature.json of {$dir} needs a version like 1.0.0 (major.minor.patch).");
         }
+        if (in_array($version, self::handoverVersions(dirname($modules))[$dir] ?? [], true)) {
+            throw new ReleaseRefused("{$slug} {$version} is a handover version (tests/baselines/handover-versions.json): it was released outside this repository with other content, so a market release with this number would never reach those servers. Raise the version above it.");
+        }
 
         $file = "{$path}/CHANGELOG.md";
         if (! is_file($file)) {
@@ -134,6 +137,54 @@ final class ReleaseSigner
     }
 
     /**
+     * What a LOCAL build of $slug rests on (the server owner's own change to a module we released; ReleaseSignature::signLocal signs it with the
+     * owner's key into signature.local.json). Only a fork of a version we released in this very folder: the folder carries our signature.json
+     * and it verifies, and feature.json still names a version of its release ledger (the version stays ours, so a market update compares as it
+     * should). The manifest must pass the validator. No CHANGELOG or app guard: those are our release discipline, not the owner's.
+     *
+     * @return array{dir:string,base_version:string,hash:string,build:int}
+     *
+     * @throws ReleaseRefused
+     */
+    public static function signLocal(FirstPartyCatalogue $catalogue, string $modules, string $slug, ?string $localPublicKey): array
+    {
+        $dir = self::moduleFolderOf($modules, $slug);
+        if ($dir === null) {
+            throw new ReleaseRefused("No Modules/*/feature.json with slug '{$slug}'.");
+        }
+        $path = "{$modules}/{$dir}";
+        $e = $catalogue->entry($slug);
+        if ($e === null || $e['sha256'] === null || $e['module'] !== $dir || $e['releases'] === []) {
+            throw new ReleaseRefused("{$slug} cannot be signed locally: Modules/{$dir} does not carry a release of ours that verifies (signature.json). A local signature only stands for a change to a module we released; a feature of your own needs no signature, under a name of your own.");
+        }
+        $m = json_decode((string) file_get_contents("{$path}/feature.json"), true);
+        $violations = (new FeatureValidator($path, FirstPartyCatalogue::none()))->validate(is_array($m) ? $m : []);
+        if ($violations !== []) {
+            throw new ReleaseRefused(implode("\n", array_map(fn (array $x) => "[{$x['code']}] {$x['path']}: {$x['message']}", $violations)));
+        }
+        $version = is_array($m) ? ($m['version'] ?? null) : null;
+        if (! is_string($version) || ! isset($e['releases'][$version])) {
+            throw new ReleaseRefused("{$slug} cannot be signed locally: feature.json says version " . (is_string($version) ? $version : '?') . ', which we never released (released: ' . implode(', ', array_keys($e['releases'])) . '). Keep the version of the release you changed; the next market update brings its own.');
+        }
+        try {
+            $hash = FirstPartyCatalogue::contentHash($path);
+        } catch (\RuntimeException) {
+            throw new ReleaseRefused("module folder {$dir} cannot be hashed (missing, unreadable, or it contains a symlink).");
+        }
+        if (hash_equals($e['sha256'], $hash)) {
+            throw new ReleaseRefused("{$slug}: Modules/{$dir} is exactly our release {$version}; there is nothing to sign locally.");
+        }
+        $build = 1;
+        $file = "{$path}/" . ReleaseSignature::LOCAL_FILE;
+        $last = is_file($file) ? json_decode((string) file_get_contents($file), true, 16) : null;
+        if (is_array($last) && ReleaseSignature::localProblem($last, $localPublicKey, $dir) === null) {
+            $build = ($last['sha256'] === $hash && $last['base_version'] === $version && $last['slug'] === $slug) ? (int) $last['build'] : (int) $last['build'] + 1;
+        }
+
+        return ['dir' => $dir, 'base_version' => $version, 'hash' => $hash, 'build' => $build];
+    }
+
+    /**
      * A signature.json that is committed and does not verify is a ledger somebody edited or a signature of another key. The catalogue
      * leaves such a file out, so signing over it would start a fresh append-only ledger and the released versions it listed would vanish
      * without a trace. Refuse: put the committed file back (git checkout) or take the decision to drop it by deleting it on purpose.
@@ -162,6 +213,33 @@ final class ReleaseSigner
         stream_get_contents($pipes[2]);
 
         return proc_close($p) === 0;
+    }
+
+    /** test seam: the reserved handover versions read instead of <repo>/tests/baselines/handover-versions.json */
+    public static ?string $handoverFile = null;
+
+    /**
+     * module folder => versions released outside this repository (the handover builds, one per client): never signed here. A file that is
+     * there and cannot be read refuses every release (fail closed); no file means nothing is reserved.
+     *
+     * @return array<string,list<string>>
+     */
+    public static function handoverVersions(string $repo): array
+    {
+        $file = self::$handoverFile ?? "{$repo}/tests/baselines/handover-versions.json";
+        if (! is_file($file)) {
+            return [];
+        }
+        $doc = json_decode((string) file_get_contents($file), true);
+        if (! is_array($doc) || ! is_array($doc['versions'] ?? null)) {
+            throw new ReleaseRefused("{$file} cannot be read: no release is signed until it is valid JSON with a `versions` map.");
+        }
+        $out = [];
+        foreach ($doc['versions'] as $dir => $versions) {
+            $out[(string) $dir] = array_values(array_filter((array) $versions, 'is_string'));
+        }
+
+        return $out;
     }
 
     public static function moduleFolderOf(string $modules, string $slug): ?string

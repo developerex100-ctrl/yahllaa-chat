@@ -2,7 +2,7 @@
     "contract": "2.1",
     "slug": "daily_prize",
     "kind": "feature",
-    "version": "1.4.9",
+    "version": "1.4.10",
     "name": {
         "key": "daily_prize::feature.name"
     },

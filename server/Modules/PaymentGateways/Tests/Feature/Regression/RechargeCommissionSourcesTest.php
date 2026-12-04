@@ -18,7 +18,7 @@ use Modules\PaymentGateways\Entities\Coin;
 use Modules\PaymentGateways\Entities\ShippingAgency;
 use Modules\PaymentGateways\Services\ChargeRepoService;
 use Modules\PaymentGateways\Traits\PaymentTrait;
-use Modules\VoiceRooms\Services\RoomEarningsToCoins;
+use Modules\RoomTarget\Services\RoomEarningsToCoins;
 use Modules\Wallet\Support\ConvertRates;
 use Modules\Wallet\Support\Recharge\RechargeCommission;
 

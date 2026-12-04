@@ -160,30 +160,12 @@ class AppServiceProvider extends ServiceProvider
     {
         // the week is Sunday to Saturday everywhere (#1314): the one place that says so
         \App\Support\FixedWeek::install();
-
-        // Voice Rooms 1.5.202 eagerly loads `owner.medals.achievementLevel.achievement` and
-        // `owner.enabledMedals` on every room query; both relations come from the Medals feature, which
-        // this install does not own, so the room list ended in RelationNotFoundException. The module
-        // cannot be patched (its signature.json and its reserved slug decide that), so the two names are
-        // answered here, as relations that match nothing, until a Medals feature is enabled.
-        $medalsFeature = false;
-        foreach (['Medals', 'Medal', 'Achievement'] as $medalsModule) {
-            try {
-                if (\Nwidart\Modules\Facades\Module::isEnabled($medalsModule)) {
-                    $medalsFeature = true;
-                    break;
-                }
-            } catch (\Throwable) {
-                // a module name the loader does not know is simply not the Medals feature
-            }
-        }
-        if (! $medalsFeature) {
-            User::resolveRelationUsing('medals', static fn (User $user) => $user
-                ->hasMany(\App\Support\VoiceRooms\MedalStub::class, 'id', 'id')
-                ->whereRaw('1 = 0'));
-            User::resolveRelationUsing('enabledMedals', static fn (User $user) => $user
-                ->hasMany(\App\Support\VoiceRooms\MedalStub::class, 'id', 'id')
-                ->whereRaw('1 = 0'));
+        // a scheduled task that starts a day, a week or a month: ->atUtcDay() says so (00:00 GMT whatever APP_TIMEZONE says); a guard test fails on one that does not
+        if (! \Illuminate\Console\Scheduling\Event::hasMacro('atUtcDay')) {
+            \Illuminate\Console\Scheduling\Event::macro('atUtcDay', function () {
+                /** @var \Illuminate\Console\Scheduling\Event $this */
+                return $this->timezone('UTC');
+            });
         }
 
         // A feature's words come with the feature: the JSON texts (Modules/<X>/Resources/lang/<code>.json) of every enabled module are a
@@ -194,6 +176,9 @@ class AppServiceProvider extends ServiceProvider
                 $this->app['translator']->addJsonPath($dir);
             }
         }
+
+        // the screen the app opens on: the base owns the answer, the features that have a home page register it (App\Support\HomeScreens)
+        \App\Support\VersionPayload::register('home_screen', 'base', fn (): array => \App\Support\HomeScreens::resolve());
 
         // the panel's cached fragments (sidebar) move on a write to the tables they are built from, whoever makes it
         \App\Admin\Support\PanelFragmentCache::listen();
@@ -342,13 +327,10 @@ class AppServiceProvider extends ServiceProvider
 
     protected function defineCarbonMacros(): void
     {
-        Carbon::macro('startAndEndOfMonthUTC', function ($year, $month, $timezone = 'UTC') {
-            $firstDay = Carbon::create($year, $month, 1, 0, 0, 0, $timezone);
+        Carbon::macro('startAndEndOfMonthUTC', function ($year, $month) {
+            [$start, $end] = \App\Support\Boundaries::window('month', Carbon::create($year, $month, 1, 0, 0, 0, 'UTC'));
 
-            return [
-                $firstDay->copy()->setTimezone('UTC'),
-                $firstDay->copy()->endOfMonth()->setTimezone('UTC'),
-            ];
+            return [$start->setTimezone('UTC'), $end->setTimezone('UTC')];
         });
     }
 

@@ -97,6 +97,15 @@ class FeatureUpgrade extends Command
                 if (($why = $installer->baseProblem($slug, $manifest)) !== null) {
                     throw new FeatureInstallRefused($why);
                 }
+                // a version constraint of requires that the disk does not meet: new = refused before anything is written, known = said
+                $requires = $installer->upgradeRequiresProblems($slug, $manifest, $wanted !== null);
+                foreach ($requires['warnings'] as $w) {
+                    $this->warn($w);
+                }
+                if ($requires['errors'] !== []) {
+                    throw new FeatureInstallRefused(implode("
+", $requires['errors']));
+                }
                 // the migrations first: the rows and the code that follow may need the columns they add
                 foreach ($installer->migrateInstalled($slug, $manifest, $apply) as $name) {
                     $this->line("{$slug}  " . ($apply ? 'migrates' : 'would migrate') . "  {$name}");

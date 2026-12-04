@@ -6,7 +6,6 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Modules\Ranking\Console\BackfillGameRankingCommand;
-use Modules\Ranking\Console\FreezeLegacyWeekCommand;
 use Modules\Ranking\Console\RankingBackfillCommand;
 use Modules\Ranking\Services\RankingVisibility;
 use Modules\Ranking\Support\ScoreFeed;
@@ -38,7 +37,7 @@ class RankingServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([RankingBackfillCommand::class, BackfillGameRankingCommand::class, FreezeLegacyWeekCommand::class]);
+            $this->commands([RankingBackfillCommand::class, BackfillGameRankingCommand::class]);
         }
 
         // Unified ranking safety-net: rebuild the CURRENT bucket of every (section, period) Redis sorted set from the DB

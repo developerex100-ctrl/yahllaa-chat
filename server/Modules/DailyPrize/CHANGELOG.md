@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.4.10] - 2026-12-04
+- A check-in gift of a type without days (Coins) can be saved from the panel again. The days box is one field for every type with days, so it stays in the page, hidden, while Coins is chosen, and its count input is `required`: the browser refused to send the form and said nothing (no message, no red field), because it could not show the hidden control. The gift form now asks for the days only while the days box is on screen. Editing a coins gift that already exists is no longer refused for the same empty box (the edit went through the form's "whole days from 1" rule). Gifts with days behave as before; no data and no API change.
+
 ## [1.4.9] - 2026-11-21
 - A coin prize in `current-day` also carries `amount` (the number of coins, an integer). The app writes the label itself from its own `Coins` word and the grouped number, so the word follows the app language whatever the server answered. `name` stays as it was.
 

@@ -69,6 +69,7 @@ final class Glossary
         'Firebase', 'Pusher', 'Google', 'Facebook', 'TikTok', 'Snapchat', 'Cloudflare', 'WhatsApp', 'FCM', 'Crashlytics', 'Android', 'iOS', 'App Keys',
         'Apple', 'Huawei', 'PayPal', 'Stripe', 'OPay', 'NowPayments', 'Twilio',
         'App Go', 'App Go Market', 'UTD', 'UTD Stream', 'UTD Games',
+        'Quantum Nexus', // the games provider of UTD Games: its name stays shown in every language (owner 12-01 11:45, it gets its own advert)
         'BD',   // the business-development role: a product term, English in every language (owner rule), with its plural "BDs"
     'Lv',   // the level chip ("Lv.6"): the owner's rule (11-15) keeps it English in every language, so the Arabic value is "Lv.{level}"
     ];

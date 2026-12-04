@@ -41,9 +41,9 @@ One name per concept, in every text a developer or an administrator reads (serve
 | Secret to sign in | Password | كلمة المرور | كلمة السر, الرقم السري |
 | The app on a phone | App | التطبيق | تطبيق الموبايل |
 
-Words that stay English in EVERY language, never translated or transliterated: ID, UID, URL, URI, API, OTP, PIN, QR, PDF, CSV, IP, MAC, SMS, VIP, PK, Token, Webhook, SDK, JSON, SMTP, Firebase, Pusher, Google, Facebook, TikTok, Snapchat, Cloudflare, WhatsApp, FCM, Crashlytics, Android, iOS, App Keys, Apple, Huawei, PayPal, Stripe, OPay, NowPayments, Twilio, App Go, App Go Market, UTD, UTD Stream, UTD Games, BD (the business-development role, with its plural BDs), Lv (the level chip: Lv.6) (`Glossary::KEEP`: `GlossaryTest` and `TranslationGuard` read this one list, so the importer of a sheet, the AI and the panel's translation editor refuse a text that lost one).
+Words that stay English in EVERY language, never translated or transliterated: ID, UID, URL, URI, API, OTP, PIN, QR, PDF, CSV, IP, MAC, SMS, VIP, PK, Token, Webhook, SDK, JSON, SMTP, Firebase, Pusher, Google, Facebook, TikTok, Snapchat, Cloudflare, WhatsApp, FCM, Crashlytics, Android, iOS, App Keys, Apple, Huawei, PayPal, Stripe, OPay, NowPayments, Twilio, App Go, App Go Market, UTD, UTD Stream, UTD Games, Quantum Nexus (the games provider), BD (the business-development role, with its plural BDs), Lv (the level chip: Lv.6) (`Glossary::KEEP`: `GlossaryTest` and `TranslationGuard` read this one list, so the importer of a sheet, the AI and the panel's translation editor refuse a text that lost one).
 
-كلمات تفضل بالإنجليزي في كل اللغات: ID, UID, URL, URI, API, Token, Webhook, SDK, JSON, SMTP, Firebase, Pusher, Apple, Huawei, PayPal, Stripe, OPay, NowPayments, Twilio, Android, iOS, App Go, UTD وأسماء المنتجات (القايمة كاملة في `Glossary::KEEP`).
+كلمات تفضل بالإنجليزي في كل اللغات: ID, UID, URL, URI, API, Token, Webhook, SDK, JSON, SMTP, Firebase, Pusher, Apple, Huawei, PayPal, Stripe, OPay, NowPayments, Twilio, Android, iOS, App Go, UTD, Quantum Nexus وأسماء المنتجات (القايمة كاملة في `Glossary::KEEP`).
 
 ### Provider field names / أسماء حقول المزوّد الخارجي
 

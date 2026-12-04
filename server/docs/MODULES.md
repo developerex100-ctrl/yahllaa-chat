@@ -78,6 +78,8 @@ Dependencies are explicit:
 | `auth` | 1 | the sign-in methods (`LoginMethod`, `BindsIdentity`, `AuthMethodRegistry`) |
 | `settings` | 1 | the settings store (`Setting`, `SettingsService`) and the panel's settings pages |
 | `notifier` | 2 | 1 = `Notifier::send` and the inbox; 2 = `opts.replace` (a notice that repeats updates the earlier row instead of adding one) |
+| `version_payload` | 2 | 1 = `VersionPayload::register/value/all/nested`; 2 = `VersionPayload::takeOver` (the key moves to the feature that took it over whichever provider boots first; the older owner's `register` is ignored with a warning) |
+| `boundaries` | 1 | `App\Support\Boundaries` (`today()`, `startOfDate()`, `range()`, `window()`): the day from 00:00 GMT, the week from Sunday, the month, with no setting; the `->atUtcDay()` schedule macro; the `week_cutover` of a server whose old week was not Sunday |
 
 A feature writes the lowest level that has everything it uses, for example `"requires": ["base:users@1", "base:notifier@2"]`. A level only goes
 up, and a level includes everything of the levels below it. The commit that gives a component a new capability raises its level in `LEVELS` and in

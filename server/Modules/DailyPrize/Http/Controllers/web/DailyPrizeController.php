@@ -166,6 +166,11 @@ class DailyPrizeController extends MainController
     protected function form()
     {
         $form = new Form(new DailyGift());
+        // a gift without days (coins) is saved with no days: the days box is hidden and empty then, and its "whole days" rule must not refuse the edit
+        $posted = (string) request('gift_type');
+        if (! request()->isMethodSafe() && array_key_exists($posted, PrizeTypes::offered()) && ! PrizeTypes::hasDays($posted)) {
+            request()->request->remove('expire');
+        }
         $this->disableFormTools($form);
 
         $typeId = request()->route('type');
@@ -197,7 +202,7 @@ class DailyPrizeController extends MainController
         // one field for every type that has days: inside each when() it would be posted once per type and the last copy would win
         if ($withDays = PrizeTypes::typesWithDays()) {
             $giftType->when('in', $withDays, function () use ($form) {
-                $form->duration('expire', __('expire'));
+                $form->duration('expire', __('expire'))->setView('daily_prize::duration');
             });
         }
 

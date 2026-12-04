@@ -79,7 +79,7 @@ class GatewayCellsAreTheKitTest extends TestCase
     {
         $row = $this->gateway();
 
-        $html = GatewayRowCells::actions($row, 'payment-coins', true);
+        $html = GatewayRowCells::actions($row, 'payment-coins');
 
         $this->assertStringContainsString('pnl-btn--secondary', $html, 'edit');
         $this->assertStringContainsString('pnl-btn--primary', $html, 'packages');

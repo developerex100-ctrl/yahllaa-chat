@@ -45,8 +45,20 @@ class AgencyWithdrawMethodsController extends MainController
         $grid->column('max_amount', __('paymentgateways::admin.agency_requests.max_amount'));
         $grid->column('status', __('status'))->display(fn ($v) => $v ? __('paymentgateways::admin.state_open') : __('paymentgateways::admin.state_closed'));
         $this->extendGrid($grid);
+        $this->topupMethodsLink($grid);
 
         return $grid;
+    }
+
+    /** a line over the grid that leads to the other half of the agency settings: the methods the agent TOPS UP with (shipping-agency-payment-coins) */
+    private function topupMethodsLink(Grid $grid): void
+    {
+        $user = \Encore\Admin\Facades\Admin::user();
+        if (! $user || ! ($user->can('*') || $user->can('browse-shipping-agency-payment-coin'))) {
+            return;
+        }
+        $grid->header(fn () => '<div class="agency-topup-methods-link">' . e(__('Agency top-up methods hint')) . ': <a href="'
+            . e(url('admin/shipping-agency-payment-coins')) . '">' . e(__('Agency top-up methods')) . '</a></div>');
     }
 
     protected function detail($id)

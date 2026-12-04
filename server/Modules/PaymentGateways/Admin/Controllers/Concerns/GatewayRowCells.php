@@ -42,7 +42,7 @@ final class GatewayRowCells
     }
 
     /** One actions cell: the gateway's edit form (keys, settings, switch) and, for the users' gateways, its coin packages. */
-    public static function actions(PaymentCoin $row, string $permission, bool $sellsPackages): string
+    public static function actions(PaymentCoin $row, string $permission): string
     {
         $user = Admin::user();
         $links = [];
@@ -50,7 +50,7 @@ final class GatewayRowCells
         if ($user->can('*') || $user->can('edit-' . $permission) || $user->can('update-' . $permission)) {
             $links[] = GridCells::button(GatewayActivation::editUrl($row), __('paymentgateways::admin.edit_gateway'));
         }
-        if ($sellsPackages && ($user->can('*') || $user->can('browse-coins'))) {
+        if ($user->can('*') || $user->can('browse-coins')) {
             $links[] = GridCells::button(GatewayActivation::packagesUrl($row), __('paymentgateways::admin.coin_packages'), null, 'primary');
         }
 

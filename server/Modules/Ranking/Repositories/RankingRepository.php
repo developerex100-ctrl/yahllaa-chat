@@ -130,6 +130,7 @@ class RankingRepository
                 ->limit(5),
         ];
 
+        // a decoration whose feature is not installed, or whose table lacks a column named here, is not loaded (UserRelations::NAMED)
         return \Modules\Ranking\Support\UserRelations::loadable($relations);
     }
 

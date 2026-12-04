@@ -2,7 +2,7 @@
     "contract": "2.1",
     "slug": "ranking",
     "kind": "feature",
-    "version": "1.8.2",
+    "version": "1.8.4",
     "name": {
         "key": "ranking::feature.name"
     },
@@ -11,7 +11,8 @@
     },
     "app_switch": "ranking",
     "requires": [
-        "base:users@1"
+        "base:users@1",
+        "base:boundaries@1"
     ],
     "slots": {
         "routes": {

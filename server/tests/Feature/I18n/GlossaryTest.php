@@ -87,6 +87,17 @@ class GlossaryTest extends TestCase
         $this->assertSame([], Glossary::translatedTerms(['A pineapple' => 'أناناس', 'Payments' => 'المدفوعات', 'Striped' => 'مخطط']), 'a word that only contains the letters is not the name');
     }
 
+    public function test_the_games_provider_quantum_nexus_stays_english_in_every_language(): void
+    {
+        // owner 12-01 11:45: the provider's name stays shown (it gets its own advert), so no translation may rewrite it
+        $this->assertContains('Quantum Nexus', Glossary::KEEP);
+        $this->assertNotContains('Quantum Nexus', Glossary::KEEP_TECHNICAL, 'a company name, not a technical term');
+        $this->assertSame(['Quantum Nexus'], Glossary::keptIn('Paths Quantum Nexus calls on this server'), 'a translator is told to protect it');
+        $this->assertSame(['Quantum Nexus'], array_column(Glossary::translatedTerms(['Games by Quantum Nexus' => 'ألعاب من كوانتم نكسس']), 'term'), 'written in Arabic letters it is a translated name');
+        $this->assertSame([], Glossary::translatedTerms(['Games by Quantum Nexus' => 'ألعاب من Quantum Nexus']));
+        $this->assertContains(TranslationGuard::KEPT, TranslationGuard::violations('Games by Quantum Nexus', 'ألعاب من كوانتم نكسس'), "the importer and the panel's editor refuse it too");
+    }
+
     public function test_bd_is_a_kept_term_and_its_plural_too(): void
     {
         $this->assertContains('BD', Glossary::KEEP);

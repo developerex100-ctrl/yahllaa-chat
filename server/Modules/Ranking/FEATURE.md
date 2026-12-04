@@ -4,7 +4,7 @@
 - لوحات الترتيب في التطبيق: الثروة (المرسلين) والجاذبية (المستقبلين) واللاكي والألعاب، على اليوم والأسبوع والشهر. لوحة الوكالات وتابها بتسجّلهم ميزة الوكالات من عندها (`RankingSource`) فبتظهر لما تتركّب بس؛ والـCP مش جزء من الترتيب (قرار المالك 11-24: ليه حدثه).
 - كل لوحة بتتقرا من Redis (sorted set لكل قسم وفترة)، وكل 15 دقيقة `ranking:backfill` بيعيد بناء الفترة الحالية من اللي طلّعته الهدايا واللاكي والألعاب (`ScoreHistory`)، فأي فقد في Redis بيتصلح لوحده.
 - لوحة أعلى المستخدمين في الرئيسية (`ranking/top_user_ranking`).
-- **الفترات:** اليوم من 00:00 والشهر من أول يوم فيه، والأسبوع من الأحد للسبت ثابت (قرار المالك 11-26): مفيش إعداد بيحرّكه، والنافذة كلها في `RankingScoreService::weekWindowAt`. الأسبوع اللي كان مفتوح وقت النشر بيكمّل لنهايته القديمة (مفتاح `ranking_legacy_week` اللي بيكتبه الأمر لمرة واحدة `ranking:freeze-legacy-week`)، والأيام بعده لحد أول أحد فترة قصيرة لوحدها (سيرفر أسبوعه من السبت: السبت لوحده).
+- **الفترات:** اليوم من 00:00 والشهر من أول يوم فيه، والأسبوع من الأحد للسبت ثابت (قرار المالك 11-26): مفيش إعداد بيحرّكه، والنافذة كلها في `RankingScoreService::weekWindowAt`. الحدود (اليوم 00:00 GMT والأسبوع الأحد والشهر) من `App\Support\Boundaries` زي الوكالات والمستوى، والأسبوع اللي كان مفتوح وقت النشر بيكمّل لنهايته القديمة وأول أسبوع جديد بيمتد لأول سبت (سيرفر أسبوعه من السبت: من السبت للسبت اللي بعده، 8 أيام) من مفتاح `week_cutover` اللي بتكتبه الترقية؛ مفيش أمر يدوي.
 - **صور اللوحة من لوحة التحكم:** لكل قسم (الثروة والجاذبية واللاكي والألعاب) 3 إطارات للبوديوم وخلفية، الأدمن بيبدّلهم من صفحة «Ranking > Podium frames» (`ranking.frames.manage`)، والتطبيق بيرسم المرفوع بس وباقي اللوحة بتفضل بالمدمج؛ وزرار الكأس في هيدر الصفحة أيقونة ممكن تتبدّل (`ranking.header.prizes`).
 - **لوحة الترتيب في لوحة التحكم (قراية بس):** صفحة «Ranking > Ranking board» (`ranking-board`، صلاحية `ranking.board.view`) بتعرض نفس لوحات التطبيق (الثراء والجاذبية والألعاب وهدايا الحظ، والوكالات لو الميزة مركّبة) لكل ساعة/يومي/أسبوعي/شهري، من نفس القراية والبناء بتوع الـAPI (`RankingService::panelBoard`) فالأرقام هي أرقام التطبيق؛ بتظهر كل الدرجات للي معاه الصلاحية، والرقم المعروض هو الرقم العلني للشخص مش users.id.
 - أرقام الدرجات (score) مابتخرجش غير لصاحبها ولمدير وكالته (`RankingVisibility`)، والفرق عن اللي فوقه (`gap_to_above`) بيطلع على كل الصفوف بقرار المالك.
@@ -27,7 +27,7 @@
 ## الملفات
 - باك: `Modules/Ranking/**`: `Services/{RankingService,RankingScoreService,GameRankingService,RankingVisibility}`، `Repositories/RankingRepository`، `Http/Controllers/{RankingController,RankingFramesController}`، `Support/{RankingHelper,ScoreFeed}`، `Console/*`، `Routes/api.php`.
 - جداول: مفيش (ميجريشن الميزة التلاتة: علمين قديمين في الإعدادات وصف التبديل `2026_10_18_120000`). الميزة بتكتب Redis بس، ومابتقراش جدول ميزة تانية (كل الدرجات من `ScoreHistory`).
-- إعدادات: ماعندهاش (الأسبوع من الأحد ثابت)؛ الأمر لمرة واحدة بيكتب `ranking_legacy_week` و`week_freeze_done_at.ranking`. ومفاتيح الإطارات في إعدادات التطبيق (`app_icons`)، مفاتيح Redis `rank:{section}:{period}:{bucket}` ومعاها watermark وsnapshot.
+- إعدادات: ماعندهاش (الأسبوع من الأحد ثابت). ومفاتيح الإطارات في إعدادات التطبيق (`app_icons`)، مفاتيح Redis `rank:{section}:{period}:{bucket}` ومعاها watermark وsnapshot.
 - تطبيق: `lib/src/features/ranking/**` (موجود)، والتماس اللي لسه في البيس مدوّن في كارت التطبيق.
 - تستات: `Modules/Ranking/Tests/Feature/*` (منها `RankingStandsAloneTest` للفصل و`RankingPortsTest` و`RankingPodiumFramesTest` و`RankingFramesPageTest` و`RankingInstallRemoveTest`).
 
@@ -83,7 +83,7 @@ $this->callAfterResolving(RankingSources::class, fn (RankingSources $s) => $s->r
 - **التطبيق:** لو للإضافة جزء في التطبيق، في `tools/features.yaml` سطر بـ`of: ranking` وبعدها `python tools/apply_features.py`. تاب جديد بيتسجّل في `rankingTabs` (فوق).
 
 ### الإعدادات والصلاحيات والمنيو
-- **الإعدادات:** الأسبوع من الأحد للسبت ثابت (قرار المالك 11-26): مفيش إعداد بيحرّكه، ونفس النافذة (`RankingScoreService::weekWindowAt`) بتخدم باكت Redis واللوحة الأسبوعية وجايزة الأسبوع، والأسبوع القديم المفتوح وقت النشر بيتقفل بـ`ranking:freeze-legacy-week` (dry-run افتراضيًا، `--apply` بيكتب الأسبوع والعلامة `week_freeze_done_at.ranking` في transaction واحدة وآخر خطوة). ماعندهوش مفاتيح إعدادات خاصة بيه. التطبيق بيختار شكل اللوحة من الثيم النشط (النقطة `ranking.board`). مفتاح التشغيل: `app_features` بـslug `ranking`.
+- **الإعدادات:** الأسبوع من الأحد للسبت ثابت (قرار المالك 11-26): مفيش إعداد بيحرّكه، ونفس النافذة (`RankingScoreService::weekWindowAt`) بتخدم باكت Redis واللوحة الأسبوعية وجايزة الأسبوع، والأسبوع القديم المفتوح وقت النشر بيتقفل من `week_cutover` (`App\Support\Boundaries`، بتكتبه الترقية). ماعندهوش مفاتيح إعدادات خاصة بيه. التطبيق بيختار شكل اللوحة من الثيم النشط (النقطة `ranking.board`). مفتاح التشغيل: `app_features` بـslug `ranking`.
 - **الصلاحيات والمنيو:** الترتيب بيضيف صلاحية واحدة `ranking.frames.manage` وصف منيو واحد «Podium frames» تحت قسم «Ranking». مكافآت الترتيب بتضيف صفحتيها (`Ranking Prizes` و`Winners`) في نفس القسم و10 صلاحيات `browse|create|edit|delete|show` على `ranking-types` و`winner-rankings` (category `ranking rewards`، `default_positions: ["admin"]`).
 
 ### للمطورين: ranking_rewards

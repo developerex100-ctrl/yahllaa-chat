@@ -2,8 +2,8 @@
     "version": 1,
     "slug": "payment_gateways",
     "module": "PaymentGateways",
-    "feature_version": "1.10.187",
-    "sha256": "fcf3540296916064fde1df28391bfec482402826c7f2a6185d201fa29adc4093",
+    "feature_version": "1.10.189",
+    "sha256": "3435eb4a97f9cc2e9453b1a709d68234b728b33b26264c147b7aa462c0d04f6a",
     "releases": {
         "1.1.74": "975939522eebd819a4c1ee37518c8812e63e49eb94d610f31b1e49c96bf5bdb3",
         "1.1.76": "66f9f1e976bf308dbcc65624c66ea53831161c5fef90a9eae4b314508494068a",
@@ -189,7 +189,9 @@
         "1.10.182": "23aaf1aab2b0a59f86aad041d6ab73f7bc7ae904c7444aa81301d09b792a97a8",
         "1.10.185": "4493f2122f845b2f8d787262ea2449b327e4a2a2cdacb55ccfc40df0ab47ade7",
         "1.10.186": "9283fec9486edc7a58cbadc1e16a7f7033e5884829fb64cba879dcce731f173d",
-        "1.10.187": "fcf3540296916064fde1df28391bfec482402826c7f2a6185d201fa29adc4093"
+        "1.10.187": "fcf3540296916064fde1df28391bfec482402826c7f2a6185d201fa29adc4093",
+        "1.10.188": "cff41d02a4d0593d8c9eadb37d7cb474017f8ab2d78fb7f75f9e09a74091b5c5",
+        "1.10.189": "3435eb4a97f9cc2e9453b1a709d68234b728b33b26264c147b7aa462c0d04f6a"
     },
     "changelog": {
         "1.1.74": "4ad88674dab59e65a2fb180ad6d40c76005113ce335797b232a0bc1c35d2a91c",
@@ -376,8 +378,10 @@
         "1.10.182": "c7df8f24f2fed30c43a1a7a7bdd9360f3bcdf8fd2ce43646777585edadde5e77",
         "1.10.185": "18ad472f6b62802c773c0e9845002d9508b5bcaba2d7f0e0629ef3e922f9ee75",
         "1.10.186": "e7d697f51352e91d1484cdecfa31496e584d91fdf11250359f7fb5c3a9525dd9",
-        "1.10.187": "676f7890d84c8fe794e73c52ca78b46a192648d57ffaab2ddf0490c2b537403d"
+        "1.10.187": "676f7890d84c8fe794e73c52ca78b46a192648d57ffaab2ddf0490c2b537403d",
+        "1.10.188": "851ea97b25ceadcfc742804f110d49301f7ec31bd877e898878af45b8f709008",
+        "1.10.189": "a0e249cee5968ab239efad5967b52108a2cf2b799b5fd1d22077fc97d7b2a5b7"
     },
     "key_id": "ce76393fa901c372",
-    "signature": "IepjErLr5cK9ol8JLpUfnxPWrTDK6i3YV9Sh5YApOXO/0MD0ozBou9Z0ItcWYNmKBW1PXb8vBAxLH6x+hEZSAA=="
+    "signature": "xSG4Jxp5/CiUx1y67pFda5QzLc6G8vQsgXXjCyR8k3/i2Oh+rw0tiYMl02frpILVHg0oCsZULwRYdm/ZdCXsDg=="
 }

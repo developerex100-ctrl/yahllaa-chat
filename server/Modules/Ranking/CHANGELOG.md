@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.4] - 2026-12-03
+- Fix: a board row answered a 500 (`Unknown column 'picked'`) on a server whose medals relation stands on a table without that column. The decorations of a row (the medals, the vip, the profile, the country) whose feature is not installed, or whose table lacks a column the board names, are no longer loaded or read in the ranking: the row reads as without that decoration. Tests: `RankingBoardWithoutTheDecorationFeaturesTest`.
+
+## [1.8.3] - 2026-12-03
+- The hour-free windows (day, week, month) and the week of the ranking come from `App\Support\Boundaries`, the one definition of where a day (00:00 GMT) and a week (Sunday) start, so the ranking, the agencies' target and the host level start and end a week at the same instant (the ranking and the target used to start the week of a server whose old week was Saturday on two different days). `RankingScoreService::weekWindowAt` no longer reads `ranking_legacy_week`: the week that was open at the release is `Boundaries`' `week_cutover` (written by the upgrade, which honours a `ranking_legacy_week` already recorded); the first new week of such a server runs from the day after its old week to the first Saturday (8 days for a Saturday-Friday server), no more a short Saturday of its own. On a server whose old week was Saturday, the first new week is 8 days long (Saturday to the Saturday after): the owner's decision, so that no number already shown to a host or an agency changes and no day is lost. The one-off `ranking:freeze-legacy-week` and its mark are removed, and with it the `WeeklyPrizeLedger` port (nothing asks it any more: the weekly prize keeps its own mark). Requires `base:boundaries@1`.
+- DEPLOY ORDER for a server whose old week did not start on Sunday (Saturday-to-Friday): ship the upgrade AFTER the old schedule's payout of the week that just ended has run (its cron at Saturday 00:00), not between the end of that week and that cron. Between the two, `week_cutover` is written with the week that has just opened as the old week and the week before it is counted as a Sunday week cut at the Saturday, so the gifts of that first Saturday belong to no week that is paid. Nothing is lost when the upgrade lands any other time of the week.
+
 ## [1.8.2] - 2026-12-03
 - The permission `ranking.board.view` now has its name in the Arabic and English panel (the English text of `ranking::feature.permission_board_view` is a key of ar.json and en.json), so the role screen shows it translated.
 

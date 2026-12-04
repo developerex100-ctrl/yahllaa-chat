@@ -481,9 +481,12 @@
         margin: 56px 8px 16px !important;
     }
 
-    .modal-content {
-        max-height: calc(100vh - 80px);
-        overflow-y: auto;
+    /* the dialog fits the screen under its 56px top and 16px bottom margin: the body scrolls inside, the header and the Save / Cancel footer stay in view
+       (the whole content used to scroll, so a long form pushed the footer off the screen) */
+    .modal-dialog .modal-content {
+        max-height: calc(100vh - 72px);
+        max-height: calc(100dvh - 72px);
+        overflow: hidden;
     }
 
     .modal .modal-body img {

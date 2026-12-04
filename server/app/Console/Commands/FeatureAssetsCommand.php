@@ -22,13 +22,21 @@ class FeatureAssetsCommand extends Command
     {
         $statuses = (string) config('modules.activators.file.statuses-file', base_path('modules_statuses.json'));
         $total = 0;
+        $failed = 0;
         foreach ((new ModuleStatuses($statuses))->all() as $module => $enabled) {
-            if ($enabled === true) {
+            if ($enabled !== true) {
+                continue;
+            }
+            // one feature that cannot publish does not keep the others' files away: the app container runs this at start (#1331)
+            try {
                 $total += FeatureAssets::publish(base_path('Modules/' . $module));
+            } catch (\Throwable $e) {
+                $failed++;
+                $this->error("Feature assets of {$module} NOT published: {$e->getMessage()}");
             }
         }
         $this->info("Feature assets published: {$total} file(s) written.");
 
-        return self::SUCCESS;
+        return $failed === 0 ? self::SUCCESS : self::FAILURE;
     }
 }

@@ -100,4 +100,8 @@ ENV LOG_LEVEL=error
 
 EXPOSE 8000
 
+# the public files of the ENABLED features (Modules/<M>/Resources/public) are published to /app/public when the container STARTS
+# (docker/app-entrypoint.sh, #1331): /app/public is not a volume, so a recreated container would start without them; the switch file is on the storage volume
+RUN chmod +x /app/docker/app-entrypoint.sh
+ENTRYPOINT ["/app/docker/app-entrypoint.sh"]
 CMD ["/usr/bin/supervisord", "-n", "-c", "/etc/supervisor/conf.d/supervisord.conf"]

@@ -2,7 +2,7 @@
     "contract": "2.1",
     "slug": "payment_gateways",
     "kind": "feature",
-    "version": "1.10.187",
+    "version": "1.10.189",
     "name": {
         "key": "payment_gateways::feature.name"
     },
@@ -862,6 +862,11 @@
                         "title": "Agency withdraw methods",
                         "uri": "agency-withdraw-methods",
                         "permission": "browse-charge"
+                    },
+                    {
+                        "title": "Agency top-up methods",
+                        "uri": "shipping-agency-payment-coins",
+                        "permission": "browse-shipping-agency-payment-coin"
                     },
                     {
                         "title": "Coin Log Reports",
