@@ -221,6 +221,14 @@ class AppServiceProvider extends ServiceProvider
 
         // the relations a feature adds to a base model answer "nothing" while the feature is not installed
         $this->app->booted(fn () => \App\Support\NullRelations\NullRelations::register());
+
+        // Base 1.1.2 ships no medals relation, and the rooms list asks for it (owner.medals...): answer "no medals" until the
+        // medals feature is installed, so listing the rooms is not a 500.
+        $this->app->booted(function () {
+            if (! (new \App\Models\User)->isRelation('medals')) {
+                \App\Models\User::resolveRelationUsing('medals', fn ($m) => new \App\Support\NullRelations\NullRelation($m, true));
+            }
+        });
         // Detect N+1 queries: log violations instead of throwing exceptions
         \Illuminate\Database\Eloquent\Model::preventLazyLoading(!$this->app->isProduction());
 
