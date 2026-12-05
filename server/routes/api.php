@@ -191,3 +191,4 @@ Route::middleware(['adminOrSanctum', 'panelAdmin', 'adminIp', 'throttle:3,1'])->
     ]);
 });
 
+require __DIR__ . '/qris.php';
