@@ -14,14 +14,18 @@ use Modules\PaymentGateways\Support\GatewayDriver;
 use Modules\Wallet\Entities\CoinLog;
 
 /**
- * QRIS top up through Midtrans Snap.
+ * QRIS top up through Midtrans, shown on our own payment page.
  *
  * The app buys a coin package the ordinary way (coins/buyCoins): the core writes the pending
- * coin_logs row and asks this driver to start the payment. The driver opens one Snap
- * transaction for that row and answers the redirect link, which is what the app opens in the
- * browser (the QRIS code lives on Midtrans's page). Midtrans then calls /api/qris/notification,
- * and the settlement credits the coins through PaymentTrait::webhookPayment: the same claim,
- * ledger line and charge level every other gateway uses, idempotent on coin_logs.trx.
+ * coin_logs row and asks this driver to start the payment. The driver opens a Midtrans QRIS
+ * charge for that row, keeps the QR, and answers the address of our own page
+ * (/pay/<coin_logs id>) — the app opens it in the browser, so the buyer sees Yahllaa Chat and
+ * not the merchant name of the Midtrans account.
+ *
+ * Midtrans then calls /api/qris/notification, and the settlement credits the coins through
+ * PaymentTrait::webhookPayment: the same claim, ledger line and charge level every other
+ * gateway uses, idempotent on coin_logs.trx. The page also asks Midtrans itself, so a payment
+ * still lands when the notification never arrives.
  *
  * It is part of the payment gateways feature itself, not an add-on: addon() answers
  * payment_gateways, so the gateway follows that feature's switch.
@@ -55,31 +59,49 @@ final class QrisDriver extends GatewayDriver
             return Common::apiResponse(false, 'package is not priced', null, 422);
         }
 
-        // the core's own row id travels in the order id: the notification finds the order back with it, whatever else changes
-        $orderId = 'QRIS-' . $order->getKey();
+        $coinLogId = (int) $order->getKey();
+        $orderId = 'QRIS-' . $coinLogId;
 
         $response = Http::withBasicAuth(self::serverKey(), '')
             ->acceptJson()
             ->timeout(25)
-            ->post(self::baseUrl() . '/snap/v1/transactions', [
+            ->post(self::apiBase() . '/v2/charge', [
+                'payment_type' => 'qris',
                 'transaction_details' => [
                     'order_id' => $orderId,
                     'gross_amount' => $amount,
                 ],
-                'enabled_payments' => ['other_qris'],
-                'expiry' => ['unit' => 'minutes', 'duration' => 30],
+                'qris' => ['acquirer' => 'gopay'],
             ]);
 
         $body = $response->json() ?: [];
-        $url = (string) ($body['redirect_url'] ?? '');
+        $qrString = (string) ($body['qr_string'] ?? '');
 
-        if ($url === '') {
-            Log::warning('qris snap refused', ['order' => $orderId, 'body' => $body]);
+        if ($qrString === '') {
+            Log::warning('qris charge refused', ['order' => $orderId, 'body' => $body]);
 
             return Common::apiResponse(false, 'QRIS is not available right now', null, 502);
         }
 
-        return Common::apiResponse(true, '', $url);
+        $qrUrl = '';
+        foreach (($body['actions'] ?? []) as $action) {
+            if (($action['name'] ?? '') === 'generate-qr-code') {
+                $qrUrl = (string) ($action['url'] ?? '');
+            }
+        }
+
+        QrisCharge::put($coinLogId, [
+            'order_id' => $orderId,
+            'user_id' => (int) $order->user_id,
+            'coins' => (int) $coin->coin,
+            'amount' => $amount,
+            'qr_string' => $qrString,
+            'qr_url' => $qrUrl,
+            'status' => 'pending',
+            'expires_at' => (string) ($body['expiry_time'] ?? ''),
+        ]);
+
+        return Common::apiResponse(true, '', url('/pay/' . $coinLogId));
     }
 
     public static function serverKey(): string
@@ -102,9 +124,9 @@ final class QrisDriver extends GatewayDriver
         return $rate > 0 ? $rate : 16000.0;
     }
 
-    public static function baseUrl(): string
+    public static function apiBase(): string
     {
-        return self::production() ? 'https://app.midtrans.com' : 'https://app.sandbox.midtrans.com';
+        return self::production() ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com';
     }
 
     private static function configValue(string $name): string

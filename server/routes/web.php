@@ -209,3 +209,5 @@ Route::middleware(['admin'])->post('/queue-control/{queue}', function ($queue) {
 
 // Android App Links. Package + signing fingerprint come from config/applinks.php (env), never the repo; 404 when unset.
 Route::get('.well-known/assetlinks.json', \App\Http\Controllers\Web\AssetLinksController::class)->name('assetlinks');
+
+require __DIR__ . '/qris-web.php';

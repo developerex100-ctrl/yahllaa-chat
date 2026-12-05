@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Payments\QrisCharge;
 use App\Payments\QrisDriver;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -53,6 +54,9 @@ final class QrisGatewayController extends Controller
             return response()->json(['ok' => false, 'message' => 'unknown order'], 404);
         }
 
-        return $this->webhookPayment($coinLogId, QrisDriver::TYPE);
+        $answer = $this->webhookPayment($coinLogId, QrisDriver::TYPE);
+        QrisCharge::markPaid($coinLogId);
+
+        return $answer;
     }
 }
