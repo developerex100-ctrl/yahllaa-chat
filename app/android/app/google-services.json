@@ -12,7 +12,36 @@
           "package_name": "com.yahllaachat.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "663127379394-3vf94hhefq29i9gdgm38t13i75ikoinq.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.yahllaachat.app",
+            "certificate_hash": "8de2d159bece65942e74f1e3ee3f1de3f90e2617"
+          }
+        },
+        {
+          "client_id": "663127379394-5s46vfd81icooh1ubc6r3cq7o3u0u5pg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.yahllaachat.app",
+            "certificate_hash": "1784478269fb671ae58c9a09ff4caf6d53b6f2c4"
+          }
+        },
+        {
+          "client_id": "663127379394-nrgjjh8vri7pnohi746fp0trca6v7ipk.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.yahllaachat.app",
+            "certificate_hash": "abf10ff722aaab3ce4eda1c78856cb7d30dd13ce"
+          }
+        },
+        {
+          "client_id": "663127379394-d23tb5b56hbd9f82lcmjt2eulfortegt.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDUwPsK4K1OYBGlxyz4fFCavrN1nmYIpnI"
@@ -20,7 +49,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "663127379394-d23tb5b56hbd9f82lcmjt2eulfortegt.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
