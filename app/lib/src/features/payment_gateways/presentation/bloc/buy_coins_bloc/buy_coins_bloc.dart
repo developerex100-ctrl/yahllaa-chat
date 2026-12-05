@@ -3,6 +3,7 @@ import 'package:general/src/features/payment_gateways/domain/use_case/buy_coins_
 import 'package:general/src/features/payment_gateways/domain/use_case/redirect_link_use_case.dart';
 import 'package:general/src/features/payment_gateways/presentation/bloc/buy_coins_bloc/buy_coins_event.dart';
 import 'package:general/src/features/payment_gateways/presentation/bloc/buy_coins_bloc/buy_coins_state.dart';
+import 'package:general/src/features/payment_gateways/presentation/dana_order_sheet.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class BuyCoinsBloc extends Bloc<BaseBuyCoinsEvent, BuyCoinsState> {
@@ -35,9 +36,19 @@ class BuyCoinsBloc extends Bloc<BaseBuyCoinsEvent, BuyCoinsState> {
             ),
           );
           final uri = Uri.tryParse(right.data.toString());
-          final bool launched = uri != null &&
-              (uri.isScheme('http') || uri.isScheme('https')) &&
-              await canLaunchUrl(uri) &&
+          final isLink = uri != null && (uri.isScheme('http') || uri.isScheme('https'));
+          if (!isLink) {
+            AppToast.error(event.context, StringManager.someThingWentWrong.tr());
+            return;
+          }
+          // A DANA order brings its amount and number along, so the app shows its own card and calls
+          // DANA itself. A browser would open the DANA page on Play Store instead of the app.
+          final dana = DanaOrder.fromLink(uri);
+          if (dana != null) {
+            await showDanaOrderSheet(event.context, dana);
+            return;
+          }
+          final bool launched = await canLaunchUrl(uri) &&
               await launchUrl(uri, mode: LaunchMode.externalApplication);
           if (!launched) {
             AppToast.error(event.context, StringManager.someThingWentWrong.tr());

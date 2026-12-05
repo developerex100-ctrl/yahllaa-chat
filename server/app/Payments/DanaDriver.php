@@ -61,7 +61,15 @@ final class DanaDriver extends GatewayDriver
             'status' => 'pending',
         ]);
 
-        return Common::apiResponse(true, '', url('/bayar/' . $coinLogId));
+        // The link carries the amount and the number as well: the app shows them in its own sheet and
+        // hands the tap to the DANA app directly, because a browser refuses to open DANA and lands on
+        // its Play Store page instead. The page itself ignores the extra fields.
+        $link = url('/bayar/' . $coinLogId)
+            . '?dana_amount=' . $amount
+            . '&dana_number=' . rawurlencode((string) self::configValue('dana_number'))
+            . '&dana_name=' . rawurlencode((string) self::configValue('dana_name'));
+
+        return Common::apiResponse(true, '', $link);
     }
 
     /**
