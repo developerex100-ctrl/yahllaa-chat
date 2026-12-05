@@ -4,7 +4,7 @@
 set -euo pipefail
 BUILD="${BUILD:?BUILD kosong}"
 TGL="${TGL:?TGL kosong}"
-d=/opt/server/public/unduh
+d=/opt/server/unduh
 mkdir -p "$d"
 mv /tmp/unduh-arm64.apk "$d/yahllaa-chat-arm64.apk"
 mv /tmp/unduh-armv7.apk "$d/yahllaa-chat-armv7.apk"
