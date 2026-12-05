@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Payments\DanaCharge;
 use App\Payments\DanaDriver;
+use App\Payments\QrisDynamic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -25,7 +26,7 @@ final class DanaPayController extends Controller
 
         return view('qris.dana', [
             'charge' => $charge,
-            'payload' => $payload,
+            'payload' => QrisDynamic::withAmount($payload, (int) round((float) $charge->amount)),
             'danaNumber' => DanaDriver::danaNumber(),
             'danaName' => DanaDriver::danaName(),
         ]);

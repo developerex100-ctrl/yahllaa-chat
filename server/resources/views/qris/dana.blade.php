@@ -50,7 +50,7 @@
         <div class="qrbox" id="qrbox"></div>
 
         <div class="warn">
-            Kode ini QRIS milik Yahllaa Chat dan tidak memuat nominal. Masukkan sendiri angkanya <b>Rp {{ number_format((float) $charge->amount, 0, ',', '.') }}</b>, jangan dibulatkan, supaya pesanan mudah dicocokkan.
+            Nominal sudah tercetak di dalam kode. Begitu discan, DANA akan menampilkan <b>Rp {{ number_format((float) $charge->amount, 0, ',', '.') }}</b> sendiri. Pastikan angka di layar DANA sama persis sebelum membayar, jangan diubah.
         </div>
 
         @if ($danaNumber !== '' || $danaName !== '')
@@ -60,7 +60,7 @@
         @endif
 
         <div class="steps">
-            <b>Cara bayar:</b> buka DANA, GoPay, OVO, atau m-banking, pilih Scan QRIS, arahkan ke kode di atas, lalu bayar. Setelah berhasil, tekan tombol di bawah.
+            <b>Cara bayar:</b> buka DANA, pilih Scan QRIS, arahkan ke kode di atas. Nominal dan nama merchant akan muncul otomatis, tinggal bayar. Setelah berhasil, tekan tombol di bawah.
         </div>
 
         <button class="btn" id="submit">Saya sudah bayar</button>
