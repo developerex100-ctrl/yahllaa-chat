@@ -86,6 +86,19 @@
 </div>
 
 <script>
+    // Chrome di Android menolak skema mentah seperti dana:// kalau tidak yakin aplikasinya ada,
+    // jadi sebut paketnya langsung lewat intent://. Kalau DANA belum terpasang, Chrome membuka
+    // Play Store, bukan halaman galat.
+    function openDanaApp() {
+        var fallback = encodeURIComponent('https://play.google.com/store/apps/details?id=id.dana');
+        var intent = 'intent://#Intent;package=id.dana;scheme=dana;end;S.browser_fallback_url=' + fallback;
+        try {
+            window.location.href = intent;
+        } catch (e) {
+            try { window.location.href = 'dana://'; } catch (e2) {}
+        }
+    }
+
     // Dua tombol untuk HP yang dipakai membayar: membuka aplikasi DANA, atau menyimpan kode QR
     // supaya bisa diambil dari galeri di dalam aplikasi pembayaran.
     (function () {
@@ -95,11 +108,11 @@
                 var opened = false;
                 function onHide() { opened = true; }
                 document.addEventListener('visibilitychange', onHide);
-                try { window.location.href = 'dana://'; } catch (e) {}
+                openDanaApp();
                 setTimeout(function () {
                     document.removeEventListener('visibilitychange', onHide);
                     if (!opened) {
-                        document.getElementById('statusline').textContent = 'DANA tidak terbuka sendiri. Tekan Simpan QR, lalu di DANA pilih Scan QRIS dan ambil dari galeri.';
+                        document.getElementById('statusline').textContent = 'DANA tidak terbuka. Coba tekan sekali lagi; kalau tetap tidak, tekan Simpan QR lalu pindai dari galeri, atau pakai kartu kirim manual.';
                     }
                 }, 1800);
             });

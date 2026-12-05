@@ -100,6 +100,19 @@
 </div>
 
 <script>
+    // Chrome di Android menolak skema mentah seperti dana:// kalau tidak yakin aplikasinya ada,
+    // jadi sebut paketnya langsung lewat intent://. Kalau DANA belum terpasang, Chrome membuka
+    // Play Store, bukan halaman galat.
+    function openDanaApp() {
+        var fallback = encodeURIComponent('https://play.google.com/store/apps/details?id=id.dana');
+        var intent = 'intent://#Intent;package=id.dana;scheme=dana;end;S.browser_fallback_url=' + fallback;
+        try {
+            window.location.href = intent;
+        } catch (e) {
+            try { window.location.href = 'dana://'; } catch (e2) {}
+        }
+    }
+
 (function () {
     var orderId = {{ (int) $charge->coin_log_id }};
     var payload = @json($payload);
@@ -196,29 +209,14 @@
         var opened = false;
         function onHide() { opened = true; }
         document.addEventListener('visibilitychange', onHide);
-        try { window.location.href = 'dana://'; } catch (e) {}
+        openDanaApp();
         setTimeout(function () {
             document.removeEventListener('visibilitychange', onHide);
             if (!opened) {
-                document.getElementById('statusline').textContent = 'Aplikasi DANA tidak terbuka sendiri. Tekan Simpan QR, lalu di DANA pilih Scan QRIS dan ambil dari galeri.';
+                document.getElementById('statusline').textContent = 'DANA tidak terbuka. Coba tekan sekali lagi; kalau tetap tidak, tekan Simpan QR lalu pindai dari galeri, atau pakai kartu kirim manual di atas.';
             }
         }, 1800);
     });
-
-    // Begitu halaman terbuka, coba langsung lompat ke aplikasi DANA. Sebagian besar Android
-    // memblokir perpindahan aplikasi tanpa ketukan, jadi tombol di bawah tetap jadi jalan cadangan.
-    setTimeout(function () {
-        var opened = false;
-        function onHide() { opened = true; }
-        document.addEventListener('visibilitychange', onHide);
-        try { window.location.href = 'dana://'; } catch (e) {}
-        setTimeout(function () {
-            document.removeEventListener('visibilitychange', onHide);
-            if (!opened) {
-                document.getElementById('statusline').textContent = 'Tekan "Bayar lewat DANA" untuk membuka DANA, atau Simpan QR lalu pindai dari galeri.';
-            }
-        }, 1500);
-    }, 600);
 
     document.getElementById('submit').addEventListener('click', function () {
         var button = this;
