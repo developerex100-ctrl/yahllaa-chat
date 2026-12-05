@@ -1,0 +1,81 @@
+name: Publish APK ke halaman unduh
+
+# Memublikasikan APK dari sebuah build yang sudah selesai ke /unduh di server,
+# tanpa membangun ulang. Isi run_id dengan nomor run "Build Android APK".
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Run ID build yang mau dipublikasikan (mis. 47486603218)"
+        required: true
+      notes:
+        description: "Catatan rilis untuk version.json"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  publish:
+    name: Publish ke /unduh
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Ambil artifact APK
+        uses: actions/download-artifact@v4
+        with:
+          pattern: yahllaa-chat-apk-*
+          merge-multiple: true
+          path: dist
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Susun nama berkas
+        run: |
+          cd dist
+          for f in *.apk; do
+            case "$f" in
+              *arm64*) abi=arm64 ;;
+              *armeabi-v7a*|*armv7*) abi=armv7 ;;
+              *) abi=universal ;;
+            esac
+            mv "$f" "yahllaa-chat-release-pub-${abi}.apk"
+          done
+          ls -lh
+
+      - name: Kirim ke server
+        env:
+          UNDUH_HOST: ${{ secrets.UNDUH_HOST }}
+          UNDUH_USER: ${{ secrets.UNDUH_USER }}
+          UNDUH_PORT: ${{ secrets.UNDUH_PORT }}
+          UNDUH_KEY: ${{ secrets.UNDUH_KEY }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          if [ -z "$UNDUH_HOST" ] || [ -z "$UNDUH_KEY" ]; then
+            echo "Secret UNDUH_* belum diisi." >&2
+            exit 1
+          fi
+          port="${UNDUH_PORT:-22}"
+          user="${UNDUH_USER:-root}"
+          hari=$(TZ=Asia/Jakarta date +%-d)
+          bln=$(TZ=Asia/Jakarta date +%-m)
+          thn=$(TZ=Asia/Jakarta date +%Y)
+          case "$bln" in
+            1) nama=Januari ;; 2) nama=Februari ;; 3) nama=Maret ;; 4) nama=April ;;
+            5) nama=Mei ;; 6) nama=Juni ;; 7) nama=Juli ;; 8) nama=Agustus ;;
+            9) nama=September ;; 10) nama=Oktober ;; 11) nama=November ;; 12) nama=Desember ;;
+          esac
+          mkdir -p ~/.ssh
+          printf '%s\n' "$UNDUH_KEY" > ~/.ssh/unduh
+          chmod 600 ~/.ssh/unduh
+          ssh-keyscan -p "$port" -H "$UNDUH_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+          scp -q -i ~/.ssh/unduh -P "$port" dist/*-arm64.apk "$user@$UNDUH_HOST:/tmp/unduh-arm64.apk"
+          scp -q -i ~/.ssh/unduh -P "$port" dist/*-armv7.apk "$user@$UNDUH_HOST:/tmp/unduh-armv7.apk"
+          scp -q -i ~/.ssh/unduh -P "$port" dist/*-universal.apk "$user@$UNDUH_HOST:/tmp/unduh-universal.apk"
+          scp -q -i ~/.ssh/unduh -P "$port" scripts/publish-unduh.sh "$user@$UNDUH_HOST:/tmp/publish-unduh.sh"
+          ssh -i ~/.ssh/unduh -p "$port" "$user@$UNDUH_HOST" "BUILD=${{ inputs.run_id }} TGL='$hari $nama $thn' bash /tmp/publish-unduh.sh"
