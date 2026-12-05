@@ -80,7 +80,7 @@ final class QrisDriver extends GatewayDriver
         if ($qrString === '') {
             Log::warning('qris charge refused', ['order' => $orderId, 'body' => $body]);
 
-            return Common::apiResponse(false, 'QRIS is not available right now', null, 502);
+            return Common::apiResponse(false, self::refusalMessage($body), null, 422);
         }
 
         $qrUrl = '';
@@ -102,6 +102,33 @@ final class QrisDriver extends GatewayDriver
         ]);
 
         return Common::apiResponse(true, '', url('/pay/' . $coinLogId));
+    }
+
+    /**
+     * What to tell the buyer when Midtrans refuses the charge. The app shows this sentence as it
+     * is, so it names the real reason instead of an HTTP number: a closed channel, a dead key, or
+     * Midtrans's own words.
+     *
+     * @param  array<string,mixed>  $body
+     */
+    private static function refusalMessage(array $body): string
+    {
+        $code = (string) ($body['status_code'] ?? '');
+        $message = (string) ($body['status_message'] ?? '');
+
+        if ($code === '402' || stripos($message, 'not activated') !== false) {
+            return 'Kanal QRIS belum aktif di Midtrans. Hubungi Midtrans untuk mengaktifkannya.';
+        }
+
+        if ($code === '401' || stripos($message, 'unauthorized') !== false) {
+            return 'Kunci Midtrans ditolak. Periksa Server Key di pengaturan.';
+        }
+
+        if ($message !== '') {
+            return 'Midtrans menolak pembayaran: ' . $message;
+        }
+
+        return 'QRIS sedang tidak tersedia. Coba lagi sebentar lagi.';
     }
 
     public static function serverKey(): string
