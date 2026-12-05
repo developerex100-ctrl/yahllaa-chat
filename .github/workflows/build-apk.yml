@@ -110,17 +110,17 @@ jobs:
       # key. Uncomment this block once KEYSTORE_BASE64, KEYSTORE_PASSWORD,
       # KEY_ALIAS and KEY_PASSWORD are set as repository secrets.
       #
-      # - name: Set up release signing
-      #   if: env.BUILD_KIND == 'release'
-      #   working-directory: app/android
-      #   run: |
-      #     echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > app-release.jks
-      #     cat > key.properties <<EOF
-      #     storeFile=app-release.jks
-      #     storePassword=${{ secrets.KEYSTORE_PASSWORD }}
-      #     keyAlias=${{ secrets.KEY_ALIAS }}
-      #     keyPassword=${{ secrets.KEY_PASSWORD }}
-      #     EOF
+      - name: Set up release signing
+        if: env.BUILD_KIND == 'release'
+        working-directory: app/android
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > app-release.jks
+          cat > key.properties <<EOF
+          storeFile=app-release.jks
+          storePassword=${{ secrets.KEYSTORE_PASSWORD }}
+          keyAlias=${{ secrets.KEY_ALIAS }}
+          keyPassword=${{ secrets.KEY_PASSWORD }}
+          EOF
 
       - name: Build APK
         working-directory: app
