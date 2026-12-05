@@ -212,6 +212,24 @@ jobs:
           scp -q -i ~/.ssh/unduh -P "$port" scripts/publish-unduh.sh "$user@$UNDUH_HOST:/tmp/publish-unduh.sh"
           ssh -i ~/.ssh/unduh -p "$port" "$user@$UNDUH_HOST" "BUILD=${{ github.run_number }} TGL='$hari $nama $thn' bash /tmp/publish-unduh.sh"
 
+      # Terbitkan APK ke repo unduhan publik supaya server bisa menariknya
+      # tanpa token. Dilewati bila secret UNDUH_TOKEN belum diisi.
+      - name: Terbitkan APK ke repo unduhan publik
+        env:
+          UNDUH_TOKEN: ${{ secrets.UNDUH_TOKEN }}
+        run: |
+          if [ -z "$UNDUH_TOKEN" ]; then
+            echo "Secret UNDUH_TOKEN belum diisi, penerbitan dilewati."
+            exit 0
+          fi
+          tag="build-${{ github.run_number }}"
+          export GH_TOKEN="$UNDUH_TOKEN"
+          gh release view "$tag" --repo developerex100-ctrl/appgo-unduh >/dev/null 2>&1 \
+            || gh release create "$tag" dist/*.apk \
+                 --repo developerex100-ctrl/appgo-unduh \
+                 --title "Build ${{ github.run_number }}" \
+                 --notes "APK Yahllaa Chat build ${{ github.run_number }} (commit ${GITHUB_SHA::7})."
+
       - name: Attach APK to a tag release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
