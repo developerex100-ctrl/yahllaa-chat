@@ -179,6 +179,39 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      # Salin APK ke halaman unduh di VPS setiap build sukses. Dilewati bila
+      # secret UNDUH_* belum diisi, jadi build tetap hijau tanpa server.
+      - name: Publish APK ke halaman unduh
+        env:
+          UNDUH_HOST: ${{ secrets.UNDUH_HOST }}
+          UNDUH_USER: ${{ secrets.UNDUH_USER }}
+          UNDUH_PORT: ${{ secrets.UNDUH_PORT }}
+          UNDUH_KEY: ${{ secrets.UNDUH_KEY }}
+        run: |
+          if [ -z "$UNDUH_HOST" ] || [ -z "$UNDUH_KEY" ]; then
+            echo "Secret UNDUH_* belum diisi, publikasi otomatis dilewati."
+            exit 0
+          fi
+          port="${UNDUH_PORT:-22}"
+          user="${UNDUH_USER:-root}"
+          hari=$(TZ=Asia/Jakarta date +%-d)
+          bln=$(TZ=Asia/Jakarta date +%-m)
+          thn=$(TZ=Asia/Jakarta date +%Y)
+          case "$bln" in
+            1) nama=Januari ;; 2) nama=Februari ;; 3) nama=Maret ;; 4) nama=April ;;
+            5) nama=Mei ;; 6) nama=Juni ;; 7) nama=Juli ;; 8) nama=Agustus ;;
+            9) nama=September ;; 10) nama=Oktober ;; 11) nama=November ;; 12) nama=Desember ;;
+          esac
+          mkdir -p ~/.ssh
+          printf '%s\n' "$UNDUH_KEY" > ~/.ssh/unduh
+          chmod 600 ~/.ssh/unduh
+          ssh-keyscan -p "$port" -H "$UNDUH_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+          scp -q -i ~/.ssh/unduh -P "$port" dist/*-arm64.apk "$user@$UNDUH_HOST:/tmp/unduh-arm64.apk"
+          scp -q -i ~/.ssh/unduh -P "$port" dist/*-armv7.apk "$user@$UNDUH_HOST:/tmp/unduh-armv7.apk"
+          scp -q -i ~/.ssh/unduh -P "$port" dist/*-universal.apk "$user@$UNDUH_HOST:/tmp/unduh-universal.apk"
+          scp -q -i ~/.ssh/unduh -P "$port" scripts/publish-unduh.sh "$user@$UNDUH_HOST:/tmp/publish-unduh.sh"
+          ssh -i ~/.ssh/unduh -p "$port" "$user@$UNDUH_HOST" "BUILD=${{ github.run_number }} TGL='$hari $nama $thn' bash /tmp/publish-unduh.sh"
+
       - name: Attach APK to a tag release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
