@@ -27,6 +27,11 @@
         .steps b { color: #fff; }
         .btn { display: block; width: 100%; margin-top: 16px; padding: 15px; border: 0; border-radius: 16px; background: #7c3aed; color: #fff; font-size: 15px; font-weight: 700; }
         .btn[disabled] { opacity: .55; }
+        .manual { margin: 14px 0 2px; padding: 14px; border-radius: 16px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); text-align: left; }
+        .manual-title { font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; opacity: .65; font-weight: 700; }
+        .manual-row { font-size: 16.5px; font-weight: 800; margin-top: 7px; }
+        .manual-row.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .02em; }
+        .manual-note { font-size: 12px; opacity: .75; margin-top: 9px; line-height: 1.55; }
         .row2 { display: flex; gap: 10px; margin-top: 10px; }
         .btn2 { flex: 1; padding: 13px; border-radius: 14px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.07); color: #fff; font-size: 14px; font-weight: 700; }
         .status { margin-top: 14px; text-align: center; font-size: 13px; color: #b9a9e0; line-height: 1.6; }
@@ -48,6 +53,20 @@
         <p class="label">Bayar tepat sebesar</p>
         <div class="amount">Rp {{ number_format((float) $charge->amount, 0, ',', '.') }}</div>
         <div class="meta">Pesanan DANA-{{ $charge->coin_log_id }} · {{ number_format((int) $charge->coins, 0, ',', '.') }} koin</div>
+
+        @if ($danaNumber !== '')
+        <div class="manual">
+            <div class="manual-title">Atau kirim langsung ke DANA</div>
+            <div class="manual-row">{{ $danaName !== '' ? $danaName : 'Yahllaa Chat' }}</div>
+            <div class="manual-row mono" id="dnumber">{{ $danaNumber }}</div>
+            <div class="manual-row mono" id="damount">{{ number_format((float) $charge->amount, 0, '', '') }}</div>
+            <div class="row2">
+                <button class="btn2" id="copynum">Salin nomor</button>
+                <button class="btn2" id="copyamt">Salin nominal</button>
+            </div>
+            <div class="manual-note">Buka DANA, pilih Kirim, tempel nomor di atas, lalu tempel nominalnya persis. Setelah itu tekan tombol di bawah.</div>
+        </div>
+        @endif
 
         <div class="qrbox" id="qrbox"></div>
 
@@ -131,6 +150,30 @@
         if (!applyState(status)) render();
     } else {
         render();
+    }
+
+    function copyText(text, okMessage) {
+        function done() { document.getElementById('statusline').textContent = okMessage; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(function () {});
+            return;
+        }
+        var area = document.createElement('textarea');
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(area);
+    }
+
+    var copyNum = document.getElementById('copynum');
+    if (copyNum) {
+        copyNum.addEventListener('click', function () {
+            copyText(document.getElementById('dnumber').textContent.trim(), 'Nomor DANA tersalin. Buka DANA, pilih Kirim, tempel nomornya.');
+        });
+        document.getElementById('copyamt').addEventListener('click', function () {
+            copyText(document.getElementById('damount').textContent.trim(), 'Nominal tersalin. Tempel di kolom jumlah, jangan diubah.');
+        });
     }
 
     function qrCanvas() {
