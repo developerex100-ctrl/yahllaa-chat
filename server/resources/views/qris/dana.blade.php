@@ -68,7 +68,7 @@
         <button class="btn" id="submit">Saya sudah bayar</button>
         <div class="row2">
             <button class="btn2" id="saved">Simpan QR</button>
-            <button class="btn2" id="opendana">Buka DANA</button>
+            <button class="btn2" id="opendana">Bayar lewat DANA</button>
         </div>
         <div class="status" id="statusline">Koin masuk setelah admin memeriksa pembayaran Anda.</div>
     </div>
@@ -161,6 +161,21 @@
             }
         }, 1800);
     });
+
+    // Begitu halaman terbuka, coba langsung lompat ke aplikasi DANA. Sebagian besar Android
+    // memblokir perpindahan aplikasi tanpa ketukan, jadi tombol di bawah tetap jadi jalan cadangan.
+    setTimeout(function () {
+        var opened = false;
+        function onHide() { opened = true; }
+        document.addEventListener('visibilitychange', onHide);
+        try { window.location.href = 'dana://'; } catch (e) {}
+        setTimeout(function () {
+            document.removeEventListener('visibilitychange', onHide);
+            if (!opened) {
+                document.getElementById('statusline').textContent = 'Tekan "Bayar lewat DANA" untuk membuka DANA, atau Simpan QR lalu pindai dari galeri.';
+            }
+        }, 1500);
+    }, 600);
 
     document.getElementById('submit').addEventListener('click', function () {
         var button = this;

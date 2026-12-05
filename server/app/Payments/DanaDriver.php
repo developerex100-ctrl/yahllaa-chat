@@ -46,7 +46,7 @@ final class DanaDriver extends GatewayDriver
 
     public function begin(Request $request, Coin $coin, CoinLog $order, $payer): mixed
     {
-        $amount = (int) round(((float) $coin->usd) * self::rate());
+        $amount = self::idr((float) $coin->usd);
 
         if ($amount < 1) {
             return Common::apiResponse(false, 'package is not priced', null, 422);
@@ -62,6 +62,23 @@ final class DanaDriver extends GatewayDriver
         ]);
 
         return Common::apiResponse(true, '', url('/bayar/' . $coinLogId));
+    }
+
+    /**
+     * The rupiah the buyer must send: the package price times the same rate the app shows, then
+     * snapped to the nearest 500. The snap matters because the price is stored in dollars, so a rate
+     * change leaves a rupiah and a bit over, and a QR that asks for 10.001 while the page says
+     * 10.000 is a payment nobody can match against the mutation.
+     */
+    public static function idr(float $usd): int
+    {
+        $raw = $usd * self::rate();
+
+        if ($raw < 500) {
+            return (int) round($raw);
+        }
+
+        return (int) (round($raw / 500) * 500);
     }
 
     public static function payload(): string
