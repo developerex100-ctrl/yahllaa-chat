@@ -27,6 +27,8 @@
         .steps b { color: #fff; }
         .btn { display: block; width: 100%; margin-top: 16px; padding: 15px; border: 0; border-radius: 16px; background: #7c3aed; color: #fff; font-size: 15px; font-weight: 700; }
         .btn[disabled] { opacity: .55; }
+        .row2 { display: flex; gap: 10px; margin-top: 10px; }
+        .btn2 { flex: 1; padding: 13px; border-radius: 14px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.07); color: #fff; font-size: 14px; font-weight: 700; }
         .status { margin-top: 14px; text-align: center; font-size: 13px; color: #b9a9e0; line-height: 1.6; }
         .done { text-align: center; padding: 24px 0 8px; }
         .done .tick { width: 74px; height: 74px; margin: 0 auto 16px; border-radius: 50%; background: #22c55e; display: flex; align-items: center; justify-content: center; font-size: 38px; }
@@ -64,6 +66,10 @@
         </div>
 
         <button class="btn" id="submit">Saya sudah bayar</button>
+        <div class="row2">
+            <button class="btn2" id="saved">Simpan QR</button>
+            <button class="btn2" id="opendana">Buka DANA</button>
+        </div>
         <div class="status" id="statusline">Koin masuk setelah admin memeriksa pembayaran Anda.</div>
     </div>
 
@@ -126,6 +132,35 @@
     } else {
         render();
     }
+
+    function qrCanvas() {
+        return document.querySelector('#qrbox canvas');
+    }
+
+    document.getElementById('saved').addEventListener('click', function () {
+        var canvas = qrCanvas();
+        if (!canvas) { return; }
+        var a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = 'qris-' + orderId + '.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        document.getElementById('statusline').textContent = 'Gambar tersimpan. Buka DANA, pilih Scan QRIS, lalu ambil dari galeri.';
+    });
+
+    document.getElementById('opendana').addEventListener('click', function () {
+        var opened = false;
+        function onHide() { opened = true; }
+        document.addEventListener('visibilitychange', onHide);
+        try { window.location.href = 'dana://'; } catch (e) {}
+        setTimeout(function () {
+            document.removeEventListener('visibilitychange', onHide);
+            if (!opened) {
+                document.getElementById('statusline').textContent = 'Aplikasi DANA tidak terbuka sendiri. Tekan Simpan QR, lalu di DANA pilih Scan QRIS dan ambil dari galeri.';
+            }
+        }, 1800);
+    });
 
     document.getElementById('submit').addEventListener('click', function () {
         var button = this;
