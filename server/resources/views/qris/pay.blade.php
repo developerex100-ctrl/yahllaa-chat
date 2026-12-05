@@ -90,13 +90,17 @@
     // jadi sebut paketnya langsung lewat intent://. Kalau DANA belum terpasang, Chrome membuka
     // Play Store, bukan halaman galat.
     function openDanaApp() {
-        var fallback = encodeURIComponent('https://play.google.com/store/apps/details?id=id.dana');
-        var intent = 'intent://#Intent;package=id.dana;scheme=dana;end;S.browser_fallback_url=' + fallback;
-        try {
-            window.location.href = intent;
-        } catch (e) {
-            try { window.location.href = 'dana://'; } catch (e2) {}
-        }
+        // Panggil DANA lewat nama paketnya, bukan lewat skema. dana:// tanpa isi tidak dikenali DANA,
+        // dan Chrome lalu melempar ke Play Store meski aplikasinya terpasang. Cadangannya halaman ini
+        // sendiri, jadi kalau gagal tidak ada yang terlempar ke toko aplikasi.
+        var here = encodeURIComponent(window.location.href);
+        var url = 'intent://#Intent;package=id.dana;end;S.browser_fallback_url=' + here;
+        var a = document.createElement('a');
+        a.href = url;
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
     }
 
     // Dua tombol untuk HP yang dipakai membayar: membuka aplikasi DANA, atau menyimpan kode QR
