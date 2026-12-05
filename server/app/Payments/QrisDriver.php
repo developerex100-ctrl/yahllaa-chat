@@ -52,7 +52,7 @@ final class QrisDriver extends GatewayDriver
         $amount = (int) round(((float) $coin->usd) * self::rate());
 
         if ($amount < 1) {
-            return Common::apiResponse(0, 'package is not priced', null, 422);
+            return Common::apiResponse(false, 'package is not priced', null, 422);
         }
 
         // the core's own row id travels in the order id: the notification finds the order back with it, whatever else changes
@@ -76,10 +76,10 @@ final class QrisDriver extends GatewayDriver
         if ($url === '') {
             Log::warning('qris snap refused', ['order' => $orderId, 'body' => $body]);
 
-            return Common::apiResponse(0, 'QRIS is not available right now', null, 502);
+            return Common::apiResponse(false, 'QRIS is not available right now', null, 502);
         }
 
-        return Common::apiResponse(1, '', $url);
+        return Common::apiResponse(true, '', $url);
     }
 
     public static function serverKey(): string
