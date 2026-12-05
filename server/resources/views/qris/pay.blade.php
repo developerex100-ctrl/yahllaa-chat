@@ -32,6 +32,8 @@
         .qrbox .fallback { color: #333; font-size: 12px; text-align: center; }
         .row { display: flex; justify-content: space-between; font-size: 13px; color: #cfc3ea; padding: 5px 0; }
         .row b { color: #fff; font-weight: 600; }
+        .row2 { display: flex; gap: 10px; margin: 4px 0 2px; }
+        .btn2 { flex: 1; padding: 13px; border-radius: 14px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.07); color: #fff; font-size: 14px; font-weight: 700; }
         .steps { margin: 16px 0 0; padding: 14px 16px; background: rgba(255,255,255,.05); border-radius: 14px; font-size: 12.5px; line-height: 1.65; color: #cfc3ea; }
         .steps b { color: #fff; }
         .status { margin-top: 16px; text-align: center; font-size: 13px; color: #b9a9e0; }
@@ -61,6 +63,11 @@
             <div class="fallback {{ empty($charge->qr_url) ? '' : 'hide' }}" id="qrfallback">Menyiapkan kode QR…</div>
         </div>
 
+        <div class="row2">
+            <button class="btn2" id="opendana">Bayar lewat DANA</button>
+            <button class="btn2" id="saveqr">Simpan QR</button>
+        </div>
+
         <div class="row"><span>Koin diterima</span><b>{{ number_format((int) $charge->coins, 0, ',', '.') }}</b></div>
         <div class="row"><span>Berlaku sampai</span><b id="timer">30:00</b></div>
 
@@ -77,6 +84,50 @@
         <p>{{ number_format((int) $charge->coins, 0, ',', '.') }} koin sudah masuk ke akun Anda.<br>Kembali ke aplikasi Yahllaa Chat untuk memakainya.</p>
     </div>
 </div>
+
+<script>
+    // Dua tombol untuk HP yang dipakai membayar: membuka aplikasi DANA, atau menyimpan kode QR
+    // supaya bisa diambil dari galeri di dalam aplikasi pembayaran.
+    (function () {
+        var open = document.getElementById('opendana');
+        if (open) {
+            open.addEventListener('click', function () {
+                var opened = false;
+                function onHide() { opened = true; }
+                document.addEventListener('visibilitychange', onHide);
+                try { window.location.href = 'dana://'; } catch (e) {}
+                setTimeout(function () {
+                    document.removeEventListener('visibilitychange', onHide);
+                    if (!opened) {
+                        document.getElementById('statusline').textContent = 'DANA tidak terbuka sendiri. Tekan Simpan QR, lalu di DANA pilih Scan QRIS dan ambil dari galeri.';
+                    }
+                }, 1800);
+            });
+        }
+
+        var save = document.getElementById('saveqr');
+        if (save) {
+            save.addEventListener('click', function () {
+                var canvas = document.querySelector('#qrbox canvas');
+                if (canvas) {
+                    var a = document.createElement('a');
+                    a.href = canvas.toDataURL('image/png');
+                    a.download = 'qris-{{ $charge->order_id }}.png';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    document.getElementById('statusline').textContent = 'Gambar tersimpan. Buka aplikasi pembayaran, pilih Scan QRIS, lalu ambil dari galeri.';
+                    return;
+                }
+                var img = document.getElementById('qrimg');
+                if (img) {
+                    window.open(img.src, '_blank');
+                    document.getElementById('statusline').textContent = 'Tekan lama gambar yang terbuka, pilih Simpan gambar, lalu pindai dari galeri.';
+                }
+            });
+        }
+    })();
+</script>
 
 <script>
 (function () {
