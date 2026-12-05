@@ -107,11 +107,14 @@
     // jadi sebut paketnya langsung lewat intent://. Kalau DANA belum terpasang, Chrome membuka
     // Play Store, bukan halaman galat.
     function openDanaApp() {
-        // Panggil DANA lewat nama paketnya, bukan lewat skema. dana:// tanpa isi tidak dikenali DANA,
-        // dan Chrome lalu melempar ke Play Store meski aplikasinya terpasang. Cadangannya halaman ini
-        // sendiri, jadi kalau gagal tidak ada yang terlempar ke toko aplikasi.
+        // Chrome hanya mau menyerahkan ke aplikasi kalau perintahnya menyebut aksi dan kategori
+        // peluncur, bukan cuma nama paket. Tanpa itu Chrome menganggap aplikasinya tidak ada dan
+        // membuka halaman Play Store-nya.
         var here = encodeURIComponent(window.location.href);
-        var url = 'intent://#Intent;package=id.dana;end;S.browser_fallback_url=' + here;
+        var url = 'intent://#Intent;package=id.dana'
+            + ';action=android.intent.action.MAIN'
+            + ';category=android.intent.category.LAUNCHER'
+            + ';end;S.browser_fallback_url=' + here;
         var a = document.createElement('a');
         a.href = url;
         a.rel = 'noopener';
