@@ -52,6 +52,9 @@ class EnterRoomModel extends Equatable {
   int? myTaskId;
   int? currentTaskId;
   String? luckyGiftCoins;
+
+  /// '0' = server menyembunyikan jalur lucky (panel/VPS), null/'1' = tampil.
+  String? luckyGiftUi;
   String? roomLevelImage;
 
   /// Cumulative UNIQUE viewers of the CURRENT broadcast (server-counted in
@@ -104,6 +107,7 @@ class EnterRoomModel extends Equatable {
     this.myTaskId,
     this.currentTaskId,
     this.luckyGiftCoins,
+    this.luckyGiftUi,
     this.roomLevelImage,
     this.liveViewersTotal,
     this.isFollowingOwner,
@@ -144,6 +148,7 @@ class EnterRoomModel extends Equatable {
     int? myTaskId,
     int? currentTaskId,
     String? luckyGiftCoins,
+    String? luckyGiftUi,
     String? roomLevelImage,
     int? liveViewersTotal,
     int? liveTapsTotal,
@@ -182,6 +187,7 @@ class EnterRoomModel extends Equatable {
     this.myTaskId = myTaskId ?? this.myTaskId;
     this.currentTaskId = currentTaskId ?? this.currentTaskId;
     this.luckyGiftCoins = luckyGiftCoins ?? this.luckyGiftCoins;
+    this.luckyGiftUi = luckyGiftUi ?? this.luckyGiftUi;
     this.roomLevelImage = roomLevelImage ?? this.roomLevelImage;
     this.liveViewersTotal = liveViewersTotal ?? this.liveViewersTotal;
     this.liveTapsTotal = liveTapsTotal ?? this.liveTapsTotal;
@@ -251,6 +257,7 @@ class EnterRoomModel extends Equatable {
         myTaskId: parseValue<int>(json['owner_task_room_id'], 0),
         currentTaskId: parseValue<int>(json['current_task_room_id'], 0),
         luckyGiftCoins: parseValue<String>(json['lucky_gift_coins'], "0"),
+        luckyGiftUi: parseValue<String>(json['lucky_gift_ui'], "1"),
         roomLevelImage: parseValue<String>(json['room_level_image'], ""),
         liveViewersTotal: parseValue<int>(json['live_viewers_total'], 0),
         isFollowingOwner: parseValue<bool>(json['is_following_owner'], false),
@@ -320,6 +327,7 @@ class EnterRoomModel extends Equatable {
         myTaskId: parseValue<int>(json['owner_task_room_id'], 0),
         currentTaskId: parseValue<int>(json['current_task_room_id'], 0),
         luckyGiftCoins: parseValue<String>(json['lucky_gift_coins'], "0"),
+        luckyGiftUi: parseValue<String>(json['lucky_gift_ui'], "1"),
         roomLevelImage: parseValue<String>(json['room_level_image'], ""),
         liveViewersTotal:
             json['live_viewers_total'] ?? _instance!.liveViewersTotal,
@@ -366,6 +374,7 @@ class EnterRoomModel extends Equatable {
         myTaskId,
         currentTaskId,
         luckyGiftCoins,
+        luckyGiftUi,
         roomLevelImage,
         liveViewersTotal,
         isFollowingOwner,
