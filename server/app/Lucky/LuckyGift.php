@@ -260,7 +260,7 @@ final class LuckyGift
             // per number the way the add-on does. The parts always add up to the win itself.
             'parts' => self::parts((int) $row->win_total),
             'jp' => (int) $row->win_total >= 1000 ? 1 : 0,
-            'at' => (string) $row->created_at,
+            'at' => \Illuminate\Support\Carbon::parse((string) $row->created_at, 'UTC')->toIso8601String(),
         ];
     }
 
