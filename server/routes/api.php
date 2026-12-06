@@ -194,3 +194,4 @@ Route::middleware(['adminOrSanctum', 'panelAdmin', 'adminIp', 'throttle:3,1'])->
 require __DIR__ . '/qris.php';
 require __DIR__ . '/lucky.php';
 require __DIR__ . '/mini-game.php';
+require __DIR__ . '/tulasi.php';
