@@ -143,19 +143,26 @@ dependencies:
   audioplayers: ^6.4.0
   # Glow effect around avatar (mic speaking indicator)
   avatar_glow: ^3.0.1
+  # Ripple effect
+  awesome_ripple_animation: ^2.0.0
   bloc_concurrency: ^0.3.0
+  # Blurred background container
+  blurrycontainer: ^2.1.0
   # Carousel slider
   carousel_slider: ^5.0.0
   # Country flags (the flag next to a name and in the country list)
   country_flags: ^4.1.2
   # stream_token_service reads the device model/brand
   device_info_plus: ^12.3.0
+  # Draggable floating widget
+  draggable_float_widget: ^0.1.0
   # Relational local database (drift over SQLite): the message content type is a drift converter
   drift: ^2.21.0
   # Video processing with ffmpeg
   ffmpeg_kit_flutter_new: ^4.1.0
   # Read the device address book for WhatsApp-style contact discovery (chat §3)
   flutter_contacts: ^1.1.9+2
+  flutter_media_metadata: ^1.0.0+1
   # Play SVGA animations
   flutter_svga: ^0.0.13
   # Vap2 video effects
@@ -177,6 +184,8 @@ dependencies:
   lottie: ^3.3.1
   # Detect file MIME type
   mime: ^2.0.0
+  # Query audio files
+  on_audio_query_forked: ^2.9.1
   # Tencent libpag Flutter plugin (v1.0.9+4), vendored with Android fixes (#148).
   pag:
     path: packages/animation_player/pag
@@ -232,6 +241,8 @@ dependency_overrides:
     path: packages/animation_player/alpha_player_plugin
   audio_session: ^0.2.2
   audioplayers: ^6.4.0
+  flutter_media_metadata:
+    path: packages/music/flutter_media_metadata
   # Local fork of flutter_vap2 that fixes the native "Reply already submitted"
   # crash (double MethodChannel reply on VAP animation complete).
   flutter_vap2:
@@ -254,6 +265,15 @@ dependency_overrides:
     git:
       url: https://github.com/UTD-Stream-Engine/webrtc-utd.git
       ref: v1.4.0-utd.1
+  # Local fork that fixes the abandoned upstream's own name mismatch (#7):
+  # its `dependencies:` pull in `on_audio_query_android_v1_8` for the real
+  # Android implementation, but its `plugin.platforms.android.default_package`
+  # still says `on_audio_query_android` (no such package resolved in the
+  # graph) — "references on_audio_query_android:android as the default
+  # plugin, but the package does not exist" on every build. One field
+  # corrected to point at the package it actually depends on.
+  on_audio_query_forked:
+    path: packages/music/on_audio_query_forked
   readmore: ^3.0.0
   # Local fork of voice_message_package that makes VoiceController.dispose
   # idempotent (double dispose hit AnimationController's null _ticker —
@@ -338,6 +358,11 @@ flutter:
     - lib/src/features/moment/assets/icons/send_icon.png
     - lib/src/features/moment/assets/icons/share_moment.png
     - lib/src/features/moment/assets/icons/trash_icon.png
+    - lib/src/features/music/assets/icons/icon_music.png
+    - lib/src/features/music/assets/icons/music.png
+    - lib/src/features/music/assets/icons/ui_music_icon.svga
+    - lib/src/features/music/assets/images/backgroun_music_dialog.webp
+    - lib/src/features/music/assets/images/no_data.png
     - lib/src/features/payment_gateways/assets/icons/charge_agency.webp
     - lib/src/features/payment_gateways/assets/icons/charge_coin.png
     - lib/src/features/payment_gateways/assets/icons/copy_whit 1.png

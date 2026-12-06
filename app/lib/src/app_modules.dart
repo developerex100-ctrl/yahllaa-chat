@@ -18,6 +18,7 @@ import 'package:general/src/features/levels/levels_module.dart';
 import 'package:general/src/features/mall/mall_module.dart';
 import 'package:general/src/features/messages/messages_module.dart';
 import 'package:general/src/features/moment/moment_module.dart';
+import 'package:general/src/features/music/music_module.dart';
 import 'package:general/src/features/payment_gateways/charge_agency_module.dart';
 import 'package:general/src/features/payment_gateways/payment_gateways_module.dart';
 import 'package:general/src/features/profile/profile_module.dart';
@@ -53,6 +54,7 @@ final List<FeatureModule> appModules = [
   UserSearchModule(),
   MallModule(),
   RoomModule(),
+  MusicModule(),
   RoomEmojiModule(),
   RankingModule(),
   LayoutModule(),

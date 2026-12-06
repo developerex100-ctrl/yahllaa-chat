@@ -17,6 +17,9 @@
 -keep class com.tencent.qgame.animplayer.** { *; }
 -keep interface com.tencent.qgame.animplayer.** { *; }
 
+# from music
+-keep class com.alexmercerind.flutter_media_metadata.** { *; }
+
 # from room
 # Optional vendor classes the bundled WebRTC audio module names; absent on other devices.
 -dontwarn com.huawei.android.os.BuildEx$VERSION
