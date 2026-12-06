@@ -17,6 +17,7 @@ abstract final class GiftStrings {
   static const String bagGift = "Bag Gift";
   // VIP
   // Lucky
+  static const String luckyContinue = "Send again";
   static const String luckyHeaderText =
       'If you sell gifts, you\'ll earn more than 1000 times.';
   static const String mostUsedGiftEmptyMsg =
