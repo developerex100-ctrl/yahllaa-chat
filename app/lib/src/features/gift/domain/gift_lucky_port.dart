@@ -25,6 +25,11 @@ abstract interface class GiftLuckyPort {
 
   /// The sheet closes (or the user leaves it) while a lucky combo runs.
   void endCombo();
+
+  /// A lucky round left the sender: draw it thrown to the seats it went to,
+  /// instead of the full-screen banner a normal gift plays. The add-on reads
+  /// the sheet's own selection for the recipients.
+  void fly({required String image});
 }
 
 /// The lucky gifts add-on's seat in the gift sheet. Provided once by the
