@@ -36,9 +36,13 @@ final class LuckyGift
         [2500, 1],
     ];
 
+    /**
+     * On as soon as the owner names a lucky gift: one setting to write, not two. `lucky_gift_active`
+     * set to 0 is the off switch for somebody who wants to keep the list.
+     */
     public static function enabled(): bool
     {
-        return self::giftIds() !== [] && self::value('lucky_gift_active') === '1';
+        return self::giftIds() !== [] && self::value('lucky_gift_active') !== '0';
     }
 
     /** @return list<int> the gift ids the owner marked as lucky, from `lucky_gift_ids` */
