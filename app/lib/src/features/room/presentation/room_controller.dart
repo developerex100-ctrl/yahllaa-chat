@@ -697,6 +697,7 @@ void changeBackgroundRoom(
       "mode": RoomData.instance.room.mode,
       "uid": RoomData.instance.room.uidOwnerRoom,
       "luckyGiftCoins": RoomData.instance.room.luckyGiftCoins,
+      "luckyGiftUi": RoomData.instance.room.luckyGiftUi,
       "giftPrice": RoomData.instance.room.giftPrice,
       "ownerSpecialId": RoomData.instance.room.ownerSpecialId,
       'ownerIdColors': RoomData.instance.room.ownerImageColor?.color
@@ -1045,6 +1046,7 @@ void handleRoomModeChangeNew({
       "mode": mode_id,
       "uid": RoomData.instance.room.uidOwnerRoom,
       "luckyGiftCoins": RoomData.instance.room.luckyGiftCoins,
+      "luckyGiftUi": RoomData.instance.room.luckyGiftUi,
       "giftPrice": RoomData.instance.room.giftPrice,
       "ownerSpecialId": RoomData.instance.room.ownerSpecialId,
       'ownerIdColors': RoomData.instance.room.ownerImageColor?.color,
