@@ -193,50 +193,108 @@ class _LuckyWinCardState extends State<_LuckyWinCard> {
     );
   }
 
-  /// The multiplier in a ball, with the win split into numbers beneath it. Each number is its own
-  /// clip, played once, exactly like the add-on's cashback set.
+  /// A colour that says how big the win is before the numbers are read: blue for the small ones,
+  /// purple and orange in the middle, red at the top.
+  Color _accent(double multiplier) {
+    if (multiplier >= 100) {
+      return const Color(0xFFFF1744);
+    }
+    if (multiplier >= 25) {
+      return const Color(0xFFFF9100);
+    }
+    if (multiplier >= 5) {
+      return const Color(0xFFD500F9);
+    }
+    return const Color(0xFF00B0FF);
+  }
+
+  /// The multiplier in a glowing ball with a gold ring, the way the add-on draws it, so a big win
+  /// reads from across the room. The win itself sits underneath, one clip per number.
+  Widget _orb() {
+    final accent = _accent(widget.multiplier);
+
+    return Container(
+      width: 150,
+      height: 150,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(
+          colors: [
+            accent.withOpacity(0.85),
+            const Color(0xFF0D47A1),
+            const Color(0xFFFFD54F),
+          ],
+          stops: const [0.35, 0.78, 1],
+        ),
+        border: Border.all(color: const Color(0xFFFFD700), width: 3.5),
+        boxShadow: [
+          BoxShadow(
+            color: accent.withOpacity(0.65),
+            blurRadius: 28,
+            spreadRadius: 6,
+          ),
+          const BoxShadow(
+            color: Color(0x99000000),
+            blurRadius: 18,
+            offset: Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Text(
+        _times(widget.multiplier),
+        style: const TextStyle(
+          color: Color(0xFFFFEA00),
+          fontSize: 44,
+          fontWeight: FontWeight.w900,
+          height: 1,
+          shadows: [
+            Shadow(color: Colors.black87, offset: Offset(0, 3), blurRadius: 8),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _ball() {
     final numbers = widget.parts.isEmpty ? [widget.win] : widget.parts;
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        gradient: const LinearGradient(
-          colors: [Color(0xFF3B0A46), Color(0xFF7A1FA2)],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _orb(),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+          decoration: BoxDecoration(
+            color: const Color(0xCC12061A),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0x66F5C542)),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x99000000),
+                blurRadius: 22,
+                offset: Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final value in numbers) _number(value),
+              const SizedBox(height: 2),
+              Text(
+                'Jackpot ${widget.win} koin',
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
         ),
-        border: Border.all(color: const Color(0xFFF5C542), width: 2),
-        boxShadow: const [
-          BoxShadow(color: Color(0x99000000), blurRadius: 22, offset: Offset(0, 8)),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            _times(widget.multiplier),
-            style: const TextStyle(
-              color: Color(0xFFF5C542),
-              fontSize: 40,
-              fontWeight: FontWeight.w900,
-              height: 1,
-            ),
-          ),
-          const SizedBox(height: 6),
-          for (final value in numbers) _number(value),
-          const SizedBox(height: 4),
-          Text(
-            'Jackpot ${widget.win} koin',
-            style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
+      ],
     );
   }
 
