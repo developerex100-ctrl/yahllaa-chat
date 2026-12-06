@@ -69,6 +69,7 @@ class RoomRuntimeImpl implements RoomRuntime {
               roomRule: cachedData['roomRule'] ?? "",
               roomLevelImage: cachedData['roomLevelImage'] ?? "",
               luckyGiftCoins: cachedData['luckyGiftCoins'] ?? "0",
+              luckyGiftUi: cachedData['luckyGiftUi'] ?? "1",
               ownerImageColor: ImageColorEntity(
                 color: cachedData['ownerIdColors'],
               ),
@@ -88,6 +89,7 @@ class RoomRuntimeImpl implements RoomRuntime {
               ownerImageColor: roomData.ownerImageColor,
               roomLevelImage: roomData.roomLevelImage,
               luckyGiftCoins: roomData.luckyGiftCoins,
+              luckyGiftUi: roomData.luckyGiftUi,
             );
   }
 
