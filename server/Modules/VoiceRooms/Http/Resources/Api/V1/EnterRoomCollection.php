@@ -88,6 +88,9 @@ class EnterRoomCollection extends JsonResource
             // 60s TTL: getSettingsValue() force-refreshes (DB hit) on every entry;
             // panel changes still propagate within a minute.
             'lucky_gift_coins'    => Cache::remember('enter_lucky_gift_coins', 60, fn () => Common::getSettingsValue('lucky_gift_coins')) ?: 2000,
+            // Sakelar UI lucky dari panel/VPS: '0' menyembunyikan tab dan jalur
+            // lucky di app tanpa update APK. Kosong berarti hidup.
+            'lucky_gift_ui'       => Cache::remember('enter_lucky_gift_ui', 60, fn () => (string) (Common::getSettingsValue('lucky_gift_ui') ?: '1')),
             // Panel-set gift-combo durations, delivered here so the gift sheet
             // already holds them when it opens — the owner's requirement was no
             // fetch, and therefore no delay, at the moment of the first tap.
