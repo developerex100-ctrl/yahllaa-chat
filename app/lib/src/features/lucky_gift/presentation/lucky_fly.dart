@@ -29,7 +29,7 @@ abstract final class LuckyFly {
       return;
     }
 
-    final screen = overlay.context.size;
+    final screen = overlay.context.size ?? const Size(360, 720);
     final start = Offset(screen.width / 2, screen.height - 40);
 
     _entry?.remove();
@@ -140,7 +140,8 @@ class _FlyLayerState extends State<_FlyLayer>
     final at = _bezier(widget.start, control, end, t);
     final side = 40 + 34 * t;
     // It fades into the avatar over the last tenth of the flight.
-    final opacity = t > 0.9 ? (1 - (t - 0.9) / 0.1).clamp(0.0, 1.0) : 1.0;
+    final opacity =
+        t > 0.9 ? (1 - (t - 0.9) / 0.1).clamp(0.0, 1.0).toDouble() : 1.0;
 
     return Positioned(
       left: at.dx - side / 2,
