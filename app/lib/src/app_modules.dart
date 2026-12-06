@@ -48,6 +48,7 @@ final List<FeatureModule> appModules = [
   GamesModule(),
   GamesUtdModule(),
   GiftModule(),
+  LuckyGiftModule(),
   MomentModule(),
   WalletModule(),
   PaymentGatewaysModule(),
