@@ -60,7 +60,10 @@ final class LuckyGift
         return $ids;
     }
 
-    /** Settles one send: writes the round, then pays the win. Never throws into the gift path. */
+    /**
+     * Settles one send: feeds the shared pool, rolls, pays the win out of that pool and writes the
+     * round. Runs on GiftSent, after the money has committed, and never throws into the gift path.
+     */
     public static function settle(GiftSent $event): void
     {
         try {
@@ -73,45 +76,65 @@ final class LuckyGift
                 return;
             }
 
-            if (DB::table(self::TABLE)->where('batch_key', $event->batchKey)->exists()) {
-                return;
-            }
+            DB::transaction(function () use ($event, $bet) {
+                if (DB::table(self::TABLE)->where('batch_key', $event->batchKey)->exists()) {
+                    return;
+                }
 
-            $win = self::roll($bet, (int) $event->senderId);
-            $appCut = intdiv($win * self::bps('lucky_app_share_bps', 100), 10000);
-            $hostCut = intdiv($win * self::bps('lucky_host_share_bps', 1000), 10000);
-            $paid = max(0, $win - $appCut - $hostCut);
+                // The pool row is the one shared thing every send touches, so it is locked first and
+                // held for the whole round: two combo taps cannot both spend the same balance.
+                $pool = DB::table('lucky_gift_pool')->where('id', 1)->lockForUpdate()->first();
+                $appBps = $pool !== null ? (int) $pool->app_share_bps : 100;
+                $hostBps = $pool !== null ? (int) $pool->host_share_bps : 1000;
 
-            $written = DB::transaction(function () use ($event, $bet, $paid, $appCut, $hostCut) {
-                return DB::table(self::TABLE)->insertOrIgnore([
+                $appCut = intdiv($bet * $appBps, 10000);
+                $hostCut = intdiv($bet * $hostBps, 10000);
+                $contribution = max(0, $bet - $appCut - $hostCut);
+                $balance = ($pool !== null ? (int) $pool->balance : 0) + $contribution;
+
+                $cap = $pool !== null ? (int) $pool->daily_win_cap : 0;
+                $win = self::roll($bet, (int) $event->senderId, $cap);
+
+                // A win is only paid if the pool can carry it: a jackpot nobody funded is not money.
+                if ($win > $balance) {
+                    $win = 0;
+                }
+
+                $balance -= $win;
+
+                $written = DB::table(self::TABLE)->insertOrIgnore([
                     'user_id' => (int) $event->senderId,
                     'gift_id' => (int) $event->giftId,
                     'place_kind' => mb_substr((string) $event->kind, 0, 40),
                     'place_id' => (int) $event->placeId,
                     'batch_key' => (string) $event->batchKey,
                     'bet_total' => $bet,
-                    'win_total' => $paid,
+                    'win_total' => $win,
                     'app_cut' => $appCut,
                     'host_cut' => $hostCut,
-                    'multiplier_bps' => $bet > 0 ? (int) round($paid * 10000 / $bet) : 0,
+                    'multiplier_bps' => $bet > 0 ? (int) round($win * 10000 / $bet) : 0,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
-            });
 
-            if ($written < 1 || $paid < 1) {
-                return;
-            }
+                if ($pool !== null) {
+                    DB::table('lucky_gift_pool')->where('id', 1)->update([
+                        'balance' => $balance,
+                        'updated_at' => now(),
+                    ]);
+                }
 
-            $user = User::query()->find((int) $event->senderId);
-            if ($user === null) {
-                return;
-            }
+                if ($written < 1 || $win < 1) {
+                    return;
+                }
 
-            // The platform's own payout path: the same one the daily prize and its tasks use. Paid in
-            // the same transaction as the row, so a failed payout leaves no round that claims a win.
-            DB::transaction(function () use ($user, $paid) {
-                app(GrantsPrize::class)->grant('coins', $user, (string) $paid, 0);
+                $user = User::query()->find((int) $event->senderId);
+                if ($user === null) {
+                    return;
+                }
+
+                // The platform's own payout path: the same one the daily prize and its tasks use.
+                app(GrantsPrize::class)->grant('coins', $user, (string) $win, 0);
             });
         } catch (\Throwable $error) {
             Log::error('lucky gift: settle failed', [
@@ -122,9 +145,11 @@ final class LuckyGift
     }
 
     /** What this send pays, in coins. A daily cap of 0 means no cap. */
-    public static function roll(int $bet, int $userId): int
+    public static function roll(int $bet, int $userId, int $cap = 0): int
     {
-        $cap = (int) self::value('lucky_daily_cap');
+        if ($cap <= 0) {
+            $cap = (int) self::value('lucky_daily_cap');
+        }
         if ($cap > 0 && self::wonToday($userId) >= $cap) {
             return 0;
         }
@@ -153,6 +178,16 @@ final class LuckyGift
         }
     }
 
+    /** What the shared pool holds now, for the panel and the app's lucky badge. */
+    public static function poolBalance(): int
+    {
+        try {
+            return (int) DB::table('lucky_gift_pool')->where('id', 1)->value('balance');
+        } catch (\Throwable) {
+            return 0;
+        }
+    }
+
     /** The sender's newest round, for the card the app shows right after a gift. */
     public static function lastRound(int $userId): ?array
     {
@@ -176,12 +211,6 @@ final class LuckyGift
         ];
     }
 
-    private static function bps(string $name, int $fallback): int
-    {
-        $value = (int) self::value($name);
-
-        return $value > 0 ? $value : $fallback;
-    }
 
     private static function value(string $name): string
     {

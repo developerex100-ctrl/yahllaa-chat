@@ -18,6 +18,7 @@ final class LuckyGiftController extends Controller
     {
         return response()->json([
             'success' => true,
+            'status' => true,
             'enabled' => LuckyGift::enabled(),
             'data' => LuckyGift::giftIds(),
         ]);
@@ -25,9 +26,13 @@ final class LuckyGiftController extends Controller
 
     public function last(Request $request): JsonResponse
     {
+        // `status` as well as `success`: the app reads either, and one key less is not worth a
+        // release that silently shows nothing.
         return response()->json([
             'success' => true,
+            'status' => true,
             'enabled' => LuckyGift::enabled(),
+            'pool' => LuckyGift::poolBalance(),
             'data' => LuckyGift::lastRound((int) $request->user()->id),
         ]);
     }
