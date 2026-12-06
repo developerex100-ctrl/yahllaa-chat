@@ -29,7 +29,7 @@ final class LuckyGift
      * under 10000 (0.5% x50 + 3% x5 + 10% x2 + 25% x1 = 85%) because a table that pays back more
      * than it takes bleeds the platform on every send.
      */
-    private const PRIZES = [
+    private const DEFAULT_PRIZES = [
         [50, 50],
         [300, 5],
         [1000, 2],
@@ -148,6 +148,51 @@ final class LuckyGift
         }
     }
 
+    /**
+     * The odds the panel writes: "multiplier:weight" pairs, weight out of 10.000. Whatever is left
+     * over is the zonk, so the panel can never publish a table that pays more often than it says.
+     *
+     * @return list<array{0: int, 1: int}> [weight, multiplier] in the order the panel wrote them
+     */
+    public static function prizes(): array
+    {
+        $raw = self::value('lucky_odds');
+
+        if ($raw === '') {
+            return self::DEFAULT_PRIZES;
+        }
+
+        $out = [];
+
+        foreach (explode(',', $raw) as $pair) {
+            $bits = explode(':', trim($pair));
+
+            if (count($bits) !== 2) {
+                continue;
+            }
+
+            $multiple = (int) trim($bits[0]);
+            $weight = (int) trim($bits[1]);
+
+            if ($multiple < 1 || $weight < 1) {
+                continue;
+            }
+
+            $out[] = [$weight, $multiple];
+        }
+
+        return $out === [] ? self::DEFAULT_PRIZES : $out;
+    }
+
+    /** The same table as one line of text, for the panel's field. */
+    public static function oddsText(): string
+    {
+        return implode(',', array_map(
+            static fn (array $row) => $row[1] . ':' . $row[0],
+            self::prizes(),
+        ));
+    }
+
     /** What this send pays, in coins. A daily cap of 0 means no cap. */
     public static function roll(int $bet, int $userId, int $cap = 0): int
     {
@@ -160,7 +205,7 @@ final class LuckyGift
 
         $ticket = random_int(1, 10000);
         $edge = 0;
-        foreach (self::PRIZES as [$chance, $multiple]) {
+        foreach (self::prizes() as [$chance, $multiple]) {
             $edge += $chance;
             if ($ticket <= $edge) {
                 return $bet * $multiple;

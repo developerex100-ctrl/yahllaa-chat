@@ -68,6 +68,10 @@
         <label>Ambang suara menang (koin)</label>
         <input type="number" name="winning_sound_threshold" value="{{ (int) ($pool->winning_sound_threshold ?? 500) }}" min="0">
 
+        <label>Tabel undian (pengali:bobot, bobot dari 10.000, sisanya zonk)</label>
+        <input type="text" name="odds" value="{{ $odds ?? '' }}" maxlength="200">
+        <small>Contoh 50:50,5:300,2:1000,1:2500 berarti x50 0,5%, x5 3%, x2 10%, x1 25%, zonk 61,5%.</small>
+
         <button type="submit">Simpan pengaturan</button>
     </form>
 
