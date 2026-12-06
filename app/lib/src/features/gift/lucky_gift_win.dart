@@ -109,8 +109,10 @@ class _LuckyWinCard extends StatefulWidget {
   State<_LuckyWinCard> createState() => _LuckyWinCardState();
 }
 
-class _LuckyWinCardState extends State<_LuckyWinCard> {
+class _LuckyWinCardState extends State<_LuckyWinCard>
+    with SingleTickerProviderStateMixin {
   Timer? _hide;
+  late final AnimationController _combo;
   int _sent = 0;
   bool _busy = false;
   double _scale = 0.7;
@@ -118,6 +120,15 @@ class _LuckyWinCardState extends State<_LuckyWinCard> {
   @override
   void initState() {
     super.initState();
+    _combo = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 4000),
+    )..addStatusListener((status) {
+        // The combo window closed on its own, so the next send starts counting from one again.
+        if (status == AnimationStatus.completed && mounted) {
+          setState(() => _sent = 0);
+        }
+      });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         setState(() => _scale = 1);
@@ -138,6 +149,7 @@ class _LuckyWinCardState extends State<_LuckyWinCard> {
 
   @override
   void dispose() {
+    _combo.dispose();
     _hide?.cancel();
     super.dispose();
   }
@@ -149,6 +161,9 @@ class _LuckyWinCardState extends State<_LuckyWinCard> {
     }
 
     setState(() => _busy = true);
+    _combo
+      ..reset()
+      ..forward();
     _arm();
 
     try {
@@ -325,36 +340,107 @@ class _LuckyWinCardState extends State<_LuckyWinCard> {
     );
   }
 
+  /// A round combo button with a gold ring that runs down while the combo window is open, like the
+  /// add-on's cashback button: every tap sends the same gift again, adds one to the combo, and
+  /// restarts the ring. When the ring finishes, the count starts over at one.
   Widget _repeatButton() {
-    final label = _busy
-        ? 'Mengirim…'
-        : _sent == 0
-            ? 'Beri terus'
-            : 'Beri terus  x${_sent + 1}';
-
     return GestureDetector(
       onTap: _again,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 12),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFFFF5FA2), Color(0xFFD81B8C)],
-          ),
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: const Color(0xFFFFD1E6), width: 2),
-          boxShadow: const [
-            BoxShadow(color: Color(0x66000000), blurRadius: 14, offset: Offset(0, 5)),
-          ],
-        ),
-        child: Text(
-          label,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 16,
-            fontWeight: FontWeight.w800,
+      child: SizedBox(
+        width: 84,
+        height: 84,
+        child: AnimatedBuilder(
+          animation: _combo,
+          builder: (context, child) {
+            return CustomPaint(
+              painter: _ComboRingPainter(progress: 1 - _combo.value),
+              child: child,
+            );
+          },
+          child: Center(
+            child: Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFFF5294), Color(0xFFE91E63)],
+                ),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x8CFF4081),
+                    blurRadius: 14,
+                    spreadRadius: 2,
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    _busy ? 'Kirim…' : 'Beri terus',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 12,
+                    ),
+                  ),
+                  if (_sent > 0)
+                    Text(
+                      'x${_sent + 1}',
+                      style: const TextStyle(
+                        color: Color(0xFFFFEB3B),
+                        fontWeight: FontWeight.w900,
+                        fontSize: 11,
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
     );
   }
+
+}
+
+/// The gold arc around the combo button: how much of the combo window is still left.
+class _ComboRingPainter extends CustomPainter {
+  _ComboRingPainter({required this.progress});
+
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final radius = size.width / 2 - 3;
+
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4.5
+        ..color = Colors.white24,
+    );
+
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      -1.5708,
+      6.2832 * progress.clamp(0.0, 1.0),
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4.5
+        ..strokeCap = StrokeCap.round
+        ..color = const Color(0xFFFFD54F),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ComboRingPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
