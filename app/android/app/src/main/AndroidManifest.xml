@@ -55,6 +55,10 @@
             <action android:name="android.intent.action.VIEW"/>
             <data android:scheme="https"/>
         </intent>
+        <!-- The wallet the top up pays into: without this line Android 11+ hides the package and
+             getLaunchIntentForPackage returns null even though DANA is installed. -->
+        <package android:name="id.dana"/>
+        <package android:name="id.dana.kasir"/>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

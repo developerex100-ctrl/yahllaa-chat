@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// A DANA top up answers its link with the amount and the number to pay, so the app can offer the
@@ -103,17 +104,24 @@ class _DanaOrderBody extends StatelessWidget {
   }
 }
 
-/// Names the package in the intent. From inside the app this always reaches DANA when it is
-/// installed; only a browser cannot be trusted to make that handover.
-Future<void> openDanaApp(BuildContext context) async {
-  var opened = false;
+/// Asks the app's own Android channel to open a package. Chrome refuses this handover and shows
+/// the Play Store page instead, which is why the tap never reached DANA from the web page.
+const MethodChannel _apps = MethodChannel('yahllaa/apps');
+
+Future<bool> _launchPackage(String packageName) async {
   try {
-    opened = await launchUrl(
-      Uri.parse('intent://#Intent;package=id.dana;end'),
-      mode: LaunchMode.externalApplication,
-    );
+    final opened = await _apps.invokeMethod<bool>('open', {'package': packageName});
+    return opened ?? false;
   } catch (_) {
-    opened = false;
+    return false;
+  }
+}
+
+Future<void> openDanaApp(BuildContext context) async {
+  // DANA Kasir is a separate app for business accounts; either one pays the same QRIS.
+  var opened = await _launchPackage('id.dana');
+  if (!opened) {
+    opened = await _launchPackage('id.dana.kasir');
   }
   if (!opened) {
     try {
