@@ -211,8 +211,77 @@ final class LuckyGift
             'bet' => (int) $row->bet_total,
             'win' => (int) $row->win_total,
             'multiplier' => round(((int) $row->multiplier_bps) / 10000, 2),
+            // The win split into the numbers the app has a clip for, so the card plays one animation
+            // per number the way the add-on does. The parts always add up to the win itself.
+            'parts' => self::parts((int) $row->win_total),
+            'jp' => (int) $row->win_total >= 1000 ? 1 : 0,
             'at' => (string) $row->created_at,
         ];
+    }
+
+    /** The amounts the app carries a number clip for; anything outside this has no animation. */
+    private const PARTS_LADDER = [10000, 9000, 8000, 6000, 4000, 3000, 2000, 1000, 888, 666, 500, 400, 300, 200, 100, 88, 66, 50, 30, 20, 10];
+
+    /**
+     * Split a win into at most five numbers that add up to it exactly.
+     *
+     * Small wins are cut with the ladder, so every part has its own clip. Big wins are split by
+     * rounding instead: no clip goes above 10.000, and five ladder steps would leave the last part
+     * carrying almost the whole amount, which the card can only show as text.
+     *
+     * @return list<int>
+     */
+    public static function parts(int $total): array
+    {
+        if ($total < 10) {
+            return [];
+        }
+
+        if ($total > 50000) {
+            $count = $total >= 100000000 ? 3 : 5;
+            $out = [];
+            $left = $total;
+
+            for ($i = 0; $i < $count - 1; $i++) {
+                $share = (int) floor($left / ($count - $i));
+                $step = 10 ** max(0, strlen((string) $share) - 2);
+                $value = max(10, (int) (round($share / $step) * $step));
+                $out[] = $value;
+                $left -= $value;
+            }
+
+            $out[] = $left;
+
+            return array_values(array_filter($out, static fn (int $v) => $v > 0));
+        }
+
+        $out = [];
+        $left = $total;
+        $guard = 0;
+
+        while ($left >= 10 && count($out) < 5 && $guard++ < 16) {
+            $value = 0;
+
+            foreach (self::PARTS_LADDER as $candidate) {
+                if ($candidate <= $left) {
+                    $value = $candidate;
+                    break;
+                }
+            }
+
+            if ($value < 10) {
+                break;
+            }
+
+            $out[] = $value;
+            $left -= $value;
+        }
+
+        if ($left > 0 && $out !== []) {
+            $out[count($out) - 1] += $left;
+        }
+
+        return $out;
     }
 
 

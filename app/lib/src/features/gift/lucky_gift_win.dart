@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:general/main.dart' show navKey;
 import 'package:general/src/core/index.dart';
+import 'package:general/src/features/animated_media/widgets/show_svga.dart';
 import 'package:general/src/features/gift/data/lucky_gift_remote.dart';
 
 /// The newest round already announced, so a send that pays nothing does not repeat an old win.
@@ -11,9 +12,16 @@ int _announcedRound = 0;
 /// The card on screen right now, so a second win replaces it instead of stacking another one.
 OverlayEntry? _openEntry;
 
-/// Asks the server what the gift just sent paid, and puts it on screen the way the add-on does: a ball
-/// with the multiplier in the middle of the room, the coins it paid under it, and a "Beri terus" button
-/// that sends the same gift again without going back to the panel.
+/// The amounts the app carries a number clip for. Copied from the add-on's own cashback set: a part
+/// outside this list has no animation, and the card shows it as plain text instead.
+const List<int> _clips = [
+  10000, 9000, 8000, 6000, 4000, 3000, 2000, 1000, 888, 666,
+  500, 400, 300, 200, 100, 88, 66, 50, 30, 20, 10,
+];
+
+/// Asks the server what the gift just sent paid, and puts it on screen the way the add-on does: the
+/// multiplier in a ball, the win split into numbers under it, each number played with its own clip,
+/// and a "Beri terus" button that sends the same gift again.
 ///
 /// The win was decided and paid on the server; this only reports it. A round older than a few minutes
 /// belongs to another send and is left alone. [again] is the caller's own send, so the button charges
@@ -42,6 +50,11 @@ Future<void> announceLuckyWin({Future<void> Function()? again}) async {
   _announcedRound = id;
 
   final multiplier = (round['multiplier'] as num?)?.toDouble() ?? 1;
+  final parts = <int>[
+    for (final part in (round['parts'] as List? ?? const []))
+      if (part is num && part.toInt() > 0) part.toInt(),
+  ];
+
   final overlay = navKey.currentState?.overlay;
   if (overlay == null) {
     return;
@@ -55,6 +68,7 @@ Future<void> announceLuckyWin({Future<void> Function()? again}) async {
     builder: (_) => _LuckyWinCard(
       multiplier: multiplier,
       win: win,
+      parts: parts,
       again: again,
       onClose: () {
         entry.remove();
@@ -80,12 +94,14 @@ class _LuckyWinCard extends StatefulWidget {
   const _LuckyWinCard({
     required this.multiplier,
     required this.win,
+    required this.parts,
     required this.again,
     required this.onClose,
   });
 
   final double multiplier;
   final int win;
+  final List<int> parts;
   final Future<void> Function()? again;
   final VoidCallback onClose;
 
@@ -113,7 +129,7 @@ class _LuckyWinCardState extends State<_LuckyWinCard> {
   /// It leaves on its own so it never sits over the room, but every "Beri terus" buys it more time.
   void _arm() {
     _hide?.cancel();
-    _hide = Timer(const Duration(seconds: 6), () {
+    _hide = Timer(const Duration(seconds: 7), () {
       if (mounted) {
         widget.onClose();
       }
@@ -150,29 +166,26 @@ class _LuckyWinCardState extends State<_LuckyWinCard> {
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
-    final bottom = media.padding.bottom + 96;
+    final bottom = media.padding.bottom + 90;
 
     return Positioned(
       left: 0,
       right: 0,
       bottom: bottom,
-      child: IgnorePointer(
-        ignoring: false,
-        child: Material(
-          color: Colors.transparent,
-          child: Center(
-            child: AnimatedScale(
-              duration: const Duration(milliseconds: 240),
-              curve: Curves.easeOutBack,
-              scale: _scale,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _ball(),
-                  const SizedBox(height: 10),
-                  _repeatButton(),
-                ],
-              ),
+      child: Material(
+        color: Colors.transparent,
+        child: Center(
+          child: AnimatedScale(
+            duration: const Duration(milliseconds: 240),
+            curve: Curves.easeOutBack,
+            scale: _scale,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _ball(),
+                const SizedBox(height: 8),
+                _repeatButton(),
+              ],
             ),
           ),
         ),
@@ -180,51 +193,75 @@ class _LuckyWinCardState extends State<_LuckyWinCard> {
     );
   }
 
+  /// The multiplier in a ball, with the win split into numbers beneath it. Each number is its own
+  /// clip, played once, exactly like the add-on's cashback set.
   Widget _ball() {
+    final numbers = widget.parts.isEmpty ? [widget.win] : widget.parts;
+
     return Container(
-      width: 168,
-      height: 168,
-      decoration: const BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: [Color(0xFFFFF0B8), Color(0xFFF3C43D), Color(0xFFB81FB0)],
-          stops: [0.0, 0.55, 1.0],
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        gradient: const LinearGradient(
+          colors: [Color(0xFF3B0A46), Color(0xFF7A1FA2)],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
         ),
-        boxShadow: [
-          BoxShadow(color: Color(0x99000000), blurRadius: 24, offset: Offset(0, 8)),
+        border: Border.all(color: const Color(0xFFF5C542), width: 2),
+        boxShadow: const [
+          BoxShadow(color: Color(0x99000000), blurRadius: 22, offset: Offset(0, 8)),
         ],
       ),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              _times(widget.multiplier),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 52,
-                fontWeight: FontWeight.w900,
-                height: 1,
-                shadows: [Shadow(color: Color(0xAA5B0B6B), blurRadius: 8)],
-              ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _times(widget.multiplier),
+            style: const TextStyle(
+              color: Color(0xFFF5C542),
+              fontSize: 40,
+              fontWeight: FontWeight.w900,
+              height: 1,
             ),
-            const SizedBox(height: 2),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
-              decoration: BoxDecoration(
-                color: const Color(0xCC4B0A5C),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                '${widget.win}',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+          ),
+          const SizedBox(height: 6),
+          for (final value in numbers) _number(value),
+          const SizedBox(height: 4),
+          Text(
+            'Jackpot ${widget.win} koin',
+            style: const TextStyle(
+              color: Colors.white70,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
             ),
-          ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _number(int value) {
+    if (_clips.contains(value)) {
+      return ShowSVGA(
+        svgaAssetPath:
+            'lib/src/features/gift/assets/cashback/wois_gift_number_$value.svga',
+        width: 190,
+        height: 62,
+        fit: BoxFit.contain,
+        isNeedToRepeat: false,
+        muted: true,
+      );
+    }
+
+    // No clip for this amount (a big win's rounded share): the number itself, not a blank space.
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Text(
+        '$value',
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 30,
+          fontWeight: FontWeight.w900,
         ),
       ),
     );

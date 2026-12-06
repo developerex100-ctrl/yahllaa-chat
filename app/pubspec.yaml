@@ -371,6 +371,7 @@ flutter:
     - lib/src/features/gift/assets/icons/coin_payment.png
     - lib/src/features/gift/assets/icons/gift_button.svga
     - lib/src/features/gift/assets/icons/gift_button_new.svga
+    - lib/src/features/gift/assets/cashback/
     - lib/src/features/gift/assets/icons/gifts_192.webp
     - lib/src/features/gift/assets/icons/music.png
     - lib/src/features/gift/assets/icons/search (1).png
