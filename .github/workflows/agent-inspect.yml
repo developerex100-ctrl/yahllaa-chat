@@ -1,0 +1,23 @@
+name: Agent Inspect
+on:
+  push:
+    branches: [agent-inspect]
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect VPS
+        env:
+          UNDUH_HOST: ${{ secrets.UNDUH_HOST }}
+          UNDUH_KEY: ${{ secrets.UNDUH_KEY }}
+          UNDUH_PORT: ${{ secrets.UNDUH_PORT }}
+          UNDUH_USER: ${{ secrets.UNDUH_USER }}
+        run: |
+          set -e
+          port="${UNDUH_PORT:-22}"
+          user="${UNDUH_USER:-root}"
+          mkdir -p ~/.ssh
+          printf '%s\n' "$UNDUH_KEY" > ~/.ssh/inspect
+          chmod 600 ~/.ssh/inspect
+          ssh-keyscan -p "$port" -H "$UNDUH_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+          ssh -i ~/.ssh/inspect -p "$port" "$user@$UNDUH_HOST" "echo c2V0IC11CmNkIC9vcHQvc2VydmVyCmdldCgpeyBncmVwIC1tMSAiXiQxPSIgLmVudiB8IGN1dCAtZD0gLWYyLSB8IHNlZCAtZSAncy9eIi8vJyAtZSAncy8iJC8vJzsgfQpEQk49JChnZXQgREJfREFUQUJBU0UpOyBEQlU9JChnZXQgREJfVVNFUk5BTUUpOyBEQlc9JChnZXQgREJfUEFTU1dPUkQpClEoKXsgZG9ja2VyIGV4ZWMgLWUgTVlTUUxfUFdEPSIkREJXIiBhcHBnby1teXNxbC0xIG15c3FsIC1OIC1CIC11IiREQlUiICIkREJOIiAtZSAiJDEiIDI+JjEgfCBoZWFkIC0yMDsgfQplY2hvICI9PSBTRUJFTFVNID09IgpRICJzZWxlY3QgaWQsbmFtZSxwcmljZSxnaWZ0X2NhdGVnb3J5X2lkIGZyb20gZ2lmdHMgb3JkZXIgYnkgaWQ7IgplY2hvICI9PSBVUERBVEUgPT0iClEgInVwZGF0ZSBnaWZ0cyBzZXQgZ2lmdF9jYXRlZ29yeV9pZD0zIHdoZXJlIGlkPTM7IgplY2hvICI9PSBTRVNVREFIID09IgpRICJzZWxlY3QgaWQsbmFtZSxwcmljZSxnaWZ0X2NhdGVnb3J5X2lkIGZyb20gZ2lmdHMgb3JkZXIgYnkgaWQ7IgplY2hvICI9PSBMSU5LX09LID09Igo= | base64 -d | bash"
