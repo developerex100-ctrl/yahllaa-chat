@@ -87,7 +87,33 @@ class _DanaOrderBody extends StatelessWidget {
               style: theme.textTheme.bodyMedium,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => _copy(
+                      context,
+                      order.number,
+                      'Nomor DANA tersalin. Di DANA pilih Kirim, lalu tempel di kolom nomor.',
+                    ),
+                    child: const Text('Salin nomor'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => _copy(
+                      context,
+                      order.amount,
+                      'Nominal tersalin. Tempel di kolom jumlah, jangan diubah.',
+                    ),
+                    child: const Text('Salin nominal'),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
             FilledButton(
               onPressed: () => openDanaApp(context),
               child: const Text('Buka aplikasi DANA'),
@@ -124,16 +150,29 @@ Future<void> openDanaApp(BuildContext context) async {
     opened = await _launchPackage('id.dana.kasir');
   }
   if (!opened) {
-    try {
-      await launchUrl(
-        Uri.parse('https://play.google.com/store/apps/details?id=id.dana'),
-        mode: LaunchMode.externalApplication,
+    // No store page: the owner asked for DANA itself, so a phone without it gets a message, not
+    // a download link that hides the real problem.
+    if (context.mounted) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        const SnackBar(content: Text('Aplikasi DANA tidak terbuka. Pastikan DANA terpasang di HP ini.')),
       );
-    } catch (_) {}
+    }
+    return;
   }
   if (context.mounted) {
     Navigator.of(context).maybePop();
   }
+}
+
+/// Puts a value on the clipboard so the buyer only pastes inside DANA: the transfer screen has no
+/// public link that fills its fields, so copying is the closest one can get.
+Future<void> _copy(BuildContext context, String value, String message) async {
+  try {
+    await Clipboard.setData(ClipboardData(text: value));
+    if (context.mounted) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(message)));
+    }
+  } catch (_) {}
 }
 
 Future<void> openDanaPage(BuildContext context, Uri page) async {
