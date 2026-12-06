@@ -16,6 +16,7 @@ import 'package:general/src/features/games_utd/games_utd_module.dart';
 import 'package:general/src/features/gift/gift_module.dart';
 import 'package:general/src/features/layout/layout_module.dart';
 import 'package:general/src/features/levels/levels_module.dart';
+import 'package:general/src/features/lucky_gift/lucky_gift_module.dart';
 import 'package:general/src/features/mall/mall_module.dart';
 import 'package:general/src/features/messages/messages_module.dart';
 import 'package:general/src/features/moment/moment_module.dart';
