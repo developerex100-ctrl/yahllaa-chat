@@ -1,4 +1,5 @@
 import 'package:general/src/features/gift/data/gift_history_remote.dart';
+import 'package:general/src/features/gift/data/lucky_gift_remote.dart';
 import 'package:general/src/features/gift/presentation/history/gift_history_bloc.dart';
 import 'package:general/src/features/gift/presentation/history/sent_gifts_section.dart';
 import 'package:general/src/features/gift/data/gift_supporters_remote.dart';
@@ -78,6 +79,7 @@ class GiftModule implements FeatureModule, AppConfigAware, LanguageAware {
   void registerDependencies(GetIt di) {
     giftStamp.announce('gift_time', 'gift');
     di.registerLazySingleton(() => GiftHistoryRemote(di()));
+    di.registerLazySingleton(() => LuckyGiftRemote(di()));
     di.registerFactory(() => GiftHistoryBloc(remote: di()));
     userProfileSections.register(sentGiftsProfileSection);
     di.registerLazySingleton(() => GiftSupportersRemote(di()));

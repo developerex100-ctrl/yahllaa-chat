@@ -1,10 +1,13 @@
 library gift_api;
 
+import 'dart:async';
+
 import 'package:general/src/core/base/places.dart';
 import 'package:general/src/features/gift/gift_send_parameter.dart';
 import 'package:general/src/features/gift/gift_types.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/gift/data/gift_data.dart';
+import 'package:general/src/features/gift/lucky_gift_win.dart';
 import 'package:general/src/features/gift/domain/gift_transport.dart';
 
 export 'package:general/src/features/gift/domain/gift_transport.dart';
@@ -83,13 +86,18 @@ ResultFuture<GiftSendReceipt> _send({
   );
   return result.fold(
     (failure) => Left(failure),
-    (response) => Right(
-      GiftSendReceipt(
-        response.message,
-        frameId: response.data?.data?.frameId,
-        placeTotal: response.data?.data?.placeTotal,
-      ),
-    ),
+    (response) {
+      // The gift is charged and committed: if the owner marked it lucky the server has just rolled,
+      // so ask what it paid. Fire and forget: a slow read must never hold up the send.
+      unawaited(announceLuckyWin());
+      return Right(
+        GiftSendReceipt(
+          response.message,
+          frameId: response.data?.data?.frameId,
+          placeTotal: response.data?.data?.placeTotal,
+        ),
+      );
+    },
   );
 }
 
