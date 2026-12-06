@@ -1,5 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// A DANA top up answers its link with the amount and the number to pay, so the app can offer the
@@ -34,6 +38,13 @@ class DanaOrder {
     );
   }
 
+  /// The page's own QRIS, with this order's amount already inside the code. The card draws it so
+  /// the buyer can screenshot the sheet and upload the picture in DANA instead of typing anything.
+  Uri get qrUri => page.replace(
+        path: '${page.path.replaceAll(RegExp(r'/+$'), '')}/qr',
+        queryParameters: const {},
+      );
+
   String get rupiah {
     final digits = amount.replaceAll(RegExp(r'[^0-9]'), '');
     final buffer = StringBuffer();
@@ -51,79 +62,180 @@ Future<void> showDanaOrderSheet(BuildContext context, DanaOrder order) async {
   await showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
+    isScrollControlled: true,
     builder: (sheet) => _DanaOrderBody(order: order),
   );
 }
 
-class _DanaOrderBody extends StatelessWidget {
+class _DanaOrderBody extends StatefulWidget {
   const _DanaOrderBody({required this.order});
 
   final DanaOrder order;
 
   @override
+  State<_DanaOrderBody> createState() => _DanaOrderBodyState();
+}
+
+class _DanaOrderBodyState extends State<_DanaOrderBody> {
+  String? _payload;
+  bool _failed = false;
+
+  DanaOrder get order => widget.order;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final response = await http
+          .get(order.qrUri, headers: const {'Accept': 'application/json'})
+          .timeout(const Duration(seconds: 12));
+      final body = jsonDecode(response.body);
+      final payload = body is Map && body['payload'] is String ? body['payload'] as String : '';
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        if (payload.isEmpty) {
+          _failed = true;
+        } else {
+          _payload = payload;
+        }
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() => _failed = true);
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return SafeArea(
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Bayar dengan DANA',
+                style: theme.textTheme.titleMedium,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                order.rupiah,
+                style: theme.textTheme.headlineSmall,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '${order.name} · ${order.number}',
+                style: theme.textTheme.bodyMedium,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              _QrBox(payload: _payload, failed: _failed),
+              const SizedBox(height: 8),
+              Text(
+                'Screenshot layar ini, lalu di aplikasi DANA pilih QRIS → Unggah dari galeri. '
+                'Nominal sudah ada di dalam QR, jadi jangan diubah.',
+                style: theme.textTheme.bodySmall,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => _copy(
+                        context,
+                        order.amount,
+                        'Nominal tersalin. Tempel di kolom jumlah, jangan diubah.',
+                      ),
+                      child: const Text('Salin nominal'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => _copy(
+                        context,
+                        order.number,
+                        'Nomor DANA tersalin. Di DANA pilih Kirim, lalu tempel di kolom nomor.',
+                      ),
+                      child: const Text('Salin nomor'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: () => openDanaApp(context),
+                child: const Text('Buka aplikasi DANA'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => openDanaPage(context, order.page),
+                child: const Text('Lihat QR dan cara bayar'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// White card around the code: a dark theme would otherwise paint over the QR's quiet zone and
+/// some readers refuse a code without it.
+class _QrBox extends StatelessWidget {
+  const _QrBox({required this.payload, required this.failed});
+
+  final String? payload;
+  final bool failed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    if (payload != null) {
+      return Center(
+        child: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: QrImageView(
+            data: payload!,
+            version: QrVersions.auto,
+            size: 220,
+            backgroundColor: Colors.white,
+            errorCorrectionLevel: QrErrorCorrectLevel.M,
+          ),
+        ),
+      );
+    }
+    if (failed) {
+      return Text(
+        'QR belum bisa dimuat. Tekan Lihat QR dan cara bayar untuk membukanya di halaman pembayaran.',
+        style: theme.textTheme.bodySmall,
+        textAlign: TextAlign.center,
+      );
+    }
+    return const Center(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Bayar dengan DANA',
-              style: theme.textTheme.titleMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              order.rupiah,
-              style: theme.textTheme.headlineSmall,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '${order.name} · ${order.number}',
-              style: theme.textTheme.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => _copy(
-                      context,
-                      order.number,
-                      'Nomor DANA tersalin. Di DANA pilih Kirim, lalu tempel di kolom nomor.',
-                    ),
-                    child: const Text('Salin nomor'),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => _copy(
-                      context,
-                      order.amount,
-                      'Nominal tersalin. Tempel di kolom jumlah, jangan diubah.',
-                    ),
-                    child: const Text('Salin nominal'),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: () => openDanaApp(context),
-              child: const Text('Buka aplikasi DANA'),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton(
-              onPressed: () => openDanaPage(context, order.page),
-              child: const Text('Lihat QR dan cara bayar'),
-            ),
-          ],
+        padding: EdgeInsets.symmetric(vertical: 24),
+        child: SizedBox(
+          width: 28,
+          height: 28,
+          child: CircularProgressIndicator(strokeWidth: 2.5),
         ),
       ),
     );

@@ -128,6 +128,8 @@ dependencies:
   uuid: ^4.5.1
   # component: web_view
   # WebView integration
+  # Renders the merchant QRIS inside the app so the buyer can screenshot it
+  qr_flutter: ^4.1.0
   webview_flutter: ^4.13.0
   webview_flutter_wkwebview: ^3.23.3
   # Android image chooser for a page's file input (channel file_picker_channel)

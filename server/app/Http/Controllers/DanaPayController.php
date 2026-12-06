@@ -32,6 +32,25 @@ final class DanaPayController extends Controller
         ]);
     }
 
+    /** The same QRIS as the page, but as data the app card can draw so it can be screenshotted. */
+    public function qr(int $id): JsonResponse
+    {
+        $charge = DanaCharge::find($id);
+        $payload = DanaDriver::payload();
+
+        if ($charge === null || $payload === '') {
+            return response()->json(['ok' => false], 404);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'payload' => QrisDynamic::withAmount($payload, (int) round((float) $charge->amount)),
+            'amount' => (int) round((float) $charge->amount),
+            'name' => DanaDriver::danaName(),
+            'number' => DanaDriver::danaNumber(),
+        ]);
+    }
+
     /** The buyer says they paid: the order now waits for the admin, it is not paid yet. */
     public function submit(Request $request, int $id): JsonResponse
     {

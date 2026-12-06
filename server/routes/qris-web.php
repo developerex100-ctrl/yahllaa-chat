@@ -13,6 +13,7 @@ Route::get('/pay/{id}/status', [QrisPayController::class, 'status'])->where('id'
 
 // Manual DANA QRIS: the buyer's page, and the admin's two decisions.
 Route::get('/bayar/{id}', [\App\Http\Controllers\DanaPayController::class, 'show'])->where('id', '[0-9]{1,18}');
+Route::get('/bayar/{id}/qr', [\App\Http\Controllers\DanaPayController::class, 'qr'])->where('id', '[0-9]{1,18}');
 Route::post('/bayar/{id}/sudah', [\App\Http\Controllers\DanaPayController::class, 'submit'])->where('id', '[0-9]{1,18}');
 Route::get('/bayar/{id}/status', [\App\Http\Controllers\DanaPayController::class, 'status'])->where('id', '[0-9]{1,18}');
 
