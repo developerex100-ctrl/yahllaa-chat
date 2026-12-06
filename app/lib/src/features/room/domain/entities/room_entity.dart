@@ -41,6 +41,9 @@ class RoomEntity extends Equatable {
   final String? roomLevelImage;
   final String? luckyGiftCoins;
 
+  /// '0' = server menyembunyikan jalur lucky; null/'1' = tampil.
+  final String? luckyGiftUi;
+
   const RoomEntity({
     this.id,
     this.roomId,
@@ -78,6 +81,7 @@ class RoomEntity extends Equatable {
     this.roomRule,
     this.roomLevelImage,
     this.luckyGiftCoins,
+    this.luckyGiftUi,
   });
 
   /// A list item a home card is given: a room, or a map of its fields (a broadcast the live feature lists).
@@ -123,6 +127,7 @@ class RoomEntity extends Equatable {
         roomRule: m['roomRule'] as String?,
         roomLevelImage: m['roomLevelImage'] as String?,
         luckyGiftCoins: m['luckyGiftCoins'] as String?,
+        luckyGiftUi: m['luckyGiftUi'] as String?,
       );
 
   /// What the country flag place of the user-country add-on needs, as plain values (the owner's country).
@@ -173,5 +178,6 @@ class RoomEntity extends Equatable {
         roomRule,
         roomLevelImage,
         luckyGiftCoins,
+        luckyGiftUi,
       ];
 }
