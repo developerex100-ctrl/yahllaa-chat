@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tulasi;
 use App\Exceptions\NotInfMoneyException;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -14,106 +15,115 @@ use Modules\Wallet\Services\Ledger\CoinCredit;
 use Modules\Wallet\Services\Ledger\CoinDebit;
 
 /**
- * Sisi merchant dari API Tulasi (grlive.in).
- *
- * Platform memanggil dua alamat ini untuk setiap pemain:
- * - userInformation: siapa pemainnya dan berapa saldonya
- * - updateBalance: potong taruhan / bayar kemenangan
- * Balasan dikunci dengan kunci publik platform; permintaan dibuka dengan kunci
- * pribadi merchant (TulasiCrypto).
- *
- * Nama kolom di dokumen merchant belum dipegang, jadi pembacaan dibuat longgar
- * (beberapa nama lazim diterima) dan setiap payload dicatat mentah di log
- * `tulasi` supaya pemetaan bisa dipastikan dari panggilan sungguhan, bukan tebakan.
+ * Sisi merchant API Tulasi (grlive.in), mengikuti panduan merchant mereka:
+ * - POST userInformation: siapa pemainnya dan berapa saldonya, dicari lewat token.
+ * - POST updateBalance: potong (type 0) / tambah (type 1) saldo koin, idempoten per transactionId.
+ * - POST updateGameList: daftar game dari platform, dimasukkan ke katalog All Games.
+ * Balasan selalu {code, msg, data}, code 1 sukses dan 0 gagal, dan isi data
+ * dikunci dengan kunci publik platform.
  */
 class TulasiController extends Controller
 {
+    /** Pemain + saldo. Dipanggil platform setiap game dibuka. */
     public function userInformation(Request $request)
     {
         return $this->handle($request, 'userInformation', function (array $in) {
-            $user = $this->player($in);
+            $user = $this->byToken((string) ($in['token'] ?? ''));
             if ($user === null) {
-                return ['code' => 1, 'msg' => 'player not found'];
+                return $this->fail('user not found');
             }
 
-            return ['code' => 0, 'msg' => 'success', 'data' => [
-                'userId' => (string) $user->getKey(),
-                'nickname' => (string) $user->name,
-                'balance' => $this->balance($user),
-                'currency' => 'IDR',
-            ]];
+            return $this->ok([
+                'id' => (int) $user->getKey(),
+                'coin' => $this->balance($user),
+                'gameCoin' => 0,
+                'nickname' => (string) ($user->name ?? ''),
+                'avatar' => (string) ($user->avatar ?? ''),
+            ]);
         });
     }
 
+    /** Potong taruhan dan bayar kemenangan. */
     public function updateBalance(Request $request)
     {
         return $this->handle($request, 'updateBalance', function (array $in) {
-            $user = $this->player($in);
+            $user = $this->byToken((string) ($in['token'] ?? ''));
             if ($user === null) {
-                return ['code' => 1, 'msg' => 'player not found'];
+                return $this->fail('user not found');
             }
 
-            $order = $this->orderNo($in);
-            $signed = $this->signedAmount($in);
-
-            if ($order === '' || $signed === 0) {
-                return ['code' => 2, 'msg' => 'bad payload'];
+            $uid = (int) ($in['uid'] ?? 0);
+            if ($uid !== (int) $user->getKey()) {
+                return $this->fail('token and uid mismatch');
             }
 
-            $seen = DB::table('tulasi_orders')->where('order_no', $order)->first();
-            if ($seen !== null) {
-                return ['code' => 0, 'msg' => 'success', 'data' => [
-                    'balance' => $this->balance($user),
-                    'repeat' => true,
-                ]];
+            $txn = mb_substr(preg_replace('/[^A-Za-z0-9_.:-]/', '', (string) ($in['transactionId'] ?? '')), 0, 64);
+            if ($txn === '') {
+                return $this->fail('missing transactionId');
+            }
+
+            // Idempoten: transaksi yang sama tidak memotong atau membayar dua kali.
+            if (DB::table('tulasi_orders')->where('order_no', $txn)->exists()) {
+                return $this->ok(['id' => (int) $user->getKey(), 'coin' => $this->balance($user)]);
+            }
+
+            $type = (int) ($in['type'] ?? -1);
+            $amount = (int) ($in['coin'] ?? 0);
+
+            if ($type === 0) {
+                // Aturan panduan: tolak potongan bila ronde sudah lewat atau permintaan basi.
+                $nowMs = $this->nowMs();
+                $end = (int) ($in['gameEndTimestamp'] ?? 0);
+                if ($end > 0 && $nowMs >= $end) {
+                    return $this->fail('game timeout');
+                }
+                $sent = (int) ($in['timestamp'] ?? 0);
+                if ($sent > 0 && abs($nowMs - $sent) > 2000) {
+                    return $this->fail('game timeout');
+                }
+            }
+
+            if ($type === 2 || $type === 3) {
+                // Koin game selalu 0 di sisi kami, jadi tidak ada yang bisa dipotong atau ditambah.
+                return $this->fail('game coin is not used');
+            }
+
+            if (($type !== 0 && $type !== 1) || $amount < 1) {
+                return $this->fail('bad payload');
             }
 
             try {
-                DB::transaction(function () use ($user, $order, $signed) {
-                    if ($signed < 0) {
-                        CoinDebit::charge(
-                            $user,
-                            -$signed,
-                            UserCoinLogType::COIN_GAME,
-                            'tl:'.$user->getKey().':'.$order,
-                            'Tulasi',
-                        );
+                DB::transaction(function () use ($user, $type, $amount, $txn) {
+                    if ($type === 0) {
+                        CoinDebit::charge($user, $amount, UserCoinLogType::COIN_GAME, 'tulasi:'.$txn, 'Tulasi');
                     } else {
-                        CoinCredit::credit(
-                            $user,
-                            $signed,
-                            UserCoinLogType::COIN_GAME,
-                            'Tulasi',
-                            'tl:'.$user->getKey().':'.$order,
-                        );
+                        CoinCredit::credit($user, $amount, UserCoinLogType::COIN_GAME, 'Tulasi', 'tulasi:'.$txn);
                     }
 
                     DB::table('tulasi_orders')->insert([
-                        'order_no' => $order,
+                        'order_no' => $txn,
                         'user_id' => $user->getKey(),
-                        'amount' => $signed,
+                        'amount' => $type === 0 ? -$amount : $amount,
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
                 });
             } catch (NotInfMoneyException) {
-                return ['code' => 3, 'msg' => 'insufficient balance', 'data' => [
-                    'balance' => $this->balance($user),
-                ]];
+                return $this->fail('insufficient balance');
+            } catch (UniqueConstraintViolationException) {
+                return $this->ok(['id' => (int) $user->getKey(), 'coin' => $this->balance($user)]);
             }
 
-            return ['code' => 0, 'msg' => 'success', 'data' => ['balance' => $this->balance($user)]];
+            return $this->ok(['id' => (int) $user->getKey(), 'coin' => $this->balance($user)]);
         });
     }
 
-    /** Daftar game dari platform, dimasukkan ke katalog All Games (tipe yang bisa dibuka app). */
+    /** Daftar game resmi dari platform, masuk ke katalog All Games. */
     public function updateGameList(Request $request)
     {
         return $this->handle($request, 'updateGameList', function (array $in) {
-            $games = $in['games'] ?? $in['list'] ?? $in['data'] ?? [];
-            if (! is_array($games)) {
-                return ['code' => 2, 'msg' => 'bad payload'];
-            }
+            // Badan permintaan langsung berupa array game, bukan {gameList: [...]}.
+            $games = array_is_list($in) ? $in : ($in['games'] ?? $in['list'] ?? []);
 
             $saved = 0;
             foreach ($games as $game) {
@@ -121,14 +131,20 @@ class TulasiController extends Controller
                     continue;
                 }
 
-                $id = (string) ($game['gameId'] ?? $game['game_id'] ?? $game['id'] ?? $game['code'] ?? '');
-                $name = (string) ($game['gameName'] ?? $game['game_name'] ?? $game['name'] ?? $game['title'] ?? '');
-                $url = (string) ($game['url'] ?? $game['gameUrl'] ?? $game['game_url'] ?? $game['link'] ?? '');
-                $image = (string) ($game['image'] ?? $game['icon'] ?? $game['img'] ?? '');
-
-                if ($id === '' || $name === '' || $url === '') {
+                $id = (string) ($game['id'] ?? '');
+                $name = (string) ($game['name'] ?? '');
+                $ident = (string) ($game['gameIdentification'] ?? '');
+                if ($id === '' || $name === '' || $ident === '') {
                     continue;
                 }
+
+                $domain = rtrim((string) ($game['gameDomain'] ?? ''), '/');
+                if ($domain === '') {
+                    $domain = rtrim((string) config('tulasi.game_domain'), '/');
+                }
+
+                $url = $domain.'/'.$ident.'/?merchant='.config('tulasi.merchant_id')
+                    .'&gameId='.$id.'&size=2&roomId=111&lang=id';
 
                 DB::table('all_games')->updateOrInsert(
                     ['custom_id' => 'tulasi-'.$id],
@@ -138,9 +154,9 @@ class TulasiController extends Controller
                         'url' => $url,
                         'mini_url' => $url,
                         'hd_url' => $url,
-                        'image' => $image,
+                        'image' => (string) ($game['image'] ?? ''),
                         'screen_mode' => 1,
-                        'is_enable' => 1,
+                        'is_enable' => ((int) ($game['status'] ?? 0)) === 1 ? 1 : 0,
                         'updated_at' => now(),
                         'created_at' => now(),
                     ],
@@ -148,21 +164,19 @@ class TulasiController extends Controller
                 $saved++;
             }
 
-            return ['code' => 0, 'msg' => 'success', 'data' => ['saved' => $saved]];
+            return ['code' => 1, 'msg' => 'success', 'data' => '', 'saved' => $saved];
         });
     }
 
-    /** Pemeriksaan pasang: kunci terbaca atau belum. Tidak membocorkan isi kunci. */
+    /** Pemeriksaan pasang: kunci terbaca atau belum, tanpa membocorkan isinya. */
     public function ping()
     {
-        $private = config('tulasi.private_key_path');
-        $public = config('tulasi.public_key_path');
-
         return response()->json([
             'ok' => true,
             'merchant_id' => config('tulasi.merchant_id'),
-            'private_key' => is_file((string) $private),
-            'public_key' => is_file((string) $public),
+            'private_key' => is_file((string) config('tulasi.private_key_path')),
+            'public_key' => is_file((string) config('tulasi.public_key_path')),
+            'orders' => DB::table('tulasi_orders')->count(),
         ]);
     }
 
@@ -171,93 +185,65 @@ class TulasiController extends Controller
         $body = (string) $request->getContent();
         $payload = TulasiCrypto::open($body);
 
-        // Catatan mentah: dipakai untuk memastikan nama kolom dokumen merchant.
-        Log::channel('single')->info('tulasi.'.$path, [
-            'body' => mb_substr($body, 0, 4000),
+        Log::info('tulasi.'.$path, [
+            'body' => mb_substr($body, 0, 2000),
             'opened' => $payload,
         ]);
 
         if ($payload === null) {
-            return response()->json(['code' => 4, 'msg' => 'invalid encrypted payload']);
+            return response()->json(['code' => 0, 'msg' => 'invalid encrypted payload']);
         }
 
         $result = $work($payload);
+        $data = $result['data'] ?? null;
 
-        $sealed = TulasiCrypto::seal($result);
-        if ($sealed !== null) {
-            return response()->json(['data' => $sealed]);
+        // Gagal: balasan tanpa data, sesuai contoh Failure.
+        if ((int) ($result['code'] ?? 0) !== 1) {
+            return response()->json(['code' => 0, 'msg' => (string) ($result['msg'] ?? 'error')]);
         }
 
-        // Kunci publik platform belum dipasang: balasan terbuka, cukup untuk uji.
-        return response()->json($result);
+        // updateGameList menjawab data string kosong, bukan blok terkunci.
+        if (! is_array($data)) {
+            return response()->json(['code' => 1, 'msg' => (string) ($result['msg'] ?? 'success'), 'data' => '']);
+        }
+
+        $sealed = TulasiCrypto::seal($data);
+        if ($sealed === null) {
+            return response()->json(['code' => 0, 'msg' => 'platform public key missing']);
+        }
+
+        return response()->json(['code' => 1, 'msg' => (string) ($result['msg'] ?? 'success'), 'data' => $sealed]);
     }
 
-    private function player(array $in): ?User
+    private function ok(array $data): array
     {
-        $token = (string) ($in['token'] ?? $in['playerToken'] ?? $in['player_token'] ?? $in['accessToken'] ?? '');
-        if ($token !== '') {
-            $access = PersonalAccessToken::findToken($token);
-            $user = $access?->tokenable;
-            if ($user instanceof User) {
-                return $user;
-            }
-        }
+        return ['code' => 1, 'msg' => 'success', 'data' => $data];
+    }
 
-        $id = $this->first($in, ['userId', 'user_id', 'uid', 'playerId', 'player_id', 'account', 'username']);
-        if ($id === '') {
+    private function fail(string $msg): array
+    {
+        return ['code' => 0, 'msg' => $msg];
+    }
+
+    private function byToken(string $token): ?User
+    {
+        if ($token === '') {
             return null;
         }
 
-        return User::query()->whereKey((int) preg_replace('/\D/', '', $id))->first();
-    }
+        $access = PersonalAccessToken::findToken($token);
+        $user = $access?->tokenable;
 
-    private function orderNo(array $in): string
-    {
-        $order = $this->first($in, [
-            'orderNo', 'order_no', 'orderId', 'order_id', 'orderSn', 'order_sn',
-            'tradeNo', 'trade_no', 'transactionId', 'transaction_id', 'serialNumber', 'billNo',
-        ]);
-
-        return mb_substr(preg_replace('/[^A-Za-z0-9_.:-]/', '', $order), 0, 64);
-    }
-
-    /** Nilai bertanda: negatif memotong saldo, positif menambah. */
-    private function signedAmount(array $in): int
-    {
-        $amount = $this->first($in, [
-            'amount', 'coin', 'coins', 'money', 'score', 'gold',
-            'changeAmount', 'change_amount', 'balanceChange', 'balance_change', 'change',
-        ]);
-
-        $value = (int) round((float) preg_replace('/[^0-9.\-]/', '', $amount));
-        if ($value === 0) {
-            return 0;
-        }
-
-        if ($value < 0) {
-            return $value;
-        }
-
-        // Jenis transaksi: 1/3 taruhan (potong), 2/4/5/6 kemenangan (tambah).
-        $type = $this->first($in, ['changeType', 'change_type', 'type', 'rewardType', 'reward_type', 'operate', 'action']);
-        $type = (int) preg_replace('/\D/', '', $type);
-
-        return in_array($type, [1, 3], true) ? -$value : $value;
-    }
-
-    private function first(array $in, array $keys): string
-    {
-        foreach ($keys as $key) {
-            if (isset($in[$key]) && is_scalar($in[$key]) && (string) $in[$key] !== '') {
-                return (string) $in[$key];
-            }
-        }
-
-        return '';
+        return $user instanceof User ? $user : null;
     }
 
     private function balance(User $user): int
     {
         return (int) DB::table('users')->where('id', $user->getKey())->value('coin_balance');
+    }
+
+    private function nowMs(): int
+    {
+        return (int) round(microtime(true) * 1000);
     }
 }
