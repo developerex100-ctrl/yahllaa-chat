@@ -7,6 +7,7 @@ import 'package:general/src/features/gift/domain/gift_transport.dart';
 import 'package:general/src/features/gift/gift_types.dart';
 import 'package:general/src/features/gift/presentation/view/component/normal_gift/gift_bottom_bar.dart';
 import 'package:general/src/features/lucky_gift/presentation/lucky_candy.dart';
+import 'package:general/src/features/lucky_gift/presentation/lucky_fly.dart';
 
 /// The lucky gifts add-on: the seat the gift sheet asks for the lucky path.
 ///
@@ -53,4 +54,8 @@ class LuckyGiftPortImpl implements GiftLuckyPort {
   /// The session window passed (or the sheet closed): back to the plain box.
   @override
   void endCombo() => GiftBottomBar.typeCandy.value = TypeCandy.non;
+
+  /// A round left the sender: the gift is thrown to the seats it went to.
+  @override
+  void fly({required String image}) => LuckyFly.send(image: image);
 }
