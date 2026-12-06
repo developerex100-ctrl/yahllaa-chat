@@ -21,6 +21,10 @@ class EventServiceProvider extends ServiceProvider
         \App\Events\UserBanChanged::class => [
             \App\Listeners\SendBanChangedPush::class,
         ],
+        // a gift that the owner marked lucky pays its sender a multiple, by chance, on the server
+        \Modules\Gifts\Events\GiftSent::class => [
+            \App\Listeners\SettleLuckyGift::class,
+        ],
         Registered::class => [
             SendEmailVerificationNotification::class,
         ],
