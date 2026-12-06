@@ -89,7 +89,24 @@ ResultFuture<GiftSendReceipt> _send({
     (response) {
       // The gift is charged and committed: if the owner marked it lucky the server has just rolled,
       // so ask what it paid. Fire and forget: a slow read must never hold up the send.
-      unawaited(announceLuckyWin());
+      unawaited(
+        announceLuckyWin(
+          // "Beri terus" sends the same gift again through this same endpoint, so the panel and the
+          // card can never disagree about what a gift costs. No idempotency key on a repeat: every
+          // press is a new, deliberate send.
+          again: () async {
+            await _send(
+              giftId: giftId,
+              count: count,
+              toUid: toUid,
+              isBag: isBag,
+              placeId: placeId,
+              destination: destination,
+              place: place,
+            );
+          },
+        ),
+      );
       return Right(
         GiftSendReceipt(
           response.message,

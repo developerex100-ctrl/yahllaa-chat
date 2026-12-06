@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:general/main.dart' show navKey;
 import 'package:general/src/core/index.dart';
@@ -6,14 +8,17 @@ import 'package:general/src/features/gift/data/lucky_gift_remote.dart';
 /// The newest round already announced, so a send that pays nothing does not repeat an old win.
 int _announcedRound = 0;
 
-/// Asks the server what the gift just sent paid, and shows it once. The win was decided and paid on
-/// the server; this only reports it. A round older than a few minutes belongs to another send and is
-/// left alone, so the badge never shows up out of nowhere.
+/// The card on screen right now, so a second win replaces it instead of stacking another one.
+OverlayEntry? _openEntry;
+
+/// Asks the server what the gift just sent paid, and puts it on screen the way the add-on does: a ball
+/// with the multiplier in the middle of the room, the coins it paid under it, and a "Beri terus" button
+/// that sends the same gift again without going back to the panel.
 ///
-/// The badge is drawn over the room, not in a snack bar: the add-on everyone recognises puts the
-/// multiplier in the middle of the screen (×5, ×50), and a bar at the bottom is easy to miss while a
-/// combo is still running.
-Future<void> announceLuckyWin() async {
+/// The win was decided and paid on the server; this only reports it. A round older than a few minutes
+/// belongs to another send and is left alone. [again] is the caller's own send, so the button charges
+/// through the same endpoint as the panel and the balance is never touched here.
+Future<void> announceLuckyWin({Future<void> Function()? again}) async {
   if (!di.isRegistered<LuckyGiftRemote>()) {
     return;
   }
@@ -37,38 +42,31 @@ Future<void> announceLuckyWin() async {
   _announcedRound = id;
 
   final multiplier = (round['multiplier'] as num?)?.toDouble() ?? 1;
-
   final overlay = navKey.currentState?.overlay;
   if (overlay == null) {
-    _fallbackBar(multiplier, win);
     return;
   }
 
-  final entry = OverlayEntry(
-    builder: (_) => _LuckyWinBadge(multiplier: multiplier, win: win),
-  );
+  _openEntry?.remove();
+  _openEntry = null;
 
-  overlay.insert(entry);
-
-  // One and a half seconds to land, one second to read, then it leaves on its own.
-  await Future<void>.delayed(const Duration(milliseconds: 2600));
-  entry.remove();
-}
-
-/// Used only when no overlay is available (app still starting): a plain bar is better than silence.
-void _fallbackBar(double multiplier, int win) {
-  final context = navKey.currentContext;
-  final messenger = context == null ? null : ScaffoldMessenger.maybeOf(context);
-  messenger?.showSnackBar(
-    SnackBar(
-      duration: const Duration(seconds: 4),
-      backgroundColor: const Color(0xFF7A1FA2),
-      content: Text(
-        'Jackpot ${_times(multiplier)}! Kamu menang $win koin',
-        style: const TextStyle(fontWeight: FontWeight.bold),
-      ),
+  late final OverlayEntry entry;
+  entry = OverlayEntry(
+    builder: (_) => _LuckyWinCard(
+      multiplier: multiplier,
+      win: win,
+      again: again,
+      onClose: () {
+        entry.remove();
+        if (identical(_openEntry, entry)) {
+          _openEntry = null;
+        }
+      },
     ),
   );
+
+  _openEntry = entry;
+  overlay.insert(entry);
 }
 
 String _times(double multiplier) {
@@ -78,109 +76,187 @@ String _times(double multiplier) {
       : '${multiplier.toStringAsFixed(1)}x';
 }
 
-class _LuckyWinBadge extends StatefulWidget {
-  const _LuckyWinBadge({required this.multiplier, required this.win});
+class _LuckyWinCard extends StatefulWidget {
+  const _LuckyWinCard({
+    required this.multiplier,
+    required this.win,
+    required this.again,
+    required this.onClose,
+  });
 
   final double multiplier;
   final int win;
+  final Future<void> Function()? again;
+  final VoidCallback onClose;
 
   @override
-  State<_LuckyWinBadge> createState() => _LuckyWinBadgeState();
+  State<_LuckyWinCard> createState() => _LuckyWinCardState();
 }
 
-class _LuckyWinBadgeState extends State<_LuckyWinBadge> {
-  double _scale = 0.6;
-  double _opacity = 0;
+class _LuckyWinCardState extends State<_LuckyWinCard> {
+  Timer? _hide;
+  int _sent = 0;
+  bool _busy = false;
+  double _scale = 0.7;
 
   @override
   void initState() {
     super.initState();
-    // Two short steps: it pops to full size, then fades while it stays readable.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) {
-        return;
+      if (mounted) {
+        setState(() => _scale = 1);
       }
-      setState(() {
-        _scale = 1.08;
-        _opacity = 1;
-      });
-      Future<void>.delayed(const Duration(milliseconds: 400), () {
-        if (mounted) {
-          setState(() => _scale = 1);
-        }
-      });
-      Future<void>.delayed(const Duration(milliseconds: 2100), () {
-        if (mounted) {
-          setState(() => _opacity = 0);
-        }
-      });
+    });
+    _arm();
+  }
+
+  /// It leaves on its own so it never sits over the room, but every "Beri terus" buys it more time.
+  void _arm() {
+    _hide?.cancel();
+    _hide = Timer(const Duration(seconds: 6), () {
+      if (mounted) {
+        widget.onClose();
+      }
     });
   }
 
   @override
+  void dispose() {
+    _hide?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _again() async {
+    final again = widget.again;
+    if (again == null || _busy) {
+      return;
+    }
+
+    setState(() => _busy = true);
+    _arm();
+
+    try {
+      await again();
+      if (mounted) {
+        setState(() => _sent++);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: Center(
-        child: AnimatedOpacity(
-          duration: const Duration(milliseconds: 400),
-          opacity: _opacity,
-          child: AnimatedScale(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutBack,
-            scale: _scale,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 18),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFF5C542), Color(0xFF9B1FB8)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: const Color(0xFFFFE9A3), width: 2),
-                    boxShadow: const [
-                      BoxShadow(color: Color(0x66000000), blurRadius: 18, offset: Offset(0, 6)),
-                    ],
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text(
-                        'LUCKY GIFT',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 2,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _times(widget.multiplier),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 46,
-                          fontWeight: FontWeight.w900,
-                          height: 1.05,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Jackpot ${widget.win} koin',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+    final media = MediaQuery.of(context);
+    final bottom = media.padding.bottom + 96;
+
+    return Positioned(
+      left: 0,
+      right: 0,
+      bottom: bottom,
+      child: IgnorePointer(
+        ignoring: false,
+        child: Material(
+          color: Colors.transparent,
+          child: Center(
+            child: AnimatedScale(
+              duration: const Duration(milliseconds: 240),
+              curve: Curves.easeOutBack,
+              scale: _scale,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _ball(),
+                  const SizedBox(height: 10),
+                  _repeatButton(),
+                ],
+              ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _ball() {
+    return Container(
+      width: 168,
+      height: 168,
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(
+          colors: [Color(0xFFFFF0B8), Color(0xFFF3C43D), Color(0xFFB81FB0)],
+          stops: [0.0, 0.55, 1.0],
+        ),
+        boxShadow: [
+          BoxShadow(color: Color(0x99000000), blurRadius: 24, offset: Offset(0, 8)),
+        ],
+      ),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              _times(widget.multiplier),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 52,
+                fontWeight: FontWeight.w900,
+                height: 1,
+                shadows: [Shadow(color: Color(0xAA5B0B6B), blurRadius: 8)],
+              ),
+            ),
+            const SizedBox(height: 2),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
+              decoration: BoxDecoration(
+                color: const Color(0xCC4B0A5C),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                '${widget.win}',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _repeatButton() {
+    final label = _busy
+        ? 'Mengirim…'
+        : _sent == 0
+            ? 'Beri terus'
+            : 'Beri terus  x${_sent + 1}';
+
+    return GestureDetector(
+      onTap: _again,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 12),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFFFF5FA2), Color(0xFFD81B8C)],
+          ),
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: const Color(0xFFFFD1E6), width: 2),
+          boxShadow: const [
+            BoxShadow(color: Color(0x66000000), blurRadius: 14, offset: Offset(0, 5)),
+          ],
+        ),
+        child: Text(
+          label,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 16,
+            fontWeight: FontWeight.w800,
           ),
         ),
       ),
