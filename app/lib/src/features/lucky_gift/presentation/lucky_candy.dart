@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:percent_indicator/percent_indicator.dart';
 
+import 'package:general/src/core/base/place_value.dart';
+import 'package:general/src/core/base/places.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/gift/domain/gift_affordability.dart';
 import 'package:general/src/features/gift/domain/gift_combo.dart';
