@@ -14,8 +14,12 @@ class RoomGiftTransport {
 
   const RoomGiftTransport({required this.placeId, required this.ownerId});
 
-  /// Audio rooms seat people, so lucky gifts have somewhere to fly.
-  bool get supportsLuckyGifts => true;
+  /// Audio rooms seat people, so lucky gifts have somewhere to fly — unless the
+  /// server says otherwise. `lucky_gift_ui` comes from the room's own enter-room
+  /// answer, so the owner turns the lucky path off (or back on) from the panel
+  /// or the VPS without an app update. A server that does not send the key
+  /// leaves it on, so older backends keep working.
+  bool get supportsLuckyGifts => RoomData.instance.room.luckyGiftUi != '0';
 
   /// The sender picks who on the mics receives.
   bool get hasFixedRecipient => false;
