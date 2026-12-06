@@ -3,86 +3,83 @@
 namespace App\Http\Controllers\Tulasi;
 
 /**
- * Pertukaran pesan dengan platform Tulasi (grlive.in).
- *
- * Panduan merchant: merchant memegang Kunci Pribadi (Pedagang) untuk MEMBUKA
- * pesan yang dikirim platform, dan memakai Kunci Publik (Platform) untuk
- * MENGUNCI balasan. Kedua kunci ditaruh sebagai berkas PEM di
- * storage/app/tulasi/, tidak pernah di dalam kode atau database.
+ * Pertukaran pesan dengan platform Tulasi, persis seperti Encryption Helper di
+ * panduan merchant mereka: RSA/ECB/PKCS1Padding, plaintext dipecah per 200 byte,
+ * tiap potongan di-Base64, lalu digabung dengan tanda titik dua. Payload besar
+ * tidak muat dalam satu blok RSA, karena itu dipecah.
  */
 final class TulasiCrypto
 {
-    /** Membuka payload masuk menjadi array. Null bila tidak bisa dibuka. */
+    private const CHUNK = 200;
+
+    private const SEP = ':';
+
+    /** Membuka badan permintaan menjadi array. Null bila tidak bisa dibuka. */
     public static function open(string $body): ?array
     {
-        $body = trim($body);
+        $body = trim($body, " \t\n\r\0\x0B\"");
         if ($body === '') {
             return null;
         }
 
-        // Sebagian dokumen mengirim JSON biasa saat uji, jadi itu diterima apa adanya.
-        $plain = json_decode($body, true);
-        if (is_array($plain)) {
-            return $plain;
+        // Tester di panel kadang mengirim JSON biasa; itu diterima apa adanya.
+        if ($body[0] === '{' || $body[0] === '[') {
+            $json = json_decode($body, true);
+
+            return is_array($json) ? $json : null;
         }
 
-        $data = json_decode($body, true);
-        $cipher = $body;
-        if (is_array($data)) {
-            $cipher = (string) ($data['data'] ?? $data['payload'] ?? $data['content'] ?? '');
-        }
-        $cipher = trim($cipher, " \t\n\r\0\x0B\"");
-
-        $raw = base64_decode($cipher, true);
-        if ($raw === false || $raw === '') {
-            return null;
-        }
-
-        $key = self::privateKey();
+        $key = self::load(config('tulasi.private_key_path'), 'private');
         if ($key === null) {
             return null;
         }
 
-        foreach ([OPENSSL_PKCS1_PADDING, OPENSSL_PKCS1_OAEP_PADDING, OPENSSL_NO_PADDING] as $padding) {
-            $out = '';
-            if (@openssl_private_decrypt($raw, $out, $key, $padding) && $out !== '') {
-                $json = json_decode($out, true);
-                if (is_array($json)) {
-                    return $json;
-                }
+        $plain = '';
+        foreach (explode(self::SEP, $body) as $chunk) {
+            $chunk = trim($chunk);
+            if ($chunk === '') {
+                continue;
             }
+
+            $raw = base64_decode($chunk, true);
+            if ($raw === false) {
+                return null;
+            }
+
+            $piece = '';
+            if (! @openssl_private_decrypt($raw, $piece, $key, OPENSSL_PKCS1_PADDING)) {
+                return null;
+            }
+            $plain .= $piece;
         }
 
-        return null;
+        $json = json_decode($plain, true);
+
+        return is_array($json) ? $json : null;
     }
 
-    /** Mengunci balasan dengan kunci publik platform. Null bila kunci belum ada. */
+    /** Mengunci balasan dengan kunci publik platform. */
     public static function seal(array $data): ?string
     {
-        $key = self::publicKey();
+        $key = self::load(config('tulasi.public_key_path'), 'public');
         if ($key === null) {
             return null;
         }
 
-        $out = '';
-        if (! @openssl_public_encrypt(json_encode($data), $out, $key, OPENSSL_PKCS1_PADDING)) {
-            return null;
+        $json = (string) json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $chunks = [];
+        foreach (str_split($json, self::CHUNK) as $piece) {
+            $cipher = '';
+            if (! @openssl_public_encrypt($piece, $cipher, $key, OPENSSL_PKCS1_PADDING)) {
+                return null;
+            }
+            $chunks[] = base64_encode($cipher);
         }
 
-        return base64_encode($out);
+        return implode(self::SEP, $chunks);
     }
 
-    private static function privateKey()
-    {
-        return self::load(config('tulasi.private_key_path'));
-    }
-
-    private static function publicKey()
-    {
-        return self::load(config('tulasi.public_key_path'));
-    }
-
-    private static function load(?string $path)
+    private static function load(?string $path, string $kind)
     {
         if ($path === null || ! is_file($path)) {
             return null;
@@ -93,13 +90,14 @@ final class TulasiCrypto
             return null;
         }
 
-        // Kunci yang ditempel tanpa baris header PEM dibungkus di sini.
         if (! str_contains($pem, '-----BEGIN')) {
+            $type = $kind === 'public' ? 'PUBLIC KEY' : 'PRIVATE KEY';
             $body = chunk_split(preg_replace('/\s+/', '', $pem), 64, "\n");
-            $type = str_contains($path, 'public') ? 'PUBLIC KEY' : 'PRIVATE KEY';
             $pem = "-----BEGIN {$type}-----\n{$body}-----END {$type}-----\n";
         }
 
-        return openssl_pkey_get_private($pem) ?: openssl_pkey_get_public($pem) ?: null;
+        return $kind === 'public'
+            ? openssl_pkey_get_public($pem)
+            : openssl_pkey_get_private($pem);
     }
 }
