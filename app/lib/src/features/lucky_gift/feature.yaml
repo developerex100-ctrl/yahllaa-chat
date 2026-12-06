@@ -1,0 +1,8 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+id: lucky_gift
+enabled: true
+paths: [features/lucky_gift]
+components: [idempotency_key]
+requires: [gift]
+modules:
+  - {class: LuckyGiftModule, path: features/lucky_gift/lucky_gift_module.dart, order: 295}
