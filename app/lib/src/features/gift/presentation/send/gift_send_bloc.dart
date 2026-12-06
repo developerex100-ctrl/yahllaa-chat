@@ -6,6 +6,7 @@ import 'package:general/src/features/gift/api.dart';
 import 'package:general/src/features/gift/domain/gift_most_used_snapshot.dart';
 import 'package:general/src/features/gift/presentation/controller/gift_controller.dart';
 import 'package:general/src/core/index.dart';
+import 'package:general/src/features/gift/domain/gift_lucky_port.dart';
 import 'package:general/src/features/gift/domain/gift_self_heal.dart';
 import 'package:general/src/core/base/places.dart';
 
@@ -149,6 +150,13 @@ class GiftSendBloc extends Bloc<GiftSendEvent, GiftSendState> {
   /// frame of this same send does not draw it a second time ([GiftSelfHeal.markDrawnLocally]).
   static void drawForSender(GiftsEntity? gift, String nonce) {
     GiftSelfHeal.instance.markDrawnLocally(nonce);
+    // A lucky round is drawn by its own add-on: the gift is thrown to the seat
+    // it went to instead of filling the screen. Without the add-on the banner
+    // plays exactly as before.
+    if (gift?.type == 'lucky_gift' && GiftLucky.installed) {
+      GiftLucky.port?.fly(image: gift?.img ?? '');
+      return;
+    }
     GiftController().playLocal(pathGift: gift?.showImg ?? '', giftType: gift?.giftType ?? '', nonce: nonce);
   }
 
