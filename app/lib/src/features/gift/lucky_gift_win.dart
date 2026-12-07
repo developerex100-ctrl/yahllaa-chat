@@ -3,10 +3,18 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:general/main.dart' show navKey;
 import 'package:general/src/core/index.dart';
+import 'package:general/src/features/animated_media/widgets/show_svga.dart';
 import 'package:general/src/features/gift/data/lucky_gift_remote.dart';
 
 /// The newest round already announced, so a send that pays nothing does not repeat an old win.
 int _announcedRound = 0;
+
+/// The amounts the app carries a number clip for: a part outside this list has no animation, and the
+/// stack shows it as plain text instead.
+const List<int> _clips = [
+  10000, 9000, 8000, 6000, 4000, 3000, 2000, 1000, 888, 666,
+  500, 400, 300, 200, 100, 88, 66, 50, 30, 20, 10,
+];
 
 /// The card on screen right now, so a second win replaces it instead of stacking another one.
 OverlayEntry? _openEntry;
@@ -261,7 +269,7 @@ class _LuckyWinCardState extends State<_LuckyWinCard>
                   duration: const Duration(milliseconds: 240),
                   curve: Curves.easeOutBack,
                   scale: _scale,
-                  child: _balloons(),
+                  child: _winStack(),
                 ),
               ),
             ),
@@ -313,79 +321,67 @@ class _LuckyWinCardState extends State<_LuckyWinCard>
     );
   }
 
-  /// The win split into its parts, each one a gold balloon with a short string, hung in a bunch that
-  /// is a little uneven so it reads as balloons rather than a row of buttons.
-  Widget _balloons() {
-    final values = widget.parts.isEmpty ? <int>[widget.win] : widget.parts;
-    final shown = values.take(5).toList();
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var i = 0; i < shown.length; i++)
-          Padding(
-            padding: EdgeInsets.only(
-              left: i == 0 ? 0 : 6,
-              top: i.isOdd ? 18 : 0,
-            ),
-            child: _balloon(shown[i]),
-          ),
-      ],
-    );
-  }
-
-  /// One balloon: the part inside a gold ball, a short string under it.
-  Widget _balloon(int value) {
-    const size = 56.0;
+  /// The win split into its parts the way it always looked: the multiplier in a ball, then one clip
+  /// per part under it. Only smaller, and pinned to the top centre of the room.
+  Widget _winStack() {
+    final numbers = widget.parts.isEmpty ? <int>[widget.win] : widget.parts;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        _orb(84),
+        const SizedBox(height: 6),
         Container(
-          width: size,
-          height: size,
-          alignment: Alignment.center,
+          padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
           decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: const RadialGradient(
-              colors: [Color(0xFFFFF59D), Color(0xFFF9A825), Color(0xFF8D4E00)],
-              stops: [0, 0.62, 1],
-            ),
-            border: Border.all(color: const Color(0xFFFFD54F), width: 2),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x77000000),
-                blurRadius: 10,
-                offset: Offset(0, 5),
+            color: const Color(0xCC12061A),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0x66F5C542)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final value in numbers) _number(value),
+              const SizedBox(height: 2),
+              Text(
+                'Jackpot ${widget.win} koin',
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
           ),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Padding(
-              padding: const EdgeInsets.all(7),
-              child: Text(
-                '$value',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w900,
-                  height: 1,
-                  shadows: [
-                    Shadow(
-                      color: Colors.black87,
-                      offset: Offset(0, 2),
-                      blurRadius: 4,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
         ),
-        Container(width: 2, height: 14, color: const Color(0x99FFD54F)),
       ],
+    );
+  }
+
+  /// One part: its own number clip when the app has one, plain text when it does not.
+  Widget _number(int value) {
+    if (_clips.contains(value)) {
+      return ShowSVGA(
+        svgaAssetPath:
+            'lib/src/features/gift/assets/cashback/wois_gift_number_$value.svga',
+        width: 132,
+        height: 44,
+        fit: BoxFit.contain,
+        isNeedToRepeat: false,
+        muted: true,
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Text(
+        '$value',
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 22,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
     );
   }
 
@@ -437,12 +433,12 @@ class _LuckyWinCardState extends State<_LuckyWinCard>
           padding: const EdgeInsets.all(4),
           child: Text(
             _times(widget.multiplier),
-            style: const TextStyle(
-              color: Color(0xFFFFEA00),
-              fontSize: 20,
+            style: TextStyle(
+              color: const Color(0xFFFFEA00),
+              fontSize: size * 0.32,
               fontWeight: FontWeight.w900,
               height: 1,
-              shadows: [
+              shadows: const [
                 Shadow(color: Colors.black87, offset: Offset(0, 2), blurRadius: 4),
               ],
             ),
@@ -506,8 +502,6 @@ class _LuckyWinCardState extends State<_LuckyWinCard>
               ],
             ),
           ),
-          const SizedBox(width: 6),
-          _orb(height - 18),
           const SizedBox(width: 6),
           Expanded(
             flex: 6,
