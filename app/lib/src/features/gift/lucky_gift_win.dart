@@ -173,7 +173,7 @@ class _LuckyWinCardState extends State<_LuckyWinCard>
   }
 
   /// The size of the sender's photo that floats over the left edge of the banner.
-  static const double _photo = 62;
+  static const double _photo = 76;
 
   /// The sender's photo in a gold ring, sitting half outside the banner like a badge. Without a photo
   /// link it falls back to the first letter of the name, so the spot is never empty.
@@ -209,7 +209,7 @@ class _LuckyWinCardState extends State<_LuckyWinCard>
                   initial,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 26,
+                    fontSize: 32,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
@@ -222,7 +222,7 @@ class _LuckyWinCardState extends State<_LuckyWinCard>
                     initial,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 26,
+                      fontSize: 32,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
