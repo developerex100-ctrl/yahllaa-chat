@@ -18,13 +18,28 @@ abstract final class LuckyFly {
 
   static OverlayEntry? _entry;
 
+  /// The last gift drawn and the last seats it was thrown at. "Beri terus" sends the same gift to
+  /// the same seats again, so a repeat press reuses them: it flies at the tap even though the sheet
+  /// that held the selection is already closed.
+  static String _lastImage = '';
+  static List<Rect> _lastTargets = const [];
+
   static void send({required String image}) {
+    if (image.isNotEmpty) {
+      _lastImage = image;
+    }
+
+    final shot = image.isNotEmpty ? image : _lastImage;
     final overlay = navKey.currentState?.overlay;
-    if (overlay == null || image.isEmpty) {
+    if (overlay == null || shot.isEmpty) {
       return;
     }
 
-    final targets = _targets();
+    final live = _targets();
+    if (live.isNotEmpty) {
+      _lastTargets = live;
+    }
+    final targets = live.isNotEmpty ? live : _lastTargets;
     if (targets.isEmpty) {
       return;
     }
@@ -36,7 +51,7 @@ abstract final class LuckyFly {
     late final OverlayEntry entry;
     entry = OverlayEntry(
       builder: (_) => _FlyLayer(
-        image: image,
+        image: shot,
         start: start,
         targets: targets,
         onDone: () {

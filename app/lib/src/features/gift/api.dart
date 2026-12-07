@@ -8,6 +8,7 @@ import 'package:general/src/features/gift/gift_types.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/gift/data/gift_data.dart';
 import 'package:general/src/features/gift/lucky_gift_win.dart';
+import 'package:general/src/features/gift/domain/gift_lucky_port.dart';
 import 'package:general/src/features/gift/domain/gift_transport.dart';
 
 export 'package:general/src/features/gift/domain/gift_transport.dart';
@@ -68,9 +69,14 @@ ResultFuture<GiftSendReceipt> _send({
   String? destination,
   String? place,
   String? idempotencyKey,
+  bool drawAtTap = false,
 }) async {
   if (!giftsInstalled) return const Left(NetworkExceptions());
   if (!di.isRegistered<SendGiftUC>()) return const Left(NetworkExceptions());
+
+  // "Beri terus" draws at the finger, not at the answer: the gift is already thrown to the seat
+  // while the request is still travelling, so the press and the flight are one movement.
+  if (drawAtTap) GiftLucky.port?.fly(image: '');
   final result = await di<SendGiftUC>()(
     GiftParameter(
       placeId: placeId,
@@ -103,6 +109,7 @@ ResultFuture<GiftSendReceipt> _send({
               placeId: placeId,
               destination: destination,
               place: place,
+              drawAtTap: true,
             );
           },
         ),
