@@ -3,25 +3,17 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:general/main.dart' show navKey;
 import 'package:general/src/core/index.dart';
-import 'package:general/src/features/animated_media/widgets/show_svga.dart';
 import 'package:general/src/features/gift/data/lucky_gift_remote.dart';
 
 /// The newest round already announced, so a send that pays nothing does not repeat an old win.
 int _announcedRound = 0;
 
-/// The amounts the app carries a number clip for: a part outside this list has no animation, and the
-/// stack shows it as plain text instead.
-const List<int> _clips = [
-  10000, 9000, 8000, 6000, 4000, 3000, 2000, 1000, 888, 666,
-  500, 400, 300, 200, 100, 88, 66, 50, 30, 20, 10,
-];
-
 /// The card on screen right now, so a second win replaces it instead of stacking another one.
 OverlayEntry? _openEntry;
 
-/// Asks the server what the gift just sent paid, and shows it as one small 3:1 banner on the left of
-/// the room: the multiplier in a ball, the win beside it, and a "Beri terus" button that sends the
-/// same gift again.
+/// Asks the server what the gift just sent paid. The multiplier stays in its ball at the top centre
+/// of the room, the way it always looked; the win itself goes into a small 3:1 banner on the left with
+/// the sender's photo and a "Beri terus" button that sends the same gift again.
 ///
 /// The win was decided and paid on the server; this only reports it. A round older than a few minutes
 /// belongs to another send and is left alone. [again] is the caller's own send, so the button charges
@@ -50,10 +42,6 @@ Future<void> announceLuckyWin({Future<void> Function()? again}) async {
   _announcedRound = id;
 
   final multiplier = (round['multiplier'] as num?)?.toDouble() ?? 1;
-  final parts = <int>[
-    for (final part in (round['parts'] as List? ?? const []))
-      if (part is num && part.toInt() > 0) part.toInt(),
-  ];
   final name = '${round['name'] ?? ''}'.trim();
   final avatar = '${round['avatar'] ?? ''}'.trim();
 
@@ -70,7 +58,6 @@ Future<void> announceLuckyWin({Future<void> Function()? again}) async {
     builder: (_) => _LuckyWinCard(
       multiplier: multiplier,
       win: win,
-      parts: parts,
       name: name,
       avatar: avatar,
       again: again,
@@ -98,7 +85,6 @@ class _LuckyWinCard extends StatefulWidget {
   const _LuckyWinCard({
     required this.multiplier,
     required this.win,
-    required this.parts,
     required this.name,
     required this.avatar,
     required this.again,
@@ -107,7 +93,6 @@ class _LuckyWinCard extends StatefulWidget {
 
   final double multiplier;
   final int win;
-  final List<int> parts;
   final String name;
   final String avatar;
   final Future<void> Function()? again;
@@ -250,8 +235,8 @@ class _LuckyWinCardState extends State<_LuckyWinCard>
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
     final bottom = media.padding.bottom + 170;
-    // The banner is 3:1 and takes about 78% of the width, pinned to the left, so it never covers the room.
-    final width = (media.size.width * 0.78).clamp(240.0, 340.0);
+    // The banner is 3:1 and short: about 62% of the width, pinned to the left, so it never covers the room.
+    final width = (media.size.width * 0.62).clamp(200.0, 260.0);
     final height = width / 3;
 
     return SizedBox.expand(
@@ -269,7 +254,7 @@ class _LuckyWinCardState extends State<_LuckyWinCard>
                   duration: const Duration(milliseconds: 240),
                   curve: Curves.easeOutBack,
                   scale: _scale,
-                  child: _winStack(),
+                  child: _orb(92),
                 ),
               ),
             ),
@@ -316,70 +301,6 @@ class _LuckyWinCardState extends State<_LuckyWinCard>
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  /// The win split into its parts the way it always looked: the multiplier in a ball, then one clip
-  /// per part under it. Only smaller, and pinned to the top centre of the room.
-  Widget _winStack() {
-    final numbers = widget.parts.isEmpty ? <int>[widget.win] : widget.parts;
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _orb(84),
-        const SizedBox(height: 6),
-        Container(
-          padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
-          decoration: BoxDecoration(
-            color: const Color(0xCC12061A),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0x66F5C542)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final value in numbers) _number(value),
-              const SizedBox(height: 2),
-              Text(
-                'Jackpot ${widget.win} koin',
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  /// One part: its own number clip when the app has one, plain text when it does not.
-  Widget _number(int value) {
-    if (_clips.contains(value)) {
-      return ShowSVGA(
-        svgaAssetPath:
-            'lib/src/features/gift/assets/cashback/wois_gift_number_$value.svga',
-        width: 132,
-        height: 44,
-        fit: BoxFit.contain,
-        isNeedToRepeat: false,
-        muted: true,
-      );
-    }
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Text(
-        '$value',
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 22,
-          fontWeight: FontWeight.w900,
         ),
       ),
     );
