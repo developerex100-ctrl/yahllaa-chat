@@ -42,6 +42,10 @@ Future<void> announceLuckyWin({Future<void> Function()? again}) async {
   _announcedRound = id;
 
   final multiplier = (round['multiplier'] as num?)?.toDouble() ?? 1;
+  final parts = <int>[
+    for (final part in (round['parts'] as List? ?? const []))
+      if (part is num && part.toInt() > 0) part.toInt(),
+  ];
   final name = '${round['name'] ?? ''}'.trim();
   final avatar = '${round['avatar'] ?? ''}'.trim();
 
@@ -58,6 +62,7 @@ Future<void> announceLuckyWin({Future<void> Function()? again}) async {
     builder: (_) => _LuckyWinCard(
       multiplier: multiplier,
       win: win,
+      parts: parts,
       name: name,
       avatar: avatar,
       again: again,
@@ -85,6 +90,7 @@ class _LuckyWinCard extends StatefulWidget {
   const _LuckyWinCard({
     required this.multiplier,
     required this.win,
+    required this.parts,
     required this.name,
     required this.avatar,
     required this.again,
@@ -93,6 +99,7 @@ class _LuckyWinCard extends StatefulWidget {
 
   final double multiplier;
   final int win;
+  final List<int> parts;
   final String name;
   final String avatar;
   final Future<void> Function()? again;
@@ -239,6 +246,34 @@ class _LuckyWinCardState extends State<_LuckyWinCard>
     final width = (media.size.width * 0.78).clamp(240.0, 340.0);
     final height = width / 3;
 
+    return SizedBox.expand(
+      child: Stack(
+        children: [
+          // The split of the win as a bunch of balloons, pinned to the top centre of the room and
+          // ignored by taps so it never eats a press meant for the game underneath.
+          Positioned(
+            top: media.padding.top + 64,
+            left: 0,
+            right: 0,
+            child: IgnorePointer(
+              child: Center(
+                child: AnimatedScale(
+                  duration: const Duration(milliseconds: 240),
+                  curve: Curves.easeOutBack,
+                  scale: _scale,
+                  child: _balloons(),
+                ),
+              ),
+            ),
+          ),
+          _bannerAt(bottom, width, height),
+        ],
+      ),
+    );
+  }
+
+  /// The banner itself, pinned to the left above the message bar.
+  Widget _bannerAt(double bottom, double width, double height) {
     return Positioned(
       left: 8,
       bottom: bottom,
@@ -275,6 +310,82 @@ class _LuckyWinCardState extends State<_LuckyWinCard>
           ),
         ),
       ),
+    );
+  }
+
+  /// The win split into its parts, each one a gold balloon with a short string, hung in a bunch that
+  /// is a little uneven so it reads as balloons rather than a row of buttons.
+  Widget _balloons() {
+    final values = widget.parts.isEmpty ? <int>[widget.win] : widget.parts;
+    final shown = values.take(5).toList();
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < shown.length; i++)
+          Padding(
+            padding: EdgeInsets.only(
+              left: i == 0 ? 0 : 6,
+              top: i.isOdd ? 18 : 0,
+            ),
+            child: _balloon(shown[i]),
+          ),
+      ],
+    );
+  }
+
+  /// One balloon: the part inside a gold ball, a short string under it.
+  Widget _balloon(int value) {
+    const size = 56.0;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: size,
+          height: size,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: const RadialGradient(
+              colors: [Color(0xFFFFF59D), Color(0xFFF9A825), Color(0xFF8D4E00)],
+              stops: [0, 0.62, 1],
+            ),
+            border: Border.all(color: const Color(0xFFFFD54F), width: 2),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x77000000),
+                blurRadius: 10,
+                offset: Offset(0, 5),
+              ),
+            ],
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: const EdgeInsets.all(7),
+              child: Text(
+                '$value',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w900,
+                  height: 1,
+                  shadows: [
+                    Shadow(
+                      color: Colors.black87,
+                      offset: Offset(0, 2),
+                      blurRadius: 4,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        Container(width: 2, height: 14, color: const Color(0x99FFD54F)),
+      ],
     );
   }
 
