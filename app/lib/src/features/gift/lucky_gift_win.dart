@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -104,9 +105,10 @@ class _LuckyWinCard extends StatefulWidget {
 }
 
 class _LuckyWinCardState extends State<_LuckyWinCard>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   Timer? _hide;
   late final AnimationController _combo;
+  late final AnimationController _burst;
   int _sent = 0;
   bool _busy = false;
   double _scale = 0.7;
@@ -123,6 +125,11 @@ class _LuckyWinCardState extends State<_LuckyWinCard>
           setState(() => _sent = 0);
         }
       });
+    // The ball pops in and bursts once when the card arrives.
+    _burst = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 680),
+    )..forward();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         setState(() => _scale = 1);
@@ -144,6 +151,7 @@ class _LuckyWinCardState extends State<_LuckyWinCard>
   @override
   void dispose() {
     _combo.dispose();
+    _burst.dispose();
     _hide?.cancel();
     super.dispose();
   }
@@ -255,7 +263,7 @@ class _LuckyWinCardState extends State<_LuckyWinCard>
                   duration: const Duration(milliseconds: 240),
                   curve: Curves.easeOutBack,
                   scale: _scale,
-                  child: _orb(92),
+                  child: _topCenter(),
                 ),
               ),
             ),
@@ -320,6 +328,191 @@ class _LuckyWinCardState extends State<_LuckyWinCard>
       return const Color(0xFFD500F9);
     }
     return const Color(0xFF00B0FF);
+  }
+
+  /// The size of the multiplier ball at the top centre.
+  static const double _orbSize = 92;
+
+  /// The multiplier ball, with the burst that fires once as it lands: the ball pops in, a ring and
+  /// fourteen rays fly out of it and fade, the way the add-on opens a win.
+  Widget _topCenter() {
+    final pop = TweenSequence<double>([
+      TweenSequenceItem(
+        tween: Tween(begin: 0.35, end: 1.22)
+            .chain(CurveTween(curve: Curves.easeOutBack)),
+        weight: 48,
+      ),
+      TweenSequenceItem(
+        tween: Tween(begin: 1.22, end: 1.0)
+            .chain(CurveTween(curve: Curves.easeOut)),
+        weight: 52,
+      ),
+    ]).animate(_burst);
+
+    return SizedBox(
+      width: _orbSize * 2.6,
+      height: _orbSize * 2.6,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          AnimatedBuilder(
+            animation: _burst,
+            builder: (context, _) => CustomPaint(
+              size: Size.square(_orbSize * 2.6),
+              painter: _BurstPainter(progress: _burst.value),
+            ),
+          ),
+          AnimatedBuilder(
+            animation: pop,
+            builder: (context, child) =>
+                Transform.scale(scale: pop.value, child: child),
+            child: _orb(_orbSize),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The multiplier in a round ball drawn from an SVG, so the edge stays a clean circle at any size,
+  /// with a glow in the win's colour behind it.
+  Widget _orb(double size) {
+    final accent = _accent(widget.multiplier);
+
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: accent.withOpacity(0.55),
+            blurRadius: size * 0.22,
+            spreadRadius: size * 0.03,
+          ),
+          BoxShadow(
+            color: const Color(0x88000000),
+            blurRadius: size * 0.14,
+            offset: Offset(0, size * 0.05),
+          ),
+        ],
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          SvgPicture.asset(
+            'lib/src/features/gift/assets/images/lucky_ball.svg',
+            width: size,
+            height: size,
+          ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: EdgeInsets.all(size * 0.2),
+              child: Text(
+                _times(widget.multiplier),
+                style: TextStyle(
+                  color: const Color(0xFFFFEA00),
+                  fontSize: size * 0.34,
+                  fontWeight: FontWeight.w900,
+                  height: 1,
+                  shadows: const [
+                    Shadow(
+                      color: Colors.black87,
+                      offset: Offset(0, 2),
+                      blurRadius: 5,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// One flat 3:1 banner: the ball on the left, the label in the middle and the win in a red box on
+  /// the right, like the add-on's own cashback strip.
+  Widget _banner(double width, double height) {
+    return SizedBox(
+      width: width,
+      height: height,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          SvgPicture.asset(
+            'lib/src/features/gift/assets/images/lucky_banner.svg',
+            fit: BoxFit.fill,
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(_photo * 0.55 + 8, 6, 8, 6),
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 5,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.name.isEmpty ? 'Lucky gift' : widget.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const Text(
+                        'Jackpot',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Color(0xFFFFD54F),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  flex: 6,
+                  child: Container(
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFFD32F2F), Color(0xFF8E0E1B)],
+                      ),
+                      border: Border.all(color: const Color(0x99FFD54F)),
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Text(
+                          '+${widget.win}',
+                          style: const TextStyle(
+                            color: Color(0xFFFFEB3B),
+                            fontSize: 22,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   /// The multiplier in a round ball drawn from an SVG, so the edge stays a clean circle at any size,
@@ -571,5 +764,54 @@ class _ComboRingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ComboRingPainter oldDelegate) =>
+      oldDelegate.progress != progress;
+}
+
+/// The burst that fires when the multiplier ball lands: an expanding ring and a spray of rays, both
+/// fading out as they travel.
+class _BurstPainter extends CustomPainter {
+  _BurstPainter({required this.progress});
+
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = progress.clamp(0.0, 1.0);
+    if (p >= 1) {
+      return;
+    }
+
+    final center = size.center(Offset.zero);
+    final base = size.width / 2;
+    final fade = 1 - p;
+
+    canvas.drawCircle(
+      center,
+      base * (0.32 + 0.5 * p),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 7 * fade
+        ..color = const Color(0xFFFFD54F).withOpacity(0.8 * fade),
+    );
+
+    final ray = Paint()
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 8 * fade;
+
+    for (var i = 0; i < 14; i++) {
+      final angle = (i / 14) * math.pi * 2 + 0.22;
+      final dir = Offset(math.cos(angle), math.sin(angle));
+      ray.color = (i.isEven ? const Color(0xFFFFEB3B) : const Color(0xFFFF8A00))
+          .withOpacity(fade);
+      canvas.drawLine(
+        center + dir * (base * (0.3 + 0.26 * p)),
+        center + dir * (base * (0.52 + 0.44 * p)),
+        ray,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BurstPainter oldDelegate) =>
       oldDelegate.progress != progress;
 }

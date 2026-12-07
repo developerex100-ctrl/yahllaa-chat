@@ -382,6 +382,7 @@ flutter:
     - lib/src/features/gift/assets/images/crown.webp
     - lib/src/features/gift/assets/images/ic_gift_broadcast_lucky_bg.webp
     - lib/src/features/gift/assets/images/lucky_ball.svg
+    - lib/src/features/gift/assets/images/lucky_banner.svg
     - lib/src/features/levels/assets/icons/levels.webp
     - lib/src/features/mall/assets/icons/coin_payment.png
     - lib/src/features/mall/assets/icons/mall.webp
