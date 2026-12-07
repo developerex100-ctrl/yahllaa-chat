@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Laravel\Sanctum\PersonalAccessToken;
 use Modules\Wallet\Enum\UserCoinLogType;
@@ -138,13 +139,26 @@ class TulasiController extends Controller
                     continue;
                 }
 
-                $domain = rtrim((string) ($game['gameDomain'] ?? ''), '/');
+                $domain = rtrim((string) ($game['gameDomain'] ?? config('tulasi.game_domain')), '/');
                 if ($domain === '') {
                     $domain = rtrim((string) config('tulasi.game_domain'), '/');
                 }
 
                 $url = $domain.'/'.$ident.'/?merchant='.config('tulasi.merchant_id')
                     .'&gameId='.$id.'&size=2&roomId=111&lang=id';
+
+                // Platform mengirim image sebagai path relatif tanpa domain, dan
+                // menyarankan logonya disalin ke server sendiri supaya tautannya
+                // tidak berubah. Bila gagal diunduh, pakai URL platform apa adanya.
+                $rawImage = (string) ($game['image'] ?? '');
+                $image = '';
+                if ($rawImage !== '') {
+                    $remote = str_starts_with($rawImage, 'http') ? $rawImage : $domain.'/'.ltrim($rawImage, '/');
+                    $image = $this->storeLogo($remote, $id) ?? $remote;
+                }
+
+                // status hanya dikirim kalau ada; tanpa status, game dianggap aktif.
+                $enabled = array_key_exists('status', $game) ? ((int) $game['status'] === 1) : true;
 
                 DB::table('all_games')->updateOrInsert(
                     ['custom_id' => 'tulasi-'.$id],
@@ -154,9 +168,9 @@ class TulasiController extends Controller
                         'url' => $url,
                         'mini_url' => $url,
                         'hd_url' => $url,
-                        'image' => (string) ($game['image'] ?? ''),
+                        'image' => $image,
                         'screen_mode' => 1,
-                        'is_enable' => ((int) ($game['status'] ?? 0)) === 1 ? 1 : 0,
+                        'is_enable' => $enabled ? 1 : 0,
                         'updated_at' => now(),
                         'created_at' => now(),
                     ],
@@ -166,6 +180,36 @@ class TulasiController extends Controller
 
             return ['code' => 1, 'msg' => 'success', 'data' => '', 'saved' => $saved];
         });
+    }
+
+    /** Menyalin logo game ke public/games supaya tautannya milik server sendiri. */
+    private function storeLogo(string $remote, string $id): ?string
+    {
+        try {
+            $response = Http::timeout(15)->get($remote);
+            if (! $response->successful()) {
+                return null;
+            }
+
+            $body = $response->body();
+            if ($body === '' || strlen($body) > 3_000_000) {
+                return null;
+            }
+
+            $dir = public_path('games');
+            if (! is_dir($dir) && ! @mkdir($dir, 0755, true) && ! is_dir($dir)) {
+                return null;
+            }
+
+            $name = 'tulasi-'.$id.'.png';
+            if (@file_put_contents($dir.'/'.$name, $body) === false) {
+                return null;
+            }
+
+            return url('games/'.$name);
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     /** Pemeriksaan pasang: kunci terbaca atau belum, tanpa membocorkan isinya. */
