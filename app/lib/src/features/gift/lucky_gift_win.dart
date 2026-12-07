@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:general/main.dart' show navKey;
 import 'package:general/src/core/index.dart';
-import 'package:general/src/features/animated_media/widgets/show_svga.dart';
 import 'package:general/src/features/gift/data/lucky_gift_remote.dart';
 
 /// The newest round already announced, so a send that pays nothing does not repeat an old win.
@@ -12,16 +11,9 @@ int _announcedRound = 0;
 /// The card on screen right now, so a second win replaces it instead of stacking another one.
 OverlayEntry? _openEntry;
 
-/// The amounts the app carries a number clip for. Copied from the add-on's own cashback set: a part
-/// outside this list has no animation, and the card shows it as plain text instead.
-const List<int> _clips = [
-  10000, 9000, 8000, 6000, 4000, 3000, 2000, 1000, 888, 666,
-  500, 400, 300, 200, 100, 88, 66, 50, 30, 20, 10,
-];
-
-/// Asks the server what the gift just sent paid, and puts it on screen the way the add-on does: the
-/// multiplier in a ball, the win split into numbers under it, each number played with its own clip,
-/// and a "Beri terus" button that sends the same gift again.
+/// Asks the server what the gift just sent paid, and shows it as one small 3:1 banner on the left of
+/// the room: the multiplier in a ball, the win beside it, and a "Beri terus" button that sends the
+/// same gift again.
 ///
 /// The win was decided and paid on the server; this only reports it. A round older than a few minutes
 /// belongs to another send and is left alone. [again] is the caller's own send, so the button charges
@@ -50,10 +42,8 @@ Future<void> announceLuckyWin({Future<void> Function()? again}) async {
   _announcedRound = id;
 
   final multiplier = (round['multiplier'] as num?)?.toDouble() ?? 1;
-  final parts = <int>[
-    for (final part in (round['parts'] as List? ?? const []))
-      if (part is num && part.toInt() > 0) part.toInt(),
-  ];
+  final name = '${round['name'] ?? ''}'.trim();
+  final avatar = '${round['avatar'] ?? ''}'.trim();
 
   final overlay = navKey.currentState?.overlay;
   if (overlay == null) {
@@ -68,7 +58,8 @@ Future<void> announceLuckyWin({Future<void> Function()? again}) async {
     builder: (_) => _LuckyWinCard(
       multiplier: multiplier,
       win: win,
-      parts: parts,
+      name: name,
+      avatar: avatar,
       again: again,
       onClose: () {
         entry.remove();
@@ -94,14 +85,16 @@ class _LuckyWinCard extends StatefulWidget {
   const _LuckyWinCard({
     required this.multiplier,
     required this.win,
-    required this.parts,
+    required this.name,
+    required this.avatar,
     required this.again,
     required this.onClose,
   });
 
   final double multiplier;
   final int win;
-  final List<int> parts;
+  final String name;
+  final String avatar;
   final Future<void> Function()? again;
   final VoidCallback onClose;
 
@@ -178,28 +171,105 @@ class _LuckyWinCardState extends State<_LuckyWinCard>
     }
   }
 
+  /// The size of the sender's photo that floats over the left edge of the banner.
+  static const double _photo = 62;
+
+  /// The sender's photo in a gold ring, sitting half outside the banner like a badge. Without a photo
+  /// link it falls back to the first letter of the name, so the spot is never empty.
+  Widget _floatingPhoto() {
+    final initial = widget.name.isEmpty
+        ? '?'
+        : String.fromCharCode(widget.name.runes.first).toUpperCase();
+
+    return Container(
+      width: _photo,
+      height: _photo,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: const Color(0xFFFFD54F), width: 3),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF7B1FA2), Color(0xFF311B92)],
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0xAA000000),
+            blurRadius: 10,
+            offset: Offset(0, 4),
+          ),
+          BoxShadow(color: Color(0x88FFC107), blurRadius: 12, spreadRadius: 1),
+        ],
+      ),
+      child: ClipOval(
+        child: widget.avatar.isEmpty
+            ? Center(
+                child: Text(
+                  initial,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 26,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              )
+            : Image.network(
+                widget.avatar,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Center(
+                  child: Text(
+                    initial,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 26,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+              ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
-    final bottom = media.padding.bottom + 90;
+    final bottom = media.padding.bottom + 170;
+    // The banner is 3:1 and takes about 78% of the width, pinned to the left, so it never covers the room.
+    final width = (media.size.width * 0.78).clamp(240.0, 340.0);
+    final height = width / 3;
 
     return Positioned(
-      left: 0,
-      right: 0,
+      left: 8,
       bottom: bottom,
       child: Material(
         color: Colors.transparent,
-        child: Center(
-          child: AnimatedScale(
-            duration: const Duration(milliseconds: 240),
-            curve: Curves.easeOutBack,
-            scale: _scale,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+        child: AnimatedScale(
+          duration: const Duration(milliseconds: 240),
+          curve: Curves.easeOutBack,
+          alignment: Alignment.bottomLeft,
+          scale: _scale,
+          child: SizedBox(
+            width: width + 56 + _photo,
+            height: height + 48,
+            child: Stack(
+              clipBehavior: Clip.none,
               children: [
-                _ball(),
-                const SizedBox(height: 8),
-                _repeatButton(),
+                Positioned(
+                  left: _photo * 0.55,
+                  top: 0,
+                  child: _banner(width, height),
+                ),
+                Positioned(
+                  left: 0,
+                  top: (height - _photo) / 2 - 4,
+                  child: _floatingPhoto(),
+                ),
+                Positioned(
+                  right: 0,
+                  bottom: 0,
+                  child: _repeatButton(),
+                ),
               ],
             ),
           ),
@@ -223,14 +293,13 @@ class _LuckyWinCardState extends State<_LuckyWinCard>
     return const Color(0xFF00B0FF);
   }
 
-  /// The multiplier in a glowing ball with a gold ring, the way the add-on draws it, so a big win
-  /// reads from across the room. The win itself sits underneath, one clip per number.
-  Widget _orb() {
+  /// The multiplier in a small glowing ball with a gold ring, so it still reads at a glance.
+  Widget _orb(double size) {
     final accent = _accent(widget.multiplier);
 
     return Container(
-      width: 150,
-      height: 150,
+      width: size,
+      height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
@@ -242,100 +311,123 @@ class _LuckyWinCardState extends State<_LuckyWinCard>
           ],
           stops: const [0.35, 0.78, 1],
         ),
-        border: Border.all(color: const Color(0xFFFFD700), width: 3.5),
+        border: Border.all(color: const Color(0xFFFFD700), width: 2),
         boxShadow: [
           BoxShadow(
-            color: accent.withOpacity(0.65),
-            blurRadius: 28,
-            spreadRadius: 6,
-          ),
-          const BoxShadow(
-            color: Color(0x99000000),
-            blurRadius: 18,
-            offset: Offset(0, 8),
+            color: accent.withOpacity(0.55),
+            blurRadius: 10,
+            spreadRadius: 1,
           ),
         ],
       ),
-      child: Text(
-        _times(widget.multiplier),
-        style: const TextStyle(
-          color: Color(0xFFFFEA00),
-          fontSize: 44,
-          fontWeight: FontWeight.w900,
-          height: 1,
-          shadows: [
-            Shadow(color: Colors.black87, offset: Offset(0, 3), blurRadius: 8),
-          ],
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: Text(
+            _times(widget.multiplier),
+            style: const TextStyle(
+              color: Color(0xFFFFEA00),
+              fontSize: 20,
+              fontWeight: FontWeight.w900,
+              height: 1,
+              shadows: [
+                Shadow(color: Colors.black87, offset: Offset(0, 2), blurRadius: 4),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
 
-  Widget _ball() {
-    final numbers = widget.parts.isEmpty ? [widget.win] : widget.parts;
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _orb(),
-        const SizedBox(height: 10),
-        Container(
-          padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
-          decoration: BoxDecoration(
-            color: const Color(0xCC12061A),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0x66F5C542)),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x99000000),
-                blurRadius: 22,
-                offset: Offset(0, 8),
-              ),
-            ],
+  /// One flat 3:1 banner: the ball on the left, the label in the middle and the win in a red box on
+  /// the right, like the add-on's own cashback strip.
+  Widget _banner(double width, double height) {
+    return Container(
+      width: width,
+      height: height,
+      padding: EdgeInsets.fromLTRB(_photo * 0.55 + 8, 6, 8, 6),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(height / 2.6),
+        gradient: const LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [Color(0xE63B1A0A), Color(0xE6A8481A), Color(0xE63B1A0A)],
+        ),
+        border: Border.all(color: const Color(0xFFF5C542), width: 1.5),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x99000000),
+            blurRadius: 10,
+            offset: Offset(0, 4),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final value in numbers) _number(value),
-              const SizedBox(height: 2),
-              Text(
-                'Jackpot ${widget.win} koin',
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 5,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.name.isEmpty ? 'Lucky gift' : widget.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const Text(
+                  'Jackpot',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Color(0xFFFFD54F),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 6),
+          _orb(height - 18),
+          const SizedBox(width: 6),
+          Expanded(
+            flex: 6,
+            child: Container(
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFD32F2F), Color(0xFF8E0E1B)],
+                ),
+                border: Border.all(color: const Color(0x99FFD54F)),
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Text(
+                    '+${widget.win}',
+                    style: const TextStyle(
+                      color: Color(0xFFFFEB3B),
+                      fontSize: 22,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
                 ),
               ),
-            ],
+            ),
           ),
-        ),
-      ],
-    );
-  }
-
-  Widget _number(int value) {
-    if (_clips.contains(value)) {
-      return ShowSVGA(
-        svgaAssetPath:
-            'lib/src/features/gift/assets/cashback/wois_gift_number_$value.svga',
-        width: 190,
-        height: 62,
-        fit: BoxFit.contain,
-        isNeedToRepeat: false,
-        muted: true,
-      );
-    }
-
-    // No clip for this amount (a big win's rounded share): the number itself, not a blank space.
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Text(
-        '$value',
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 30,
-          fontWeight: FontWeight.w900,
-        ),
+        ],
       ),
     );
   }
@@ -347,8 +439,8 @@ class _LuckyWinCardState extends State<_LuckyWinCard>
     return GestureDetector(
       onTap: _again,
       child: SizedBox(
-        width: 84,
-        height: 84,
+        width: 64,
+        height: 64,
         child: AnimatedBuilder(
           animation: _combo,
           builder: (context, child) {
@@ -359,8 +451,8 @@ class _LuckyWinCardState extends State<_LuckyWinCard>
           },
           child: Center(
             child: Container(
-              width: 72,
-              height: 72,
+              width: 54,
+              height: 54,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: const LinearGradient(
@@ -384,7 +476,7 @@ class _LuckyWinCardState extends State<_LuckyWinCard>
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w800,
-                      fontSize: 12,
+                      fontSize: 10,
                     ),
                   ),
                   if (_sent > 0)
@@ -393,7 +485,7 @@ class _LuckyWinCardState extends State<_LuckyWinCard>
                       style: const TextStyle(
                         color: Color(0xFFFFEB3B),
                         fontWeight: FontWeight.w900,
-                        fontSize: 11,
+                        fontSize: 10,
                       ),
                     ),
                 ],

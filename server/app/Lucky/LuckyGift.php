@@ -261,7 +261,32 @@ final class LuckyGift
             'parts' => self::parts((int) $row->win_total),
             'jp' => (int) $row->win_total >= 1000 ? 1 : 0,
             'at' => \Illuminate\Support\Carbon::parse((string) $row->created_at, 'UTC')->toIso8601String(),
+            // Who won, for the photo that floats on the left of the banner.
+            'name' => self::winnerName($userId),
+            'avatar' => self::winnerAvatar($userId),
         ];
+    }
+
+    /** The winner's display name; empty when it cannot be read, never a failed round. */
+    private static function winnerName(int $userId): string
+    {
+        try {
+            return (string) (\App\Models\User::query()->whereKey($userId)->value('name') ?? '');
+        } catch (\Throwable) {
+            return '';
+        }
+    }
+
+    /** The winner's photo link; empty when the user has none or it cannot be read. */
+    private static function winnerAvatar(int $userId): string
+    {
+        try {
+            $user = \App\Models\User::query()->find($userId);
+
+            return $user === null ? '' : (string) ($user->avatar ?? '');
+        } catch (\Throwable) {
+            return '';
+        }
     }
 
     /** The amounts the app carries a number clip for; anything outside this has no animation. */
