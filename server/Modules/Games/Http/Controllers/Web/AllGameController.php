@@ -125,7 +125,12 @@ class AllGameController extends MainController
         // storage_url). On any deploy where the two differ this grid points at a
         // host that does not serve the file.
         $grid->column('image', __('Image'))->display(function ($path) {
-            $url = getImagePath($path) ?: asset('images/image.png');
+            // A row synced from a provider may already carry a full URL (the merchant hosts the logo itself), so it is shown as it
+            // is; only a path on our own media disk is resolved through getImagePath().
+            $raw = trim((string) $path);
+            $url = preg_match('#^https?://#i', $raw) === 1
+                ? $raw
+                : (getImagePath($raw) ?: asset('images/image.png'));
             return \App\Admin\Support\GridImage::product($url, $this->id);
         });
 
