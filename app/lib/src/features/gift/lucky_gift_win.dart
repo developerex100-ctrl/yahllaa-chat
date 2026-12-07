@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:general/src/features/animated_media/widgets/show_svga.dart';
 import 'package:general/main.dart' show navKey;
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/gift/data/lucky_gift_remote.dart';
@@ -12,6 +13,13 @@ int _announcedRound = 0;
 
 /// The card on screen right now, so a second win replaces it instead of stacking another one.
 OverlayEntry? _openEntry;
+
+/// The multipliers the app carries a number clip for. These clips are the multiplier itself, not a
+/// coin amount: a 10000 clip with a 10000 bet pays 10000 x 10000 coins.
+const List<int> _clips = [
+  10, 20, 30, 50, 66, 88, 100, 200, 300, 400, 500, 666, 888,
+  1000, 2000, 3000, 4000, 6000, 8000, 9000, 10000,
+];
 
 /// Asks the server what the gift just sent paid. The multiplier stays in its ball at the top centre
 /// of the room, the way it always looked; the win itself goes into a small 3:1 banner on the left with
@@ -315,6 +323,48 @@ class _LuckyWinCardState extends State<_LuckyWinCard>
     );
   }
 
+  /// The face of the ball: the multiplier plays its own number clip when the app has one, so the
+  /// number is the same animated art the add-on uses. A multiplier outside the clip list falls back
+  /// to plain text.
+  Widget _multiplierFace(double size) {
+    final value = widget.multiplier.round();
+
+    if (_clips.contains(value)) {
+      return ShowSVGA(
+        svgaAssetPath:
+            'lib/src/features/gift/assets/cashback/wois_gift_number_$value.svga',
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
+        isNeedToRepeat: false,
+        muted: true,
+      );
+    }
+
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Padding(
+        padding: EdgeInsets.all(size * 0.18),
+        child: Text(
+          _times(widget.multiplier),
+          style: TextStyle(
+            color: const Color(0xFFFFEA00),
+            fontSize: size * 0.42,
+            fontWeight: FontWeight.w900,
+            height: 1,
+            shadows: const [
+              Shadow(
+                color: Colors.black87,
+                offset: Offset(0, 2),
+                blurRadius: 5,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   /// A colour that says how big the win is before the numbers are read: blue for the small ones,
   /// purple and orange in the middle, red at the top.
   Color _accent(double multiplier) {
@@ -404,28 +454,7 @@ class _LuckyWinCardState extends State<_LuckyWinCard>
             width: size,
             height: size,
           ),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Padding(
-              padding: EdgeInsets.all(size * 0.2),
-              child: Text(
-                _times(widget.multiplier),
-                style: TextStyle(
-                  color: const Color(0xFFFFEA00),
-                  fontSize: size * 0.34,
-                  fontWeight: FontWeight.w900,
-                  height: 1,
-                  shadows: const [
-                    Shadow(
-                      color: Colors.black87,
-                      offset: Offset(0, 2),
-                      blurRadius: 5,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+          _multiplierFace(size * 0.74),
         ],
       ),
     );
