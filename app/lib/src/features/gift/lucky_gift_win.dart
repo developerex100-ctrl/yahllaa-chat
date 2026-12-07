@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:general/main.dart' show navKey;
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/gift/data/lucky_gift_remote.dart';
@@ -321,50 +322,60 @@ class _LuckyWinCardState extends State<_LuckyWinCard>
     return const Color(0xFF00B0FF);
   }
 
-  /// The multiplier in a small glowing ball with a gold ring, so it still reads at a glance.
+  /// The multiplier in a round ball drawn from an SVG, so the edge stays a clean circle at any size,
+  /// with a glow in the win's colour behind it.
   Widget _orb(double size) {
     final accent = _accent(widget.multiplier);
 
     return Container(
       width: size,
       height: size,
-      alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: [
-            accent.withOpacity(0.85),
-            const Color(0xFF0D47A1),
-            const Color(0xFFFFD54F),
-          ],
-          stops: const [0.35, 0.78, 1],
-        ),
-        border: Border.all(color: const Color(0xFFFFD700), width: 2),
         boxShadow: [
           BoxShadow(
             color: accent.withOpacity(0.55),
-            blurRadius: 10,
-            spreadRadius: 1,
+            blurRadius: size * 0.22,
+            spreadRadius: size * 0.03,
+          ),
+          BoxShadow(
+            color: const Color(0x88000000),
+            blurRadius: size * 0.14,
+            offset: Offset(0, size * 0.05),
           ),
         ],
       ),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Padding(
-          padding: const EdgeInsets.all(4),
-          child: Text(
-            _times(widget.multiplier),
-            style: TextStyle(
-              color: const Color(0xFFFFEA00),
-              fontSize: size * 0.32,
-              fontWeight: FontWeight.w900,
-              height: 1,
-              shadows: const [
-                Shadow(color: Colors.black87, offset: Offset(0, 2), blurRadius: 4),
-              ],
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          SvgPicture.asset(
+            'lib/src/features/gift/assets/images/lucky_ball.svg',
+            width: size,
+            height: size,
+          ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: EdgeInsets.all(size * 0.2),
+              child: Text(
+                _times(widget.multiplier),
+                style: TextStyle(
+                  color: const Color(0xFFFFEA00),
+                  fontSize: size * 0.34,
+                  fontWeight: FontWeight.w900,
+                  height: 1,
+                  shadows: const [
+                    Shadow(
+                      color: Colors.black87,
+                      offset: Offset(0, 2),
+                      blurRadius: 5,
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
