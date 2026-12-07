@@ -14,6 +14,14 @@ class GiftChatLineView extends StatelessWidget {
 
   static final RegExp _mention = RegExp(r'@\w+');
 
+  /// Whether [wire] announces a lucky (cashback) round. Those rounds are drawn by their own card and
+  /// by the gift flying to the seat, so the chat keeps no line for them at all: a repeat press must
+  /// not fill the room with announcements of a gift nobody sent as an ordinary gift.
+  static bool isLuckyLine(String wire) {
+    if (!GiftChatLine.mentionsGift(wire)) return false;
+    return GiftChatLine.parse(wire)?.isLucky ?? false;
+  }
+
   /// The line in the reader's language; null when [wire] is not a gift line.
   static String? localized(String wire) {
     if (!GiftChatLine.mentionsGift(wire)) return null;

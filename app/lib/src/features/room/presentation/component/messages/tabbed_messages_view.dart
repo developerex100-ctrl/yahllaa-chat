@@ -22,7 +22,14 @@ int roomChatHeadCount(String rule) => rule.trim().isEmpty ? 0 : 1;
 List<UTDChatMessage> filterRoomMessages(
     List<UTDChatMessage> all, MessageTabType tab) {
   final giftLineIds = allGiftChatLineIds();
-  return all.where((m) => _roomMessageInTab(m, tab, giftLineIds)).toList();
+  // A lucky (cashback) round leaves no line in the chat: it is drawn by its card and by the gift
+  // flying to the seat, and its announcement under the typing box reads as spam.
+  final isLucky = Places.entry('gift.chat_line', 'gift')
+      ?.get<bool Function(String)>('isLucky');
+  return all
+      .where((m) => _roomMessageInTab(m, tab, giftLineIds))
+      .where((m) => isLucky == null || !isLucky(m.text))
+      .toList();
 }
 
 bool _roomMessageInTab(

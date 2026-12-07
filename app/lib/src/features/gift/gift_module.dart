@@ -107,7 +107,11 @@ class GiftModule implements FeatureModule, AppConfigAware, LanguageAware {
         (m) => GiftController().userEntro(m, GiftController().userIntroData));
     // How a gift line reads in the reader's language: a chat asks by key (`localize`: String? Function(String wire)).
     Places.register(
-        'gift.chat_line', PlaceEntry(id: 'gift', data: {'localize': GiftChatLineView.localized}));
+        'gift.chat_line',
+        PlaceEntry(id: 'gift', data: {
+          'localize': GiftChatLineView.localized,
+          'isLucky': GiftChatLineView.isLuckyLine,
+        }));
     Places.register('gift.session', giftSessionEntry);
     realtimeEventHandlers.register(giftBannerEvent);
     // The gift calls (catalog, bag, paid sends) and their use cases.
