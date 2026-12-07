@@ -256,10 +256,13 @@ final class LuckyGift
             'bet' => (int) $row->bet_total,
             'win' => (int) $row->win_total,
             'multiplier' => round(((int) $row->multiplier_bps) / 10000, 2),
-            // The win split into the numbers the app has a clip for, so the card plays one animation
-            // per number the way the add-on does. The parts always add up to the win itself.
-            'parts' => self::parts((int) $row->win_total),
+            // The number clips are the multiplier, not a coin amount: a 10000 clip means 10000x, and
+            // the win is bet x 10000. The card plays one clip per number here, so hand it the
+            // multiplier when the app has a clip for it, and nothing when it does not.
+            'parts' => self::clipFor((int) $row->multiplier_bps),
             'jp' => (int) $row->win_total >= 1000 ? 1 : 0,
+            // The card's look, so the banner can be resized from the panel without a new APK.
+            'card' => self::cardStyle(),
             'at' => \Illuminate\Support\Carbon::parse((string) $row->created_at, 'UTC')->toIso8601String(),
             // Who won, for the photo that floats on the left of the banner.
             'name' => self::winnerName($userId),
@@ -287,6 +290,46 @@ final class LuckyGift
         } catch (\Throwable) {
             return '';
         }
+    }
+
+    /**
+     * The card's look, written as one JSON setting named lucky_card: the banner's width share of the
+     * screen, its ratio, the photo size and the ball size, all in dp. Missing keys fall back to the
+     * sizes the app shipped with.
+     *
+     * @return array<string, mixed>
+     */
+    public static function cardStyle(): array
+    {
+        $raw = self::value('lucky_card');
+        $style = $raw === '' ? [] : (json_decode($raw, true) ?: []);
+
+        return [
+            'width_pct' => (float) ($style['width_pct'] ?? 0.62),
+            'ratio' => (float) ($style['ratio'] ?? 3),
+            'photo_px' => (int) ($style['photo_px'] ?? 76),
+            'ball_px' => (int) ($style['ball_px'] ?? 92),
+            'burst' => (bool) ($style['burst'] ?? true),
+        ];
+    }
+
+    /** The multipliers the app carries a number clip for: 10x up to 10000x. */
+    private const CLIPS = [
+        10, 20, 30, 50, 66, 88, 100, 200, 300, 400, 500, 666, 888,
+        1000, 2000, 3000, 4000, 6000, 8000, 9000, 10000,
+    ];
+
+    /**
+     * What the card should play for this round: the multiplier itself when a clip exists for it,
+     * otherwise an empty list so the card falls back to showing the win.
+     *
+     * @return list<int>
+     */
+    public static function clipFor(int $multiplierBps): array
+    {
+        $value = (int) round($multiplierBps / 10000);
+
+        return in_array($value, self::CLIPS, true) ? [$value] : [];
     }
 
     /** The amounts the app carries a number clip for; anything outside this has no animation. */
