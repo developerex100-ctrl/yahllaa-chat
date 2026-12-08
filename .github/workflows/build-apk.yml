@@ -122,9 +122,9 @@ jobs:
           keyPassword=${{ secrets.KEY_PASSWORD }}
           EOF
 
-      # Versi aplikasi naik sendiri tiap build: nama versi tetap, kode versi
-      # memakai nomor build (dan selalu lebih tinggi dari yang ada di pubspec),
-      # supaya APK baru selalu terbaca sebagai pembaruan oleh Android.
+      # Versi aplikasi naik sendiri tiap build: nama versi 1.0.1, 1.0.2, dst
+      # (patch +1 dan disimpan balik ke repo), kode versi memakai nomor build dan
+      # selalu lebih tinggi dari yang ada, supaya APK baru terbaca sebagai update.
       - name: Set version code
         working-directory: app
         run: |
@@ -132,17 +132,26 @@ jobs:
           import os, re
           p = 'pubspec.yaml'
           s = open(p).read()
-          m = re.search(r'^version:\s*([0-9]+(?:\.[0-9]+)*)(?:\+([0-9]+))?\s*$', s, re.M)
-          name = m.group(1)
-          cur = int(m.group(2) or 0)
+          m = re.search(r'^version:\s*([0-9]+)\.([0-9]+)\.([0-9]+)(?:\+([0-9]+))?\s*$', s, re.M)
+          major, minor, patch = int(m.group(1)), int(m.group(2)), int(m.group(3))
+          cur = int(m.group(4) or 0)
           run = int(os.environ['GITHUB_RUN_NUMBER'])
+          patch += 1
           code = run if run > cur else cur + 1
+          name = '%d.%d.%d' % (major, minor, patch)
           s = s[:m.start()] + 'version: %s+%d' % (name, code) + s[m.end():]
           open(p, 'w').write(s)
           with open(os.environ['GITHUB_ENV'], 'a') as f:
               f.write('APP_VERSION=%s\nAPP_VERSION_CODE=%d\n' % (name, code))
           print('versi build: %s+%d' % (name, code))
           PYCODE
+          # Simpan kenaikan versi ke repo agar build berikutnya lanjut 1.0.2, 1.0.3, dst.
+          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
+            git add pubspec.yaml
+            git -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" \
+              commit -m "chore(versi): ${APP_VERSION}+${APP_VERSION_CODE} [skip ci]" || true
+            git push origin HEAD:main || echo "PERINGATAN: gagal menyimpan kenaikan versi, build tetap jalan."
+          fi
 
       - name: Build APK
         working-directory: app
