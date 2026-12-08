@@ -13,6 +13,7 @@ import 'package:general/src/features/lucky_cashback/domain/lucky_cashback_config
 import 'package:general/src/features/lucky_cashback/lucky_cashback_strings.dart';
 import 'package:general/src/features/lucky_cashback/presentation/lucky_cashback_controller.dart';
 import 'package:general/src/features/lucky_cashback/presentation/view/widgets/lucky_keep_giving_button.dart';
+import 'package:general/src/features/lucky_gift/presentation/lucky_fly.dart';
 
 /// The lucky seat of the gift sheet, taken by the lucky cashback add-on ([GiftLucky.provide]).
 ///
@@ -22,6 +23,11 @@ class LuckyCashbackPort implements GiftLuckyPort {
   LuckyCashbackPort(this.controller);
 
   final LuckyCashbackController controller;
+
+  /// The round leaves the sender: the gift is thrown to the seats it went to (the base's flying gift),
+  /// instead of the full-screen banner a normal gift plays.
+  @override
+  void fly({required String image}) => LuckyFly.send(image: image);
 
   static int _coins() => int.tryParse(PlaceValue.listenable<String>('wallet.balance', 'coins').value ?? '') ?? 0;
 
