@@ -37,7 +37,7 @@ on:
       - 'v*'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: apk-${{ github.ref }}
@@ -122,6 +122,28 @@ jobs:
           keyPassword=${{ secrets.KEY_PASSWORD }}
           EOF
 
+      # Versi aplikasi naik sendiri tiap build: nama versi tetap, kode versi
+      # memakai nomor build (dan selalu lebih tinggi dari yang ada di pubspec),
+      # supaya APK baru selalu terbaca sebagai pembaruan oleh Android.
+      - name: Set version code
+        working-directory: app
+        run: |
+          python3 - <<'PYCODE'
+          import os, re
+          p = 'pubspec.yaml'
+          s = open(p).read()
+          m = re.search(r'^version:\s*([0-9]+(?:\.[0-9]+)*)(?:\+([0-9]+))?\s*$', s, re.M)
+          name = m.group(1)
+          cur = int(m.group(2) or 0)
+          run = int(os.environ['GITHUB_RUN_NUMBER'])
+          code = run if run > cur else cur + 1
+          s = s[:m.start()] + 'version: %s+%d' % (name, code) + s[m.end():]
+          open(p, 'w').write(s)
+          with open(os.environ['GITHUB_ENV'], 'a') as f:
+              f.write('APP_VERSION=%s\nAPP_VERSION_CODE=%d\n' % (name, code))
+          print('versi build: %s+%d' % (name, code))
+          PYCODE
+
       - name: Build APK
         working-directory: app
         run: |
@@ -133,13 +155,13 @@ jobs:
             --target-platform android-arm,android-arm64 \
             --dart-define=API_BASE_URL="$API_BASE_URL" \
             --dart-define=APP_BRAND_NAME="$APP_BRAND_NAME" \
-            --dart-define=APP_BUILD="$GITHUB_RUN_NUMBER"
+            --dart-define=APP_BUILD="$APP_VERSION_CODE"
           # The universal APK for anyone whose phone reports neither name: the
           # same app with every engine inside, which is the big one.
           flutter build apk --"$BUILD_KIND" \
             --dart-define=API_BASE_URL="$API_BASE_URL" \
             --dart-define=APP_BRAND_NAME="$APP_BRAND_NAME" \
-            --dart-define=APP_BUILD="$GITHUB_RUN_NUMBER"
+            --dart-define=APP_BUILD="$APP_VERSION_CODE"
           df -h /
 
       - name: Collect artifact
@@ -236,3 +258,19 @@ jobs:
         with:
           files: dist/*.apk
           generate_release_notes: true
+
+      # Tag rilis otomatis untuk repo app: v<nama>+<kode versi>. Tidak mengganti
+      # tag lama, jadi aman walau rilis sebelumnya sudah dikunci.
+      - name: Terbitkan tag rilis otomatis
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          tag="v${APP_VERSION}+${APP_VERSION_CODE}"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "tag $tag sudah ada, dilewati."
+            exit 0
+          fi
+          git tag -a "$tag" -m "Build ${APP_VERSION_CODE} (${GITHUB_SHA::7})"
+          git push origin "refs/tags/$tag"
+          echo "tag $tag terbit."
