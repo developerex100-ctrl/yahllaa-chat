@@ -10,8 +10,11 @@ class DanaTopupRemote {
   String get _base => '${EndPoints.baseURL}/dana-request';
 
   /// Mengirim satu permintaan untuk [amount] rupiah. Mengembalikan statusnya (pending/approved/rejected).
-  Future<String?> request({required int amount}) async {
-    final response = await _dio.post(_base, data: {'amount': amount});
+  Future<String?> request({required int amount, String? link}) async {
+    final response = await _dio.post(_base, data: {
+      'amount': amount,
+      if (link != null && link.isNotEmpty) 'link': link,
+    });
     final body = response.data;
     if (body is Map) {
       final data = body['data'];
