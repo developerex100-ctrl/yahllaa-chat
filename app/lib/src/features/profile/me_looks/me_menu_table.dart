@@ -62,6 +62,7 @@ Widget _asset(String image, double size) =>
 /// absent here, or a look absent from its map, draws at [MeMenuSpot.standard]
 /// with the row's own icon and title.
 final Map<String, Map<MeMenuSkin, MeMenuLook>> _looks = {
+  'seller': {MeMenuSkin.grid: const MeMenuLook(spot: MeMenuSpot.afterChargeAgency)},
   'agency': {
     MeMenuSkin.headerArt: MeMenuLook(
       spot: MeMenuSpot.first,

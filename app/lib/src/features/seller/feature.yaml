@@ -1,0 +1,7 @@
+# Panel seller di tab Profil: hanya tampil untuk user yang didaftarkan developer sebagai seller.
+id: seller
+enabled: true
+paths: [features/seller]
+requires: [profile]
+modules:
+  - {class: SellerModule, path: features/seller/seller_module.dart, order: 300}
