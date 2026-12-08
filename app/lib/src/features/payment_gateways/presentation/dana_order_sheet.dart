@@ -3,6 +3,9 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
+import 'package:get_it/get_it.dart';
+import 'package:general/src/core/index.dart';
+import 'package:general/src/features/payment_gateways/dana_topup_remote.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -81,6 +84,51 @@ class _DanaOrderBodyState extends State<_DanaOrderBody> {
   bool _failed = false;
 
   DanaOrder get order => widget.order;
+
+  String? _topupStatus;
+  bool _asking = false;
+
+  Future<void> _sendRequest() async {
+    if (_asking) return;
+    setState(() => _asking = true);
+    try {
+      final digits = order.amount.replaceAll(RegExp(r'[^0-9]'), '');
+      final status = await DanaTopupRemote(GetIt.I<DioFactory>()).request(
+        amount: int.tryParse(digits) ?? 0,
+      );
+      if (!mounted) return;
+      setState(() => _topupStatus = status);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _topupStatus = null);
+    } finally {
+      if (mounted) setState(() => _asking = false);
+    }
+  }
+
+  Future<void> _checkStatus() async {
+    try {
+      final status = await DanaTopupRemote(GetIt.I<DioFactory>()).status();
+      if (!mounted) return;
+      setState(() => _topupStatus = status ?? _topupStatus);
+    } catch (_) {
+      // diam: status lama dibiarkan
+    }
+  }
+
+  String get _statusText {
+    switch (_topupStatus) {
+      case 'approved':
+        return 'Disetujui, koin sudah masuk.';
+      case 'rejected':
+        return 'Permintaan ditolak.';
+      case 'pending':
+        return 'Menunggu persetujuan developer.';
+      default:
+        return '';
+    }
+  }
+
 
   @override
   void initState() {
@@ -177,8 +225,24 @@ class _DanaOrderBodyState extends State<_DanaOrderBody> {
               ),
               const SizedBox(height: 12),
               FilledButton(
-                onPressed: () => openDanaApp(context),
+                onPressed: () {
+                  _sendRequest();
+                  openDanaApp(context);
+                },
                 child: const Text('Buka aplikasi DANA'),
+              ),
+              if (_statusText.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  _statusText,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall,
+                ),
+              ],
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: _checkStatus,
+                child: const Text('Cek status topup'),
               ),
               const SizedBox(height: 8),
               OutlinedButton(
