@@ -177,7 +177,7 @@ class _DanaOrderBodyState extends State<_DanaOrderBody> {
               ),
               const SizedBox(height: 12),
               FilledButton(
-                onPressed: () => openDanaApp(context),
+                onPressed: () => openDanaApp(context, order),
                 child: const Text('Buka aplikasi DANA'),
               ),
               const SizedBox(height: 8),
@@ -255,7 +255,20 @@ Future<bool> _launchPackage(String packageName) async {
   }
 }
 
-Future<void> openDanaApp(BuildContext context) async {
+/// Tells the server the buyer has really opened DANA, so the developer's approval row appears
+/// at that moment and not when the QRIS order was made.
+Future<void> _markDanaOpened(DanaOrder order) async {
+  try {
+    final base = order.page.path.replaceAll(RegExp(r'/+$'), '');
+    final uri = order.page.replace(path: '$base/opened', queryParameters: const {});
+    await http
+        .get(uri, headers: const {'Accept': 'application/json'})
+        .timeout(const Duration(seconds: 6));
+  } catch (_) {}
+}
+
+Future<void> openDanaApp(BuildContext context, DanaOrder order) async {
+  await _markDanaOpened(order);
   // DANA Kasir is a separate app for business accounts; either one pays the same QRIS.
   var opened = await _launchPackage('id.dana');
   if (!opened) {
