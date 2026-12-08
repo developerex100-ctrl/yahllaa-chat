@@ -1,0 +1,5 @@
+# What the lucky cashback feature keeps on the phone: nothing. The multipliers and the combo length arrive with the app-check payload
+# (`lucky_cashback`) and live in memory; a win is drawn from the server's answer and forgotten when its animation ends.
+hive: []
+shared_preferences: []
+cache: []

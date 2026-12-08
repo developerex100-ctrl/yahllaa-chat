@@ -1,0 +1,5 @@
+# Assets the lucky cashback feature names: none. Everything it shows is painted in code (see presentation/view/widgets). The pictures it
+# loads (the sender's photo, the gift's image) come from the server by URL.
+assets: []
+
+fonts: |
