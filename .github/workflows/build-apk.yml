@@ -154,7 +154,13 @@ jobs:
             git add pubspec.yaml
             git -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" \
               commit -m "chore(versi): ${APP_VERSION}+${APP_VERSION_CODE} [skip ci]" || true
-            git push origin HEAD:main || echo "PERINGATAN: gagal menyimpan kenaikan versi, build tetap jalan."
+            saved=0
+            for i in 1 2 3; do
+              git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+              if git push origin HEAD:main; then saved=1; echo "versi tersimpan ke repo."; break; fi
+              sleep 5
+            done
+            [ "$saved" = "1" ] || echo "PERINGATAN: gagal menyimpan kenaikan versi, build tetap jalan."
           fi
 
       - name: Build APK
@@ -277,13 +283,17 @@ jobs:
       - name: Terbitkan tag rilis otomatis
         if: github.ref == 'refs/heads/main'
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
           tag="v${APP_VERSION}+${APP_VERSION_CODE}"
-          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+          code=$(curl -s -o /tmp/tag.json -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer ${GITHUB_TOKEN}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/git/refs" \
+            -d "{\"ref\":\"refs/tags/${tag}\",\"sha\":\"${GITHUB_SHA}\"}")
+          if [ "$code" = "201" ]; then
+            echo "tag $tag terbit."
+          elif [ "$code" = "422" ]; then
             echo "tag $tag sudah ada, dilewati."
-            exit 0
+          else
+            echo "tag $tag gagal: HTTP $code"
+            cat /tmp/tag.json
+            exit 1
           fi
-          git tag -a "$tag" -m "Build ${APP_VERSION_CODE} (${GITHUB_SHA::7})"
-          git push origin "refs/tags/$tag"
-          echo "tag $tag terbit."
