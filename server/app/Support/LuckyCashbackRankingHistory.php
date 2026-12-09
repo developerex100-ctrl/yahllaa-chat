@@ -12,8 +12,11 @@ use Modules\Ranking\Ports\ScoreHistory;
  * The `lucky` board's producer for the LuckyCashback box (the module installed in place of the old lucky gifts).
  *
  * The module keeps every round in `f_lucky_cashback__rounds` and reports nothing to the ranking, so the lucky board had no
- * producer at all and read as empty ("NO Data", "My total: 0"). The points are the sender's turnover: SUM(cost) per sender,
- * the same spending number the old box reported (`cost` is already price x quantity, so the quantity is never counted again).
+ * producer at all and read as empty ("NO Data", "My total: 0").
+ *
+ * The points are 5% of what the sender spent: a 10.000 send counts 500 into the board (owner's rule, 2026-12-10). `cost` is
+ * already price x quantity, so the quantity is never counted again, and the share is rounded to whole coins so the board
+ * never shows a fraction.
  *
  * Only served while the module's table exists (SchemaProbe): a base without the module answers nothing and its board stays
  * exactly as empty as before.
@@ -23,6 +26,9 @@ final class LuckyCashbackRankingHistory implements ScoreHistory
     private const TABLE = 'f_lucky_cashback__rounds';
 
     private const SECTION = 'lucky';
+
+    /** how much of a send counts into the board: 5% (10.000 sent -> 500 points) */
+    private const RATE = 0.05;
 
     public function sections(): array
     {
@@ -46,6 +52,8 @@ final class LuckyCashbackRankingHistory implements ScoreHistory
             $query->where('created_at', '<=', $to->format('Y-m-d H:i:s'));
         }
 
-        return $query->groupBy('sender_id')->pluck('score', 'member')->map(static fn ($score): float => (float) $score)->all();
+        return $query->groupBy('sender_id')->pluck('score', 'member')
+            ->map(static fn ($cost): float => (float) round((float) $cost * self::RATE))
+            ->all();
     }
 }
