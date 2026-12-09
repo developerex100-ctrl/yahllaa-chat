@@ -106,19 +106,24 @@ class _LuckyWinOrbState extends State<LuckyWinOrb> with SingleTickerProviderStat
                     child: LuckyOutlinedText('x${o.multiplier}', size: size * 0.26, edgeWidth: size * 0.022),
                   ),
                   Positioned(
-                    bottom: size * 0.2,
+                    bottom: size * 0.17,
                     child: _Ribbon(
-                      width: size * 1.18,
-                      height: size * 0.22,
+                      width: size * 1.2,
+                      height: size * 0.26,
                       palette: palette,
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          LuckyAvatar(image: o.sender.image, name: o.sender.name, size: size * 0.13),
-                          SizedBox(width: size * 0.03),
-                          LuckyCoin(size: size * 0.1),
+                          LuckyAvatar(
+                            image: o.sender.image,
+                            name: o.sender.name,
+                            size: size * 0.17,
+                            borderWidth: size * 0.014,
+                          ),
+                          SizedBox(width: size * 0.028),
+                          LuckyCoin(size: size * 0.105),
                           SizedBox(width: size * 0.015),
-                          LuckyOutlinedText(LuckyCashbackStrings.coins(shown), size: size * 0.115, edgeWidth: size * 0.012),
+                          LuckyOutlinedText(LuckyCashbackStrings.coins(shown), size: size * 0.12, edgeWidth: size * 0.012),
                         ],
                       ),
                     ),
@@ -153,21 +158,35 @@ class _BallPainter extends CustomPainter {
         ..color = palette.light.withAlpha(90)
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.16),
     );
-    // the ball
+    // the shadow it casts, so the ball sits in the picture instead of floating flat
+    canvas.drawOval(
+      Rect.fromCenter(center: c + Offset(0, r * 0.95), width: r * 1.45, height: r * 0.3),
+      Paint()
+        ..color = palette.dark.withAlpha(110)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.1),
+    );
+    // the ball itself: a light spot up left, the colour through the middle, the dark side low right
     canvas.drawCircle(
       c,
       r,
       Paint()
         ..shader = RadialGradient(
-          center: const Alignment(-0.35, -0.45),
-          radius: 1.05,
-          colors: [palette.light, palette.mid, palette.dark],
-          stops: const [0, 0.55, 1],
+          center: const Alignment(-0.38, -0.48),
+          radius: 1.2,
+          colors: [
+            Color.lerp(palette.light, Colors.white, 0.42)!,
+            palette.light,
+            palette.mid,
+            palette.dark,
+          ],
+          stops: const [0, 0.3, 0.66, 1],
         ).createShader(rect),
     );
-    // the gold swirl on its right side
+
     canvas.save();
     canvas.clipPath(Path()..addOval(rect));
+
+    // the gold swirl on its right side
     final swirl = Path()
       ..moveTo(c.dx + r * 0.25, c.dy - r)
       ..quadraticBezierTo(c.dx + r * 1.25, c.dy - r * 0.1, c.dx + r * 0.1, c.dy + r)
@@ -183,6 +202,30 @@ class _BallPainter extends CustomPainter {
           colors: [Color(0x00FFD86B), Color(0xCCFFC21A), Color(0xFFE08A00)],
         ).createShader(rect),
     );
+    // the side that turns away from the light
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(0.55, 0.62),
+          radius: 1.05,
+          colors: [palette.dark.withAlpha(0), palette.dark.withAlpha(170)],
+          stops: const [0.5, 1],
+        ).createShader(rect),
+    );
+    // the gloss up left and the small bounce low right: what makes it read as a sphere
+    final gloss = Rect.fromCenter(center: c + Offset(-r * 0.36, -r * 0.5), width: r * 0.95, height: r * 0.55);
+    canvas.drawOval(
+      gloss,
+      Paint()
+        ..shader = RadialGradient(colors: [Colors.white.withAlpha(205), Colors.white.withAlpha(0)]).createShader(gloss),
+    );
+    final bounce = Rect.fromCenter(center: c + Offset(r * 0.3, r * 0.42), width: r * 0.6, height: r * 0.34);
+    canvas.drawOval(
+      bounce,
+      Paint()
+        ..shader = RadialGradient(colors: [Colors.white.withAlpha(95), Colors.white.withAlpha(0)]).createShader(bounce),
+    );
     // a band of light that crosses the ball as the picture plays
     final x = c.dx - r * 1.4 + (r * 2.8) * shine;
     canvas.drawRect(
@@ -192,18 +235,20 @@ class _BallPainter extends CustomPainter {
             .createShader(Rect.fromLTWH(x - r * 0.18, c.dy - r, r * 0.36, r * 2)),
     );
     canvas.restore();
-    // the gold rim and the highlight
+
+    // a soft rim of light, brightest at the top, so nothing is drawn as a hard line
     canvas.drawCircle(
       c,
       r,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = r * 0.05
-        ..color = const Color(0xFFFFD86B),
-    );
-    canvas.drawOval(
-      Rect.fromCenter(center: c + Offset(-r * 0.38, -r * 0.5), width: r * 0.5, height: r * 0.26),
-      Paint()..color = const Color(0x66FFFFFF),
+        ..strokeWidth = r * 0.055
+        ..shader = SweepGradient(
+          startAngle: -math.pi * 0.9,
+          endAngle: math.pi * 1.4,
+          colors: const [Color(0xFFFFF6D0), Color(0xFFFFD86B), Color(0x00FFD86B), Color(0xFFFFF6D0)],
+          stops: const [0, 0.28, 0.62, 1],
+        ).createShader(rect),
     );
   }
 
@@ -289,7 +334,6 @@ class _RibbonPainter extends CustomPainter {
     final w = size.width;
     final h = bandHeight;
     final tail = w * 0.12;
-    final dark = Paint()..color = palette.ribbonDark;
 
     // the two tails, behind and lower than the band, each with a notch
     for (final left in [true, false]) {
@@ -302,7 +346,15 @@ class _RibbonPainter extends CustomPainter {
         ..lineTo(x0, h * 1.35)
         ..lineTo(x0 + dir * tail * 0.5, h * 0.85)
         ..close();
-      canvas.drawPath(path, dark);
+      canvas.drawPath(
+        path,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [palette.ribbon, palette.ribbonDark],
+          ).createShader(Rect.fromLTWH(0, h * 0.35, w, h)),
+      );
     }
     // the band, bowed a little
     final band = Path()
@@ -311,21 +363,38 @@ class _RibbonPainter extends CustomPainter {
       ..lineTo(w - tail, h)
       ..quadraticBezierTo(w / 2, h * 0.84, tail, h)
       ..close();
+    // a soft shadow under the band instead of an outline
+    canvas.drawPath(
+      band.shift(Offset(0, h * 0.1)),
+      Paint()
+        ..color = palette.ribbonDark.withAlpha(120)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, h * 0.22),
+    );
+    // the band: light at the top, deep at the bottom, nothing drawn around it
     canvas.drawPath(
       band,
       Paint()
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color.lerp(palette.ribbon, Colors.white, 0.25)!, palette.ribbon, palette.ribbonDark],
+          colors: [
+            Color.lerp(palette.ribbon, Colors.white, 0.38)!,
+            palette.ribbon,
+            palette.ribbonDark,
+          ],
+          stops: const [0, 0.55, 1],
         ).createShader(Rect.fromLTWH(0, 0, w, h)),
     );
+    // the gloss along the top edge, so the band looks rounded
     canvas.drawPath(
       band,
       Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2
-        ..color = const Color(0x88FFFFFF),
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Colors.white.withAlpha(90), Colors.white.withAlpha(0)],
+          stops: const [0, 0.6],
+        ).createShader(Rect.fromLTWH(0, 0, w, h)),
     );
   }
 
