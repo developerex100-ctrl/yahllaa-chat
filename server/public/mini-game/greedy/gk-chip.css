@@ -1,0 +1,96 @@
+/* Chip taruhan Greedy: bentuk chip casino (gerigi merah-emas, muka krem, angka di tengah).
+   Dipasang lewat <link> di index.html; kelas gk-rail/gk-chip/gk-badge dipakai bundel halaman. */
+.gk-rail {
+  gap: .5rem;
+}
+
+.gk-chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  padding: 0;
+  border: 2.5px solid #14100c;
+  border-radius: 50%;
+  font: inherit;
+  font-size: .6rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.02em;
+  color: #2a1607;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .7);
+  background: repeating-conic-gradient(from 0deg at 50% 50%,
+      #c62828 0deg 15deg,
+      #f7c948 15deg 30deg);
+  box-shadow: 0 3px 0 #14100c, 0 5px 9px rgba(0, 0, 0, .28);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+}
+
+/* muka chip */
+.gk-chip::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #fff8e0 0%, #ffe493 48%, #e8a621 100%);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, .8),
+    inset 0 0 0 3.5px rgba(140, 80, 0, .28),
+    inset 0 -4px 7px rgba(120, 60, 0, .3);
+}
+
+/* kilau atas */
+.gk-chip::after {
+  content: "";
+  position: absolute;
+  inset: 8px 10px auto 10px;
+  height: 34%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .75), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+.gk-chip:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #14100c, 0 2px 4px rgba(0, 0, 0, .25);
+}
+
+/* chip yang sedang dipilih (kelas bg-accent dari bundel) */
+.gk-chip[class*="bg-accent"] {
+  filter: brightness(1.06) saturate(1.12);
+  box-shadow:
+    0 3px 0 #14100c,
+    0 0 0 3px #ffd84d,
+    0 0 12px rgba(255, 216, 77, .65),
+    0 6px 10px rgba(0, 0, 0, .3);
+}
+
+/* lencana jumlah taruhan di atas tombol kelompok */
+.gk-badge {
+  position: absolute;
+  top: -.55rem;
+  left: 50%;
+  z-index: 2;
+  padding: 0 .32rem;
+  transform: translateX(-50%);
+  border: 2px solid #14100c;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #fff5cc, #f7c948);
+  color: #2a1607;
+  font-size: .58rem;
+  font-weight: 800;
+  line-height: 1.35;
+  white-space: nowrap;
+  box-shadow: 0 2px 0 #14100c;
+}
+
+@media (max-height: 700px) {
+  .gk-chip {
+    width: 3rem;
+    height: 3rem;
+    font-size: .55rem;
+  }
+}

@@ -38,6 +38,8 @@ jobs:
           scp -q -i ~/.ssh/unduh -P "$port" server/app/Http/Controllers/LuckyGiftAdminController.php "$user@$UNDUH_HOST:/tmp/LuckyGiftAdminController.php"
           scp -q -i ~/.ssh/unduh -P "$port" server/resources/views/lucky/index.blade.php "$user@$UNDUH_HOST:/tmp/lucky-index.blade.php"
           scp -q -i ~/.ssh/unduh -P "$port" server/app/Support/LuckyCashbackRankingHistory.php "$user@$UNDUH_HOST:/tmp/LuckyCashbackRankingHistory.php"
+          scp -q -i ~/.ssh/unduh -P "$port" server/public/mini-game/greedy/gk-chip.css "$user@$UNDUH_HOST:/tmp/gk-chip.css"
+
           scp -q -i ~/.ssh/unduh -P "$port" server/app/Providers/AppServiceProvider.php "$user@$UNDUH_HOST:/tmp/AppServiceProvider.php"
           scp -q -i ~/.ssh/unduh -P "$port" scripts/deploy-server.sh "$user@$UNDUH_HOST:/tmp/deploy-server.sh"
           ssh -i ~/.ssh/unduh -p "$port" "$user@$UNDUH_HOST" "RESTART='$RESTART' bash /tmp/deploy-server.sh"
