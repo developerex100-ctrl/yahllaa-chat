@@ -52,4 +52,9 @@ fi
 # Isi papan lucky sekarang juga, tidak perlu menunggu jadwal 15 menit.
 docker exec "$C" php artisan ranking:backfill lucky || echo "PERINGATAN: ranking:backfill lucky gagal, jadwal 15 menit tetap jalan"
 
+# Halaman unduh: tulis ulang dari version.json, jangan biarkan daftar versinya kacau.
+if [ -d /opt/server/unduh ]; then
+  MODE=page bash /tmp/publish-unduh.sh >/dev/null 2>&1 && echo "halaman unduh ditulis ulang" || echo "PERINGATAN: halaman unduh tidak ditulis ulang"
+fi
+
 echo "DEPLOY_OK"
