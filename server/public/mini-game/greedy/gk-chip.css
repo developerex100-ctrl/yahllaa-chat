@@ -25,14 +25,18 @@
       #c62828 0deg 15deg,
       #f7c948 15deg 30deg);
   box-shadow: 0 3px 0 #14100c, 0 5px 9px rgba(0, 0, 0, .28);
+  /* konteks tumpukan sendiri: muka chip ditaruh di belakang angka, bukan menutupinya */
+  isolation: isolate;
+  z-index: 0;
   -webkit-tap-highlight-color: transparent;
   transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
 }
 
-/* muka chip */
+/* muka chip: di belakang angka (z-index negatif di dalam konteks tombol) */
 .gk-chip::before {
   content: "";
   position: absolute;
+  z-index: -1;
   inset: 6px;
   border-radius: 50%;
   background: radial-gradient(circle at 34% 28%, #fff8e0 0%, #ffe493 48%, #e8a621 100%);
@@ -46,6 +50,7 @@
 .gk-chip::after {
   content: "";
   position: absolute;
+  z-index: -1;
   inset: 8px 10px auto 10px;
   height: 34%;
   border-radius: 50%;

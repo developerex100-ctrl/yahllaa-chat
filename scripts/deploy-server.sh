@@ -19,7 +19,7 @@ docker cp /tmp/lucky-index.blade.php "$C:/app/resources/views/lucky/index.blade.
 # Berkas ini dipasang lagi dan tautannya disisipkan sekali saja (kalau belum ada).
 docker cp /tmp/gk-chip.css "$C:/app/public/mini-game/greedy/gk-chip.css" || fail "salin gk-chip.css" 16
 docker exec "$C" sh -c 'chown www-data:www-data /app/public/mini-game/greedy/gk-chip.css; chmod 644 /app/public/mini-game/greedy/gk-chip.css'
-docker exec "$C" php -r '$f="/app/public/mini-game/greedy/index.html"; if (is_file($f)) { $h=file_get_contents($f); if (strpos($h,"gk-chip.css")===false) { $h=str_replace("</head>", "  <link rel=\"stylesheet\" href=\"./gk-chip.css?v=1\" />\n</head>", $h); file_put_contents($f, $h); echo "tautan chip ditambahkan".PHP_EOL; } else { echo "tautan chip sudah ada".PHP_EOL; } } else { echo "halaman greedy tidak ada".PHP_EOL; }'
+docker exec "$C" php -r '$f="/app/public/mini-game/greedy/index.html"; if (is_file($f)) { $h=file_get_contents($f); if (strpos($h,"gk-chip.css")===false) { $h=str_replace("</head>", "  <link rel=\"stylesheet\" href=\"./gk-chip.css?v=2\" />\n</head>", $h); echo "tautan chip ditambahkan".PHP_EOL; } else { $h=preg_replace("/gk-chip\\.css\\?v=\\d+/", "gk-chip.css?v=2", $h); file_put_contents($f,$h); echo "versi tautan chip diperbarui".PHP_EOL; } if (strpos($h,"gk-chip.css")!==false) { file_put_contents($f,$h); } } else { echo "halaman greedy tidak ada".PHP_EOL; }'
 
 docker exec "$C" sh -c 'cp -f app/Providers/AppServiceProvider.php app/Providers/AppServiceProvider.php.bak 2>/dev/null || true'
 docker cp /tmp/LuckyCashbackRankingHistory.php "$C:/app/app/Support/LuckyCashbackRankingHistory.php" || fail "salin LuckyCashbackRankingHistory.php" 14
