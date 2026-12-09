@@ -5,6 +5,9 @@ import 'package:general/src/features/lucky_cashback/presentation/view/widgets/lu
 
 /// The strip above the chat while somebody is on a lucky combo: their photo and name, the gift with the combo count ("x3"), and
 /// what the last send gave back ("+15000"). The count bumps each time it grows.
+///
+/// The pill is drawn as a rounded 3D slab: a deep base, a gloss along its top edge and a soft shadow under it, with no outline and
+/// no line at the bottom. The photo sits clear of the rounded end, so it is never clipped.
 class LuckyComboStrip extends StatelessWidget {
   const LuckyComboStrip({super.key, required this.outcome});
 
@@ -13,70 +16,111 @@ class LuckyComboStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final o = outcome;
+    const radius = 31.0;
     return Container(
-      height: 56,
-      padding: const EdgeInsets.only(left: 4, right: 6),
+      height: 62,
+      padding: const EdgeInsets.only(left: 12, right: 10),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [Color(0xFF7A2E12), Color(0xFFD9772B), Color(0x00D9772B)], stops: [0, 0.55, 1]),
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(radius),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFC2621F), Color(0xFF8A3512), Color(0xFF57200A)],
+          stops: [0, 0.52, 1],
+        ),
+        boxShadow: const [
+          BoxShadow(color: Color(0x66000000), blurRadius: 16, offset: Offset(0, 7), spreadRadius: -4),
+          BoxShadow(color: Color(0x33FFB066), blurRadius: 10, offset: Offset(0, -2), spreadRadius: -5),
+        ],
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+      child: Stack(
         children: [
-          LuckyAvatar(image: o.sender.image, name: o.sender.name, size: 46, borderWidth: 2),
-          const SizedBox(width: 8),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 96),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  o.sender.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
-                ),
-                Text(
-                  o.giftName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Color(0xFFFFE9A8), fontSize: 12),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 6),
-          if (o.giftImage.isNotEmpty)
-            Image.network(o.giftImage, width: 38, height: 38, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const SizedBox(width: 38)),
-          const SizedBox(width: 4),
-          // a new key per count: the number pops again every time the combo grows
-          TweenAnimationBuilder<double>(
-            key: ValueKey('combo_${o.comboId}_${o.combo.count}'),
-            tween: Tween(begin: 1.6, end: 1),
-            duration: const Duration(milliseconds: 260),
-            curve: Curves.easeOutBack,
-            builder: (_, scale, child) => Transform.scale(scale: scale, child: child),
-            child: LuckyOutlinedText('x${o.combo.count}', size: 24, edgeWidth: 3, italic: true),
-          ),
-          const SizedBox(width: 8),
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          // the gloss along the top edge: this is what makes it look like a solid slab
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
+                  borderRadius: BorderRadius.circular(radius),
+                  gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Color(0xFFD9261C), Color(0xFF8E0B0B)],
+                    colors: [Colors.white.withAlpha(72), Colors.white.withAlpha(0)],
+                    stops: const [0, 0.62],
                   ),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFFFFD86B), width: 1.5),
                 ),
-                child: LuckyOutlinedText('+${LuckyCashbackStrings.coins(o.totalWin)}', size: 18, edgeWidth: 2.5, italic: true),
               ),
-              const Positioned(right: -6, bottom: -9, child: LuckyProTag(scale: 0.9)),
+            ),
+          ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(color: Colors.black.withAlpha(90), blurRadius: 8, offset: const Offset(0, 3), spreadRadius: -1),
+                  ],
+                ),
+                child: LuckyAvatar(image: o.sender.image, name: o.sender.name, size: 48, borderWidth: 2.5),
+              ),
+              const SizedBox(width: 9),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 96),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      o.sender.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
+                    ),
+                    Text(
+                      o.giftName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Color(0xFFFFE9A8), fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              if (o.giftImage.isNotEmpty)
+                Image.network(o.giftImage, width: 38, height: 38, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const SizedBox(width: 38)),
+              const SizedBox(width: 4),
+              // a new key per count: the number pops again every time the combo grows
+              TweenAnimationBuilder<double>(
+                key: ValueKey('combo_${o.comboId}_${o.combo.count}'),
+                tween: Tween(begin: 1.6, end: 1),
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutBack,
+                builder: (_, scale, child) => Transform.scale(scale: scale, child: child),
+                child: LuckyOutlinedText('x${o.combo.count}', size: 24, edgeWidth: 3, italic: true),
+              ),
+              const SizedBox(width: 8),
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFFF03A2C), Color(0xFFA1100B), Color(0xFF7A0A06)],
+                        stops: [0, 0.55, 1],
+                      ),
+                      borderRadius: BorderRadius.circular(9),
+                      boxShadow: const [
+                        BoxShadow(color: Color(0x55000000), blurRadius: 8, offset: Offset(0, 3), spreadRadius: -2),
+                      ],
+                    ),
+                    child: LuckyOutlinedText('+${LuckyCashbackStrings.coins(o.totalWin)}', size: 18, edgeWidth: 2.5, italic: true),
+                  ),
+                  const Positioned(right: -6, bottom: -9, child: LuckyProTag(scale: 0.9)),
+                ],
+              ),
             ],
           ),
         ],
