@@ -1,0 +1,12 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+# The lucky gift cashback add-on of the gifts (server add-on `lucky_cashback`): it takes the lucky seat of the gift sheet
+# (GiftLucky.provide), so it is installed INSTEAD of features/lucky_gift, never beside it.
+id: lucky_cashback
+enabled: true
+paths: [features/lucky_cashback]
+components: [idempotency_key]
+requires: [gift]
+# Words that name this feature: the base may not carry them.
+guard: lucky_cashback ~ [Ll]ucky_?[Cc]ashback
+modules:
+  - {class: LuckyCashbackModule, path: features/lucky_cashback/lucky_cashback_module.dart, order: 295}

@@ -1,0 +1,3 @@
+# Packages this feature imports and the base does not: none. The ball, the ribbon, the banner and the strips are drawn in code
+# (gradients and painters), so the add-on ships no animation file and needs no player of its own.
+pubspec_dependencies: |
