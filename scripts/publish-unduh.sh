@@ -25,6 +25,8 @@ else
 fi
 [ -n "${BUILD:-}" ] || BUILD=0
 [ -n "${TGL:-}" ] || TGL="-"
+# Tanggal tidak diketahui (mode halaman tanpa riwayat): barisnya tidak ditampilkan.
+if [ "$TGL" = "-" ]; then tgl_html=""; else tgl_html="<p class=\"t\">${TGL}</p>"; fi
 
 # Versi terakhir, terbaru di atas, paling banyak lima.
 sebelum=""
@@ -65,7 +67,7 @@ ul{list-style:none;padding:0;margin:0;font-size:13px;color:#aab6c8;line-height:1
 <img src="logo.png" alt="Yahllaa Chat" width="92" height="92" style="border-radius:22px">
 <h1>Yahllaa Chat</h1>
 <p class="v">Versi ${VERSI:-$BUILD} &middot; build ${BUILD}</p>
-<p class="t">${TGL}</p>
+${tgl_html}
 <a class="b" href="yahllaa-chat-arm64.apk">Unduh APK 64-bit (disarankan)</a>
 <a class="b s" href="yahllaa-chat-armv7.apk">Unduh APK 32-bit</a>
 <a class="b s" href="yahllaa-chat-universal.apk">Unduh APK universal</a>
