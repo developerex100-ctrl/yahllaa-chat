@@ -145,11 +145,11 @@ jobs:
           with open(os.environ['GITHUB_ENV'], 'a') as f:
               f.write('APP_VERSION=%s\nAPP_VERSION_CODE=%d\n' % (name, code))
           with open('/tmp/ver.txt', 'w') as f:
-              f.write('%s %d' % (name, code))
+              f.write('%s %d\n' % (name, code))
           print('versi build: %s+%d' % (name, code))
           PYCODE
           # Simpan kenaikan versi ke repo agar build berikutnya lanjut 1.0.2, 1.0.3, dst.
-          if [ -f /tmp/ver.txt ]; then read APP_VERSION APP_VERSION_CODE < /tmp/ver.txt; export APP_VERSION APP_VERSION_CODE; fi
+          if [ -f /tmp/ver.txt ]; then read APP_VERSION APP_VERSION_CODE < /tmp/ver.txt || true; export APP_VERSION APP_VERSION_CODE; fi
           if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
             git add pubspec.yaml
             git -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" \
