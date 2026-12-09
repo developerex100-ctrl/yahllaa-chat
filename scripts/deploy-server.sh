@@ -33,6 +33,14 @@ if ! docker exec "$C" php -l app/Providers/AppServiceProvider.php; then
   fail "sintaks AppServiceProvider.php (versi lama dikembalikan)" 24
 fi
 
+# Taruhan mini game bebas: blok penolakan "amount > 5000000" dibuang dari wallet controller.
+# Idempoten: kalau batasnya sudah tidak ada, tidak ada yang diubah.
+docker exec "$C" sh -c 'test -f app/Http/Controllers/MiniGameWallet2Controller.php.bak || cp app/Http/Controllers/MiniGameWallet2Controller.php app/Http/Controllers/MiniGameWallet2Controller.php.bak' || true
+docker exec "$C" php -r '$f="app/Http/Controllers/MiniGameWallet2Controller.php"; if (!is_file($f)) { echo "controller wallet tidak ada".PHP_EOL; } else { $s=file_get_contents($f); $out=array(); $lewati=false; $dalam=0; $buang=0; foreach (explode("\n",$s) as $b) { if (!$lewati && strpos($b,"amount > 5000000")!==false) { $lewati=true; $dalam=0; $buang++; } if ($lewati) { $dalam += substr_count($b,"{") - substr_count($b,"}"); if ($dalam<=0 && strpos($b,"}")!==false) { $lewati=false; } continue; } $out[]=$b; } if ($buang>0) { file_put_contents($f, implode("\n",$out)); echo "batas taruhan dibuang: ".$buang." blok".PHP_EOL; } else { echo "batas taruhan memang sudah tidak ada".PHP_EOL; } }'
+docker exec "$C" php -l app/Http/Controllers/MiniGameWallet2Controller.php || fail "sintaks MiniGameWallet2Controller.php" 25
+docker exec "$C" sh -c 'grep -n "5000000\|terlalu besar" app/Http/Controllers/MiniGameWallet2Controller.php || echo "sisa batas: tidak ada"'
+docker exec "$C" sh -c 'sed -n "372,390p" app/Http/Controllers/MiniGameWallet2Controller.php'
+
 docker exec "$C" php artisan view:clear || echo "view:clear dilewati"
 docker exec "$C" php artisan optimize:clear || echo "optimize:clear dilewati"
 
