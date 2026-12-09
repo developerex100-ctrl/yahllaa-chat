@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:general/src/core/constants/end_points.dart';
 
 /// A small gold coin, painted (the add-on ships no image).
 class LuckyCoin extends StatelessWidget {
@@ -76,6 +77,8 @@ class LuckyAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The server may send a bare path ("/uploads/.."), so resolve it the way every other screen does.
+    final src = EndPoints.getImage(image);
     final letter = name.trim().isEmpty ? '?' : name.trim().characters.first.toUpperCase();
     final fallback = Container(
       color: const Color(0xFF5B3FA8),
@@ -93,10 +96,10 @@ class LuckyAvatar extends StatelessWidget {
         border: Border.all(color: borderColor, width: borderWidth),
       ),
       child: ClipOval(
-        child: image.isEmpty
+        child: src.isEmpty
             ? fallback
             : Image.network(
-                image,
+                src,
                 fit: BoxFit.cover,
                 width: size,
                 height: size,

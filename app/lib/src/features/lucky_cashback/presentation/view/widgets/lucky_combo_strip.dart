@@ -22,15 +22,16 @@ class LuckyComboStrip extends StatelessWidget {
       padding: const EdgeInsets.only(left: 12, right: 10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
+        // four stops: a lit crown, the body, the shaded base, the dark underside
         gradient: const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFFC2621F), Color(0xFF8A3512), Color(0xFF57200A)],
-          stops: [0, 0.52, 1],
+          colors: [Color(0xFFE58C3C), Color(0xFFBE5A1D), Color(0xFF7E340F), Color(0xFF471905)],
+          stops: [0, 0.36, 0.72, 1],
         ),
         boxShadow: const [
-          BoxShadow(color: Color(0x66000000), blurRadius: 16, offset: Offset(0, 7), spreadRadius: -4),
-          BoxShadow(color: Color(0x33FFB066), blurRadius: 10, offset: Offset(0, -2), spreadRadius: -5),
+          BoxShadow(color: Color(0x88000000), blurRadius: 18, offset: Offset(0, 9), spreadRadius: -4),
+          BoxShadow(color: Color(0x55FFC46B), blurRadius: 14, offset: Offset(0, -3), spreadRadius: -6),
         ],
       ),
       child: Stack(
@@ -44,8 +45,41 @@ class LuckyComboStrip extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Colors.white.withAlpha(72), Colors.white.withAlpha(0)],
-                    stops: const [0, 0.62],
+                    colors: [Colors.white.withAlpha(96), Colors.white.withAlpha(0)],
+                    stops: const [0, 0.55],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // the shade that collects at the bottom, so the slab reads as thick
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(radius),
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: [Colors.black.withAlpha(84), Colors.black.withAlpha(0)],
+                    stops: const [0, 0.42],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // a narrow embossed highlight across the crown
+          Positioned(
+            left: 20,
+            right: 20,
+            top: 5,
+            height: 9,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(9),
+                  gradient: LinearGradient(
+                    colors: [Colors.white.withAlpha(0), Colors.white.withAlpha(74), Colors.white.withAlpha(0)],
                   ),
                 ),
               ),
@@ -108,12 +142,13 @@ class LuckyComboStrip extends StatelessWidget {
                       gradient: const LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color(0xFFF03A2C), Color(0xFFA1100B), Color(0xFF7A0A06)],
-                        stops: [0, 0.55, 1],
+                        colors: [Color(0xFFF65142), Color(0xFFAE140D), Color(0xFF6E0805)],
+                        stops: [0, 0.5, 1],
                       ),
                       borderRadius: BorderRadius.circular(9),
                       boxShadow: const [
-                        BoxShadow(color: Color(0x55000000), blurRadius: 8, offset: Offset(0, 3), spreadRadius: -2),
+                        BoxShadow(color: Color(0x66000000), blurRadius: 9, offset: Offset(0, 4), spreadRadius: -2),
+                        BoxShadow(color: Color(0x44FFB4A8), blurRadius: 6, offset: Offset(0, -1), spreadRadius: -2),
                       ],
                     ),
                     child: LuckyOutlinedText('+${LuckyCashbackStrings.coins(o.totalWin)}', size: 18, edgeWidth: 2.5, italic: true),
