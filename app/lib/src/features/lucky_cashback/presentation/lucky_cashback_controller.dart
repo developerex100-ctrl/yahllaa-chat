@@ -5,6 +5,7 @@ import 'package:general/src/features/lucky_cashback/domain/lucky_cashback_combo.
 import 'package:general/src/features/lucky_cashback/domain/lucky_cashback_config.dart';
 import 'package:general/src/features/lucky_cashback/domain/lucky_cashback_outcome.dart';
 import 'package:general/src/features/lucky_cashback/domain/lucky_cashback_queue.dart';
+import 'package:general/src/features/lucky_gift/presentation/lucky_fly.dart';
 
 /// One lucky send as it goes to the server.
 class LuckyCashbackRequest {
@@ -193,6 +194,9 @@ class LuckyCashbackController {
       _balance = outcome.balance;
       onBalance?.call(outcome.balance!);
     }
+    // Every round throws the gift to the seats it went to. The keep-giving taps go straight through this
+    // controller and never pass the normal send path, so the flight is started here for each of them.
+    LuckyFly.send(image: outcome.giftImage);
     show(outcome);
   }
 
