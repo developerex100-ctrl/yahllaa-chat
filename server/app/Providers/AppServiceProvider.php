@@ -153,6 +153,13 @@ class AppServiceProvider extends ServiceProvider
 
         // the Octane event dispatcher replaces the framework's in bootstrap/app.php, before any provider can hold the first one
 
+        // The LuckyCashback box (the module that replaced the lucky gifts) keeps its rounds in its own table and tells the ranking
+        // nothing, so the `lucky` board had no producer and read as empty. This registers its producer: SUM(cost) per sender, the
+        // turnover the old box reported as spending. Served only while the module's table exists (SchemaProbe).
+        $this->callAfterResolving(\Modules\Ranking\Ports\ScoreHistories::class, static function (\Modules\Ranking\Ports\ScoreHistories $histories): void {
+            $histories->register(new \App\Support\LuckyCashbackRankingHistory());
+        });
+
         $this->defineCarbonMacros();
     }
 

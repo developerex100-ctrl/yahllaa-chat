@@ -13,14 +13,29 @@ docker cp /tmp/LuckyGift.php "$C:/app/app/Lucky/LuckyGift.php" || fail "salin Lu
 docker cp /tmp/LuckyGiftAdminController.php "$C:/app/app/Http/Controllers/LuckyGiftAdminController.php" || fail "salin controller" 12
 docker cp /tmp/lucky-index.blade.php "$C:/app/resources/views/lucky/index.blade.php" || fail "salin view panel" 13
 
+# Papan ranking "lucky": produsen angkanya dari tabel putaran modul LuckyCashback, didaftarkan di AppServiceProvider.
+# Provider lama disimpan dulu; kalau yang baru ditolak php -l, versi lama dikembalikan dan deploy berhenti.
+docker exec "$C" sh -c 'cp -f app/Providers/AppServiceProvider.php app/Providers/AppServiceProvider.php.bak 2>/dev/null || true'
+docker cp /tmp/LuckyCashbackRankingHistory.php "$C:/app/app/Support/LuckyCashbackRankingHistory.php" || fail "salin LuckyCashbackRankingHistory.php" 14
+docker cp /tmp/AppServiceProvider.php "$C:/app/app/Providers/AppServiceProvider.php" || fail "salin AppServiceProvider.php" 15
+
 docker exec "$C" php -l app/Lucky/LuckyGift.php || fail "sintaks LuckyGift.php" 21
 docker exec "$C" php -l app/Http/Controllers/LuckyGiftAdminController.php || fail "sintaks controller" 22
+docker exec "$C" php -l app/Support/LuckyCashbackRankingHistory.php || fail "sintaks LuckyCashbackRankingHistory.php" 23
+if ! docker exec "$C" php -l app/Providers/AppServiceProvider.php; then
+  docker exec "$C" sh -c 'mv -f app/Providers/AppServiceProvider.php.bak app/Providers/AppServiceProvider.php'
+  fail "sintaks AppServiceProvider.php (versi lama dikembalikan)" 24
+fi
 
 docker exec "$C" php artisan view:clear || echo "view:clear dilewati"
+docker exec "$C" php artisan optimize:clear || echo "optimize:clear dilewati"
 
 if [ "${RESTART:-true}" = "true" ]; then
   docker restart "$C" >/dev/null || fail "restart" 30
   echo "container di-restart"
 fi
+
+# Isi papan lucky sekarang juga, tidak perlu menunggu jadwal 15 menit.
+docker exec "$C" php artisan ranking:backfill lucky || echo "PERINGATAN: ranking:backfill lucky gagal, jadwal 15 menit tetap jalan"
 
 echo "DEPLOY_OK"
