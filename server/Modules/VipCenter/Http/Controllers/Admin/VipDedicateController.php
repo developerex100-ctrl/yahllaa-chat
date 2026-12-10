@@ -22,12 +22,12 @@ class VipDedicateController extends MainController
 
     public function index(Content $content)
     {
-        return $content->title(__('vip::feature.dedicate'))->body($this->grid());
+        return $content->title(__('vipcenter::feature.dedicate'))->body($this->grid());
     }
 
     public function create(Content $content)
     {
-        return parent::create($content->title(__('vip::feature.dedicate'))->body($this->form()));
+        return parent::create($content->title(__('vipcenter::feature.dedicate'))->body($this->form()));
     }
 
     protected function grid()

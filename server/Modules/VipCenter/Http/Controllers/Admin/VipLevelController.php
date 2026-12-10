@@ -23,22 +23,22 @@ class VipLevelController extends MainController
 
     public function index(Content $content)
     {
-        return $content->title(__('vip::feature.levels'))->body($this->grid());
+        return $content->title(__('vipcenter::feature.levels'))->body($this->grid());
     }
 
     public function create(Content $content)
     {
-        return parent::create($content->title(__('vip::feature.levels'))->body($this->form()));
+        return parent::create($content->title(__('vipcenter::feature.levels'))->body($this->form()));
     }
 
     public function edit($id, Content $content)
     {
-        return parent::edit($id, $content->title(__('vip::feature.levels'))->body($this->form()->edit($id)));
+        return parent::edit($id, $content->title(__('vipcenter::feature.levels'))->body($this->form()->edit($id)));
     }
 
     public function show($id, Content $content)
     {
-        return parent::show($id, $content->title(__('vip::feature.levels'))->body($this->detail($id)));
+        return parent::show($id, $content->title(__('vipcenter::feature.levels'))->body($this->detail($id)));
     }
 
     protected function grid()
@@ -54,7 +54,7 @@ class VipLevelController extends MainController
         $grid->column('holders_count', __('Holders'));
         $grid->column('enabled', __('On sale'))->display(fn ($v) => $v ? __('Yes') : __('No'));
 
-        $grid->model()->withCount(['holders' => fn ($q) => $q])->orderBy('number');
+        $grid->model()->withCount('holders')->orderBy('number');
         $grid->disableExport();
         $this->extendGrid($grid);
 
