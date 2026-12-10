@@ -41,6 +41,24 @@ docker exec "$C" php -l app/Http/Controllers/MiniGameWallet2Controller.php || fa
 docker exec "$C" sh -c 'grep -n "5000000\|terlalu besar" app/Http/Controllers/MiniGameWallet2Controller.php || echo "sisa batas: tidak ada"'
 docker exec "$C" sh -c 'sed -n "372,390p" app/Http/Controllers/MiniGameWallet2Controller.php'
 
+# Module Badges (lencana): modul vendor sendiri, bukan fitur dari market.
+# Idempoten: foldernya disalin ulang, saklar modul dinyalakan, migrasi jalan (aman diulang).
+if [ -d /tmp/badges/Badges ]; then
+  docker exec "$C" mkdir -p /app/Modules/Badges
+  docker cp /tmp/badges/Badges "$C:/app/Modules/" || fail "salin module Badges" 40
+  docker exec "$C" sh -c 'chown -R www-data:www-data /app/Modules/Badges' || true
+  BAD=0
+  for rel in $(cd /tmp/badges/Badges && find . -name "*.php" | sed 's|^\./||'); do
+    docker exec "$C" php -l "Modules/Badges/$rel" >/dev/null || { echo "GAGAL sintaks Modules/Badges/$rel"; BAD=1; }
+  done
+  if [ "$BAD" != "0" ]; then
+    fail "sintaks module Badges" 41
+  fi
+  docker exec "$C" php -r '$f="/app/modules_statuses.json"; $m=is_file($f)?json_decode((string) file_get_contents($f), true):array(); if(!is_array($m)){$m=array();} $m["Badges"]=true; file_put_contents($f, json_encode($m, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES)); echo "saklar Badges: nyala".PHP_EOL;' || echo "PERINGATAN: saklar Badges gagal"
+  docker exec "$C" php artisan migrate --force || echo "PERINGATAN: migrate module Badges gagal"
+  echo "module Badges terpasang"
+fi
+
 docker exec "$C" php artisan view:clear || echo "view:clear dilewati"
 docker exec "$C" php artisan optimize:clear || echo "optimize:clear dilewati"
 
