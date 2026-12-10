@@ -141,3 +141,21 @@ if [ -d /tmp/vipcenter/VipCenter ]; then
   docker exec "$C" sh -c 'php artisan module:list 2>/dev/null | grep -i vipcenter' || echo "PERINGATAN: VipCenter belum terbaca loader"
   echo "module VipCenter terpasang"
 fi
+
+# Gaji room: model RoomTargetEarning milik module RoomTarget yang tidak terpasang di server ini.
+# VoiceRooms membawa model lokal dengan tabel yang sama, supaya halaman dan potong gaji room tidak 500.
+if [ -d /tmp/voicerooms ]; then
+  docker cp /tmp/voicerooms/Entities/RoomTargetEarning.php "$C:/app/Modules/VoiceRooms/Entities/RoomTargetEarning.php" || fail "salin RoomTargetEarning" 47
+  docker cp /tmp/voicerooms/Entities/Room.php "$C:/app/Modules/VoiceRooms/Entities/Room.php" || fail "salin Room.php" 48
+  docker cp /tmp/voicerooms/Domain/Repositories/RoomEarningsRepository.php "$C:/app/Modules/VoiceRooms/Domain/Repositories/RoomEarningsRepository.php" || fail "salin RoomEarningsRepository" 49
+  docker exec "$C" sh -c 'chown www-data:www-data /app/Modules/VoiceRooms/Entities/RoomTargetEarning.php /app/Modules/VoiceRooms/Entities/Room.php /app/Modules/VoiceRooms/Domain/Repositories/RoomEarningsRepository.php' || true
+  for f in Modules/VoiceRooms/Entities/RoomTargetEarning.php Modules/VoiceRooms/Entities/Room.php Modules/VoiceRooms/Domain/Repositories/RoomEarningsRepository.php; do
+    docker exec "$C" php -l "$f" >/dev/null || { echo "GAGAL sintaks $f"; BAD=1; }
+  done
+  if [ "${BAD:-0}" != "0" ]; then fail "sintaks gaji room" 47; fi
+  # classmap composer tidak tahu berkas baru tanpa dump-autoload.
+  docker exec "$C" sh -c 'cd /app && composer dump-autoload -o --no-scripts' >/dev/null 2>&1 || docker exec "$C" php artisan optimize:clear >/dev/null 2>&1 || true
+  docker exec "$C" php -r 'require "/app/vendor/autoload.php"; echo class_exists("Modules\\VoiceRooms\\Entities\\RoomTargetEarning") ? "model gaji room: terbaca".PHP_EOL : "PERINGATAN: model gaji room belum terbaca".PHP_EOL;' || true
+  docker exec "$C" php artisan optimize:clear >/dev/null 2>&1 || true
+  echo "gaji room: berkas terpasang"
+fi
