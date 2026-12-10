@@ -2,24 +2,12 @@
 set -u
 C=$(docker ps --format '{{.Names}}' | grep -E 'appgo.*app' | grep -v caddy | grep -v jobs | head -1)
 echo "container: $C"
-docker exec "$C" sh -c 'cat > /tmp/vipgrid.php <<"P"
-<?php
-require "/app/vendor/autoload.php";
-$app = require "/app/bootstrap/app.php";
-$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-$app->instance("request", Illuminate\Http\Request::create("/admin/vip-levels", "GET"));
-Auth::guard(config("admin.auth.guard"))->loginUsingId(DB::table("admin_users")->orderBy("id")->value("id"));
-foreach ([["grid Levels", Modules\VipCenter\Http\Controllers\Admin\VipLevelController::class, "grid"], ["form Levels", Modules\VipCenter\Http\Controllers\Admin\VipLevelController::class, "form"], ["grid Dedicate", Modules\VipCenter\Http\Controllers\Admin\VipDedicateController::class, "grid"], ["form Dedicate", Modules\VipCenter\Http\Controllers\Admin\VipDedicateController::class, "form"]] as [$label, $cls, $m]) {
-    try {
-        $c = new $cls();
-        $r = new ReflectionMethod($c, $m); $r->setAccessible(true);
-        $obj = $r->invoke($c);
-        $html = (string) $obj->render();
-        echo $label.": OK ".strlen($html)." karakter".PHP_EOL;
-    } catch (Throwable $e) {
-        echo $label.": GAGAL ".get_class($e).": ".substr($e->getMessage(),0,240)." @ ".basename($e->getFile()).":".$e->getLine().PHP_EOL;
-    }
-}
-P
-php /tmp/vipgrid.php 2>&1 | tail -20'
+echo "=== module RoomTarget ==="
+docker exec "$C" sh -c 'ls -d /app/Modules/RoomTarget 2>/dev/null || echo "folder RoomTarget TIDAK ADA"; php artisan module:list 2>/dev/null | grep -i roomtarget || echo "RoomTarget tidak terdaftar di loader"'
+echo "=== tabel salary ==="
+docker exec "$C" sh -c 'php artisan tinker --execute="foreach([\"room_target_earnings\",\"room_salaries\",\"f_room_target__earnings\"] as \$t){ echo \$t.\": \".(Schema::hasTable(\$t)?\"ada\":\"tidak\").PHP_EOL; }" 2>&1 | tail -4'
+echo "=== galat VIP setelah perbaikan (14:14+) ==="
+docker exec "$C" sh -c 'f=storage/logs/laravel-$(date +%F).log; grep -c "VipCenter" "$f" 2>/dev/null || echo 0'
+echo "=== galat lain hari ini (jenis) ==="
+docker exec "$C" sh -c 'f=storage/logs/laravel-$(date +%F).log; grep -oE "\"type\":\"[A-Za-z]+\"|ERROR: [A-Za-z\\\\ ]+not found" "$f" 2>/dev/null | sort | uniq -c | sort -rn | head -6'
 echo "DIAG_SELESAI"
