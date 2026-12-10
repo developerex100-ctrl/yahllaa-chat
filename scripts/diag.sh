@@ -2,12 +2,23 @@
 set -u
 C=$(docker ps --format '{{.Names}}' | grep -E 'appgo.*app' | grep -v caddy | grep -v jobs | head -1)
 echo "container: $C"
-T=$(docker exec "$C" sh -c 'cat /tmp/tok.txt 2>/dev/null')
-echo "token ada: $([ -n "$T" ] && echo ya || echo tidak)"
-for u in "rooms?page=1&filter=all" "v2/badges"; do
-  code=$(docker exec "$C" sh -c "curl -s -o /tmp/o.json -w '%{http_code}' -m 20 -H 'Authorization: Bearer $T' -H 'Accept: application/json' 'http://127.0.0.1/api/$u'")
-  size=$(docker exec "$C" sh -c 'wc -c < /tmp/o.json')
-  echo "GET /api/$u -> HTTP $code, $size byte"
-  docker exec "$C" sh -c 'head -c 260 /tmp/o.json; echo'
-done
+docker exec "$C" sh -c 'cat > /tmp/w6.php <<"P"
+<?php
+require "/app/vendor/autoload.php";
+$app = require "/app/bootstrap/app.php";
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+$u = App\Models\User::query()->orderBy("id")->first();
+Laravel\Sanctum\Sanctum::actingAs($u, ["*"]);
+$kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
+foreach (["/api/rooms?page=1&filter=all", "/api/v2/badges"] as $uri) {
+  try {
+    $req = Illuminate\Http\Request::create($uri, "GET", [], [], [], ["HTTP_ACCEPT" => "application/json"]);
+    $res = $kernel->handle($req);
+    echo $uri." -> HTTP ".$res->getStatusCode()." | ".substr((string) $res->getContent(), 0, 220).PHP_EOL;
+  } catch (Throwable $e) {
+    echo $uri." -> GAGAL ".get_class($e).": ".substr($e->getMessage(), 0, 160).PHP_EOL;
+  }
+}
+P
+php /tmp/w6.php 2>&1 | tail -6'
 echo "DIAG_SELESAI"
