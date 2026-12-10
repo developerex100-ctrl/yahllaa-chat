@@ -1,0 +1,75 @@
+{
+    "contract": "2.1",
+    "slug": "badges",
+    "kind": "feature",
+    "version": "1.0.0",
+    "name": {
+        "key": "badges::feature.name"
+    },
+    "description": {
+        "key": "badges::feature.description"
+    },
+    "app_switch": "badges",
+    "requires": [
+        "base:users@1"
+    ],
+    "namespace": "Modules\\Badges",
+    "slots": {
+        "data": {
+            "tables": [
+                "badges",
+                "badge_users"
+            ]
+        },
+        "panel_screens": [
+            {
+                "id": "admin-badges",
+                "path": "badges",
+                "scope": "global",
+                "controller": "Modules\\Badges\\Http\\Controllers\\Admin\\BadgeController",
+                "models": [
+                    "Modules\\Badges\\Entities\\Badge"
+                ]
+            },
+            {
+                "id": "admin-badge-users",
+                "path": "badge-users",
+                "scope": "global",
+                "controller": "Modules\\Badges\\Http\\Controllers\\Admin\\BadgeUserController",
+                "models": [
+                    "Modules\\Badges\\Entities\\BadgeUser"
+                ]
+            }
+        ],
+        "panel_menu": [
+            {
+                "title": "Badges",
+                "icon": "fa-certificate",
+                "children": [
+                    {
+                        "title": "Badges",
+                        "uri": "badges",
+                        "permission": "browse-badges"
+                    },
+                    {
+                        "title": "Badges given",
+                        "uri": "badge-users",
+                        "permission": "browse-badge-users"
+                    }
+                ]
+            }
+        ],
+        "panel_permissions": [
+            {"key": "browse-badges", "category": "badges", "default_positions": ["admin"]},
+            {"key": "create-badges", "category": "badges", "default_positions": ["admin"]},
+            {"key": "edit-badges", "category": "badges", "default_positions": ["admin"]},
+            {"key": "delete-badges", "category": "badges", "default_positions": ["admin"]},
+            {"key": "show-badges", "category": "badges", "default_positions": ["admin"]},
+            {"key": "browse-badge-users", "category": "badges", "default_positions": ["admin"]},
+            {"key": "create-badge-users", "category": "badges", "default_positions": ["admin"]},
+            {"key": "edit-badge-users", "category": "badges", "default_positions": ["admin"]},
+            {"key": "delete-badge-users", "category": "badges", "default_positions": ["admin"]},
+            {"key": "show-badge-users", "category": "badges", "default_positions": ["admin"]}
+        ]
+    }
+}

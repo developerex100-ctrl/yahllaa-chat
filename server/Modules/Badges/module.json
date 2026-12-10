@@ -1,0 +1,13 @@
+{
+    "name": "Badges",
+    "alias": "badges",
+    "description": "Lencana: diberikan manual dari panel atau sebagai hadiah fitur lain, tampil di samping nama user.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Badges\\Providers\\BadgesServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}
