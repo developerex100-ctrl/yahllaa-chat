@@ -1,21 +1,20 @@
 #!/usr/bin/env bash
+# Baca-saja: kenapa module VIP tidak menjawab.
 set -u
-C="${CONTAINER:-appgo-appgo-app-1}"
-docker exec "$C" sh -c 'php artisan tinker --execute="
-use Modules\\Badges\\Support\\Badges;
-\$uid = (int) DB::table(\"users\")->orderBy(\"id\")->value(\"id\");
-\$bid = DB::table(\"badges\")->insertGetId([\"name\"=>\"Test Badge\",\"priority\"=>1,\"default_days\"=>7,\"image\"=>\"\",\"image_type\"=>\"\",\"created_at\"=>now(),\"updated_at\"=>now()]);
-Badges::award(\$uid, \$bid, 3, \"admin\");
-\$r = DB::table(\"badge_users\")->where(\"user_id\",\$uid)->where(\"badge_id\",\$bid)->first();
-echo \"3 hari -> expires \".\$r->expires_at.PHP_EOL;
-Badges::award(\$uid, \$bid, 0, \"admin\");
-\$r = DB::table(\"badge_users\")->where(\"user_id\",\$uid)->where(\"badge_id\",\$bid)->first();
-echo \"kirim 0 (selamanya) -> expires \".var_export(\$r->expires_at, true).PHP_EOL;
-Badges::award(\$uid, \$bid, 5, \"prize:daily_prize\");
-\$r = DB::table(\"badge_users\")->where(\"user_id\",\$uid)->where(\"badge_id\",\$bid)->first();
-echo \"hadiah 5 hari di atas yang selamanya -> expires \".var_export(\$r->expires_at, true).\" | source \".\$r->source.PHP_EOL;
-echo \"baris: \".DB::table(\"badge_users\")->where(\"badge_id\",\$bid)->count().PHP_EOL;
-DB::table(\"badge_users\")->where(\"badge_id\",\$bid)->delete();
-DB::table(\"badges\")->where(\"id\",\$bid)->delete();
-echo \"dibersihkan, sisa \".DB::table(\"badges\")->count().PHP_EOL;
-" 2>&1 | tail -8'
+C=$(docker ps --format '{{.Names}}' | grep -E 'appgo.*app' | grep -v caddy | grep -v jobs | head -1)
+echo "container: $C"
+echo "=== module:list (vip) ==="
+docker exec "$C" sh -c 'php artisan module:list 2>&1 | grep -i vip'
+echo "=== migrasi vip ==="
+docker exec "$C" sh -c 'php artisan migrate:status 2>&1 | grep -i vip'
+echo "=== tabel vip di mysql ==="
+docker exec "$C" sh -c 'php artisan tinker --execute="foreach([\"vip_levels\",\"user_vips\"] as \$t){ echo \$t.\": \".(Schema::hasTable(\$t)?\"ada\":\"TIDAK ADA\").PHP_EOL; }" 2>&1 | tail -5'
+echo "=== route vip ==="
+docker exec "$C" sh -c 'php artisan route:list 2>&1 | grep -i vip | head -10'
+echo "=== panggil dari dalam container ==="
+docker exec "$C" sh -c 'curl -s -o /tmp/vip.out -w "api/v2/vip -> %{http_code}\n" --max-time 20 http://127.0.0.1/api/v2/vip; head -c 200 /tmp/vip.out; echo; curl -s -o /tmp/vipa.out -w "admin/vip-levels -> %{http_code}\n" --max-time 20 http://127.0.0.1/admin/vip-levels'
+echo "=== log container (vip/fatal) ==="
+docker logs "$C" --tail 400 2>&1 | grep -iE "vip|fatal|uncaught|exception" | tail -15
+echo "=== log terakhir ==="
+docker logs "$C" --tail 15 2>&1
+echo "DIAG_SELESAI"
