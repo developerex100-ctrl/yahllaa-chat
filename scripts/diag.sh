@@ -20,7 +20,12 @@ foreach ([["Levels index", Modules\VipCenter\Http\Controllers\Admin\VipLevelCont
         $html = method_exists($content, "render") ? $content->render() : (string) $content;
         echo $label.": OK ".strlen($html)." karakter".PHP_EOL;
     } catch (Throwable $e) {
-        echo $label.": GAGAL ".get_class($e).": ".$e->getMessage()." @ ".basename($e->getFile()).":".$e->getLine().PHP_EOL;
+        echo $label.": GAGAL".PHP_EOL;
+        $cur = $e; $n = 0;
+        while ($cur && $n < 6) {
+            echo "   - ".get_class($cur).": ".substr($cur->getMessage(), 0, 300)." @ ".basename($cur->getFile()).":".$cur->getLine().PHP_EOL;
+            $cur = $cur->getPrevious(); $n++;
+        }
     }
 }
 P
