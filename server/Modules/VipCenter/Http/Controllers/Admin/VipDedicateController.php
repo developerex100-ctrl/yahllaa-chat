@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Modules\Vip\Http\Controllers\Admin;
+namespace Modules\VipCenter\Http\Controllers\Admin;
 
 use App\Admin\Controllers\MainController;
 use Encore\Admin\Controllers\HasResourceActions;
 use Encore\Admin\Form;
 use Encore\Admin\Grid;
 use Encore\Admin\Layout\Content;
-use Modules\Vip\Entities\UserVip;
-use Modules\Vip\Entities\VipLevel;
-use Modules\Vip\Support\Vips;
+use Modules\VipCenter\Entities\UserVip;
+use Modules\VipCenter\Entities\VipLevel;
+use Modules\VipCenter\Support\Vips;
 
 /** Giving a VIP to a user by ID: the panel's own hand, beside the app's store. */
 class VipDedicateController extends MainController

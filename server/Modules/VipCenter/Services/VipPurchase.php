@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\Vip\Services;
+namespace Modules\VipCenter\Services;
 
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Modules\Mall\Support\StorePayment;
-use Modules\Vip\Entities\VipLevel;
-use Modules\Vip\Support\Vips;
+use Modules\VipCenter\Entities\VipLevel;
+use Modules\VipCenter\Support\Vips;
 
 /**
  * Buying a VIP with coins, for oneself or as a gift. The charge goes through the store's own payment door (one

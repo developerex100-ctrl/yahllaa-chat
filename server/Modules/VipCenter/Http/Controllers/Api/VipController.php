@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\Vip\Http\Controllers\Api;
+namespace Modules\VipCenter\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Modules\Vip\Entities\UserVip;
-use Modules\Vip\Services\VipPurchase;
-use Modules\Vip\Support\Vips;
+use Modules\VipCenter\Entities\UserVip;
+use Modules\VipCenter\Services\VipPurchase;
+use Modules\VipCenter\Support\Vips;
 
 /** The app's VIP: the levels on sale, what this user owns, and switching one on or off. */
 class VipController extends Controller

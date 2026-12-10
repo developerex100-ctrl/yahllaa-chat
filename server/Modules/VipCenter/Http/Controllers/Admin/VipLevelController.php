@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\Vip\Http\Controllers\Admin;
+namespace Modules\VipCenter\Http\Controllers\Admin;
 
 use App\Admin\Controllers\MainController;
 use Encore\Admin\Controllers\HasResourceActions;
@@ -10,9 +10,9 @@ use Encore\Admin\Form;
 use Encore\Admin\Grid;
 use Encore\Admin\Layout\Content;
 use Encore\Admin\Show;
-use Modules\Vip\Entities\VipLevel;
-use Modules\Vip\Entities\UserVip;
-use Modules\Vip\Support\Vips;
+use Modules\VipCenter\Entities\VipLevel;
+use Modules\VipCenter\Entities\UserVip;
+use Modules\VipCenter\Support\Vips;
 
 /** The VIP levels screen: the number, the look, the price, the duration and the privileges of every level. */
 class VipLevelController extends MainController
