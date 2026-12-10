@@ -140,3 +140,4 @@ if [ -d /tmp/vipcenter/VipCenter ]; then
   docker exec "$C" php artisan feature:cache >/dev/null 2>&1 || echo "PERINGATAN: feature:cache gagal"
   docker exec "$C" sh -c 'php artisan module:list 2>/dev/null | grep -i vipcenter' || echo "PERINGATAN: VipCenter belum terbaca loader"
   echo "module VipCenter terpasang"
+fi
