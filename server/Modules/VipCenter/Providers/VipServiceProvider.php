@@ -14,6 +14,7 @@ class VipServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(__DIR__ . '/../Database/Migrations');
         $this->loadTranslationsFrom(__DIR__ . '/../Resources/lang', 'vip');
+        $this->loadViewsFrom(__DIR__ . '/../Resources/views', 'vipcenter');
 
         // Another feature can hand a VIP to a user (a prize, a milestone, a role).
         \App\Support\FeatureCalls::register(

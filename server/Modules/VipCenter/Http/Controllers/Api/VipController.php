@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Modules\VipCenter\Entities\UserVip;
 use Modules\VipCenter\Services\VipPurchase;
 use Modules\VipCenter\Support\Vips;
+use Modules\VipCenter\Support\VipWares;
 
 /** The app's VIP: the levels on sale, what this user owns, and switching one on or off. */
 class VipController extends Controller
@@ -40,6 +41,7 @@ class VipController extends Controller
                 'levels' => $levels,
                 'mine' => $userId > 0 ? Vips::ofUser($userId) : [],
                 'active' => $userId > 0 ? Vips::activeOf($userId) : null,
+                'wares' => VipWares::map(),
                 'privileges' => array_map(
                     fn (string $kind, array $meta): array => ['kind' => $kind, 'name' => $meta[0], 'feature' => $meta[1]],
                     array_keys(Vips::PRIVILEGES),
