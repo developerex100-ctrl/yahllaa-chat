@@ -96,12 +96,8 @@ class VipLevelController extends MainController
         $form->switch('enabled', __('On sale'))->default(true);
 
         $form->saving(function (Form $form): void {
-            // An upload left empty arrives as null, and these columns hold an empty string when there is no picture.
-            foreach (['image', 'background', 'image_type'] as $column) {
-                if ($form->{$column} === null) {
-                    $form->{$column} = '';
-                }
-            }
+            // The picture fields are left alone: Encore's Image field only accepts an uploaded file, and the
+            // columns accept an empty value (migration 2026_12_10_170100), so a level without pictures saves fine.
             foreach (['color_page' => '#111111', 'color_gold' => '#FFD700', 'color_light' => '#FFF3B0'] as $column => $fallback) {
                 if (empty($form->{$column})) {
                     $form->{$column} = $fallback;
