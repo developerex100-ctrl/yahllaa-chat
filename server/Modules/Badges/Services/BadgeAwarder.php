@@ -22,7 +22,8 @@ class BadgeAwarder
             return false;
         }
 
-        // No days given: the badge's own store days apply (0 = forever).
+        // 0 or less is the admin's "forever", never a default. No days at all: the badge's own store days apply (0 = forever).
+        $forever = $days !== null && $days <= 0;
         if ($days === null && (int) $badge->default_days > 0) {
             $days = (int) $badge->default_days;
         }
@@ -36,7 +37,7 @@ class BadgeAwarder
                 'user_id' => $userId,
                 'source' => $source,
                 'given_at' => $now,
-                'expires_at' => $days === null ? null : $now->copy()->addDays(max(1, $days)),
+                'expires_at' => ($forever || $days === null) ? null : $now->copy()->addDays(max(1, $days)),
                 'shown' => true,
             ]);
 
@@ -44,7 +45,7 @@ class BadgeAwarder
         }
 
         // Extended: a live badge grows from its own end, an expired one from now; forever wins.
-        if ($days === null || $row->expires_at === null) {
+        if ($forever || $days === null || $row->expires_at === null) {
             $row->expires_at = null;
         } else {
             $base = $row->expires_at !== null && $row->expires_at->greaterThan($now) ? $row->expires_at : $now->copy();
