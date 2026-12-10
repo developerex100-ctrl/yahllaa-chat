@@ -18,13 +18,14 @@ import 'package:general/src/features/lucky_cashback/presentation/lucky_cashback_
 import 'package:general/src/features/lucky_cashback/presentation/view/lucky_cashback_overlay.dart';
 import 'package:general/src/features/lucky_cashback/presentation/view/widgets/lucky_combo_strip.dart';
 
-/// The layer of the lucky cashback pictures (the banner, the ball, the combo strip), drawn by the app shell above every screen
-/// like the gift banner is. Top-level so a container rebuild registers the very same object again.
+/// The layer of the lucky cashback pictures (the banner, the ball, the combo strip), drawn by the app shell above the place.
+/// Gated, so it follows the shell's own rules: the ball is not left floating over another screen when the room is minimized
+/// ([AppWindow.floating]) or when a quiet screen is on top. Top-level so a container rebuild registers the very same object.
 final luckyCashbackLayerSlot = StripRenderer(
   id: 'lucky_cashback',
   order: 12,
   feature: 'lucky_cashback',
-  gated: false,
+  gated: true,
   builder: (context, _, __) {
     final controller = LuckyCashbackController.instance;
     if (controller == null) return const SizedBox();
