@@ -96,6 +96,21 @@ class VipLevelController extends MainController
         $form->switch('enabled', __('On sale'))->default(true);
 
         $form->saving(function (Form $form): void {
+            // An upload left empty arrives as null, and these columns hold an empty string when there is no picture.
+            foreach (['image', 'background', 'image_type'] as $column) {
+                if ($form->{$column} === null) {
+                    $form->{$column} = '';
+                }
+            }
+            foreach (['color_page' => '#111111', 'color_gold' => '#FFD700', 'color_light' => '#FFF3B0'] as $column => $fallback) {
+                if (empty($form->{$column})) {
+                    $form->{$column} = $fallback;
+                }
+            }
+            $form->price = (int) ($form->price ?? 0);
+            $form->days = (int) ($form->days ?? 30);
+            $form->pin_chats = (int) ($form->pin_chats ?? 0);
+
             $raw = $form->privileges;
             if (is_array($raw)) {
                 $picked = array_keys(array_filter($raw));
