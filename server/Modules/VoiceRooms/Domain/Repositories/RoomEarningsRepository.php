@@ -2,7 +2,7 @@
 
 namespace Modules\VoiceRooms\Domain\Repositories;
 
-use Modules\RoomTarget\Entities\RoomTargetEarning;
+use Modules\VoiceRooms\Entities\RoomTargetEarning;
 use App\Domain\Repositories\AbstractRepository;
 
 

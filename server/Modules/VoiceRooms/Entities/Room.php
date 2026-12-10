@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Modules\Family\Entities\Family;
 use App\Models\User;
-use Modules\RoomTarget\Entities\RoomTargetEarning;
+use Modules\VoiceRooms\Entities\RoomTargetEarning;
 
 /**
  * @method static withoutProfileAppends()
