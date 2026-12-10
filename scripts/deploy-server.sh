@@ -81,6 +81,27 @@ if [ -d /tmp/badges/Badges ]; then
   echo "module Badges terpasang"
 
 # Module VIP (vipcenter): modul vendor sendiri, terpisah dari Levels.
+
+fi
+
+docker exec "$C" php artisan view:clear || echo "view:clear dilewati"
+docker exec "$C" php artisan optimize:clear || echo "optimize:clear dilewati"
+
+if [ "${RESTART:-true}" = "true" ]; then
+  docker restart "$C" >/dev/null || fail "restart" 30
+  echo "container di-restart"
+fi
+
+# Isi papan lucky sekarang juga, tidak perlu menunggu jadwal 15 menit.
+docker exec "$C" php artisan ranking:backfill lucky || echo "PERINGATAN: ranking:backfill lucky gagal, jadwal 15 menit tetap jalan"
+
+# Halaman unduh: tulis ulang dari version.json, jangan biarkan daftar versinya kacau.
+if [ -d /opt/server/unduh ]; then
+  MODE=page bash /tmp/publish-unduh.sh >/dev/null 2>&1 && echo "halaman unduh ditulis ulang" || echo "PERINGATAN: halaman unduh tidak ditulis ulang"
+fi
+
+echo "DEPLOY_OK"
+
 # Module VipCenter (VIP): modul vendor sendiri, bukan fitur dari market.
 # Idempoten: foldernya disalin ulang, saklar modul dinyalakan, migrasi jalan (aman diulang).
 if [ -d /tmp/vipcenter/VipCenter ]; then
@@ -119,22 +140,3 @@ if [ -d /tmp/vipcenter/VipCenter ]; then
   docker exec "$C" php artisan feature:cache >/dev/null 2>&1 || echo "PERINGATAN: feature:cache gagal"
   docker exec "$C" sh -c 'php artisan module:list 2>/dev/null | grep -i vipcenter' || echo "PERINGATAN: VipCenter belum terbaca loader"
   echo "module VipCenter terpasang"
-fi
-
-docker exec "$C" php artisan view:clear || echo "view:clear dilewati"
-docker exec "$C" php artisan optimize:clear || echo "optimize:clear dilewati"
-
-if [ "${RESTART:-true}" = "true" ]; then
-  docker restart "$C" >/dev/null || fail "restart" 30
-  echo "container di-restart"
-fi
-
-# Isi papan lucky sekarang juga, tidak perlu menunggu jadwal 15 menit.
-docker exec "$C" php artisan ranking:backfill lucky || echo "PERINGATAN: ranking:backfill lucky gagal, jadwal 15 menit tetap jalan"
-
-# Halaman unduh: tulis ulang dari version.json, jangan biarkan daftar versinya kacau.
-if [ -d /opt/server/unduh ]; then
-  MODE=page bash /tmp/publish-unduh.sh >/dev/null 2>&1 && echo "halaman unduh ditulis ulang" || echo "PERINGATAN: halaman unduh tidak ditulis ulang"
-fi
-
-echo "DEPLOY_OK"
