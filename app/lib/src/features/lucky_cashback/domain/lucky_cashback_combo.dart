@@ -45,7 +45,6 @@ class LuckyCashbackCombo {
 
   final String Function() _makeId;
 
-  Timer? _flush;
   Timer? _end;
   String? _comboId;
   int _pendingUnits = 0;
@@ -72,10 +71,7 @@ class LuckyCashbackCombo {
   /// waiting); the next ones gather until the flush.
   void tap(int picked, {DateTime? now}) {
     if (picked < 1) return;
-    final first = _comboId == null;
     _comboId ??= _makeId();
-    _pendingUnits += picked;
-    _pendingTaps += 1;
     _units += picked;
     _taps += 1;
     _lastTap = now ?? DateTime.now();
@@ -83,11 +79,12 @@ class LuckyCashbackCombo {
     _end?.cancel();
     _end = Timer(session(), end);
 
-    if (first) {
-      _sendPending();
-    } else {
-      _flush ??= Timer.periodic(flushInterval, (_) => _sendPending());
-    }
+    // One tap leaves on its own, never gathered with the next ones: the round is exactly the gifts
+    // of that tap, so a win is the multiplier of those gifts only (10.000 x3 = 30.000), however
+    // fast the sender taps. Gathering taps into one send made the bet 4-6 gifts and the win 3x that.
+    _pendingUnits = picked;
+    _pendingTaps = 1;
+    _sendPending();
     onTick?.call();
   }
 
@@ -108,8 +105,6 @@ class LuckyCashbackCombo {
   /// The session passed, or the sheet is closing: what is gathered is sent, never dropped, then the combo is over.
   void end() {
     if (_comboId == null) return;
-    _flush?.cancel();
-    _flush = null;
     _end?.cancel();
     _end = null;
     _sendPending();
