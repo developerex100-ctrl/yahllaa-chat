@@ -1,0 +1,14 @@
+{
+    "name": "Vip",
+    "alias": "vipcenter",
+    "description": "VIP: level berbayar dengan privilege, tas, hadiah, dan pemberian manual dari panel.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\VipCenter\\Providers\\VipServiceProvider",
+        "Modules\\VipCenter\\Providers\\RouteServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

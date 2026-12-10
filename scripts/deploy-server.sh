@@ -79,6 +79,46 @@ if [ -d /tmp/badges/Badges ]; then
   docker exec "$C" php artisan feature:cache >/dev/null 2>&1 || echo "PERINGATAN: feature:cache gagal"
   docker exec "$C" sh -c 'php artisan module:list 2>/dev/null | grep -i badges' || echo "PERINGATAN: Badges belum terbaca loader"
   echo "module Badges terpasang"
+
+# Module VIP (vipcenter): modul vendor sendiri, terpisah dari Levels.
+# Module VipCenter (VIP): modul vendor sendiri, bukan fitur dari market.
+# Idempoten: foldernya disalin ulang, saklar modul dinyalakan, migrasi jalan (aman diulang).
+if [ -d /tmp/vipcenter/VipCenter ]; then
+  docker exec "$C" mkdir -p /app/Modules/VipCenter
+  docker cp /tmp/vipcenter/VipCenter "$C:/app/Modules/" || fail "salin module VipCenter" 45
+  docker exec "$C" sh -c 'chown -R www-data:www-data /app/Modules/VipCenter' || true
+  BAD=0
+  for rel in $(cd /tmp/vipcenter/VipCenter && find . -name "*.php" | sed 's|^\./||'); do
+    docker exec "$C" php -l "Modules/VipCenter/$rel" >/dev/null || { echo "GAGAL sintaks Modules/VipCenter/$rel"; BAD=1; }
+  done
+  if [ "$BAD" != "0" ]; then
+    fail "sintaks module VipCenter" 46
+  fi
+
+  # The switch file is the one the loader reads: MODULES_STATUSES_FILE when the container sets it
+  # (the compose points it at /app/storage/app/modules_statuses.json), else /app/modules_statuses.json.
+  SF=$(docker exec "$C" sh -c 'printenv MODULES_STATUSES_FILE 2>/dev/null || true')
+  if [ -z "$SF" ]; then
+    if docker exec "$C" test -f /app/storage/app/modules_statuses.json; then
+      SF=/app/storage/app/modules_statuses.json
+    else
+      SF=/app/modules_statuses.json
+    fi
+  fi
+  echo "saklar modul: $SF"
+  docker exec "$C" php -r '$f=$argv[1]; $m=is_file($f)?json_decode((string) file_get_contents($f), true):array(); if(!is_array($m)){$m=array();} $m["VipCenter"]=true; ksort($m); file_put_contents($f, json_encode($m, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES)); echo "VipCenter: nyala (".count($m)." modul)".PHP_EOL;' "$SF" || fail "tulis saklar VipCenter" 42
+
+  # A stray switch file made by an earlier run: only VipCenter in it, at the path the app does NOT read.
+  if [ "$SF" != "/app/modules_statuses.json" ]; then
+    docker exec "$C" php -r '$f="/app/modules_statuses.json"; if(is_file($f)){ $m=json_decode((string) file_get_contents($f), true); if(is_array($m) && count($m)===1 && isset($m["VipCenter"])){ unlink($f); echo "berkas nyasar /app/modules_statuses.json dibuang".PHP_EOL; } }' || true
+  fi
+
+  # The activator caches the switches for a minute in the app cache store, so clear it before migrating.
+  docker exec "$C" php artisan cache:clear >/dev/null 2>&1 || true
+  docker exec "$C" php artisan migrate --force || echo "PERINGATAN: migrate module VipCenter gagal"
+  docker exec "$C" php artisan feature:cache >/dev/null 2>&1 || echo "PERINGATAN: feature:cache gagal"
+  docker exec "$C" sh -c 'php artisan module:list 2>/dev/null | grep -i vipcenter' || echo "PERINGATAN: VipCenter belum terbaca loader"
+  echo "module VipCenter terpasang"
 fi
 
 docker exec "$C" php artisan view:clear || echo "view:clear dilewati"
