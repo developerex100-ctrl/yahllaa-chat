@@ -2,23 +2,28 @@
 set -u
 C=$(docker ps --format '{{.Names}}' | grep -E 'appgo.*app' | grep -v caddy | grep -v jobs | head -1)
 echo "container: $C"
-docker exec "$C" sh -c 'cat > /tmp/w6.php <<"P"
+docker exec "$C" sh -c 'cat > /tmp/w7.php <<"P"
 <?php
 require "/app/vendor/autoload.php";
 $app = require "/app/bootstrap/app.php";
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-$u = App\Models\User::query()->orderBy("id")->first();
-Laravel\Sanctum\Sanctum::actingAs($u, ["*"]);
-$kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
-foreach (["/api/rooms?page=1&filter=all", "/api/v2/badges"] as $uri) {
-  try {
-    $req = Illuminate\Http\Request::create($uri, "GET", [], [], [], ["HTTP_ACCEPT" => "application/json"]);
-    $res = $kernel->handle($req);
-    echo $uri." -> HTTP ".$res->getStatusCode()." | ".substr((string) $res->getContent(), 0, 220).PHP_EOL;
-  } catch (Throwable $e) {
-    echo $uri." -> GAGAL ".get_class($e).": ".substr($e->getMessage(), 0, 160).PHP_EOL;
-  }
-}
+use Modules\VipCenter\Entities\VipLevel;
+echo "uji 1: simpan dengan gambar kosong (null) seperti form".PHP_EOL;
+try {
+  DB::beginTransaction();
+  VipLevel::query()->create(["number"=>99,"name"=>"uji","image"=>null,"background"=>null,"price"=>0,"days"=>30,"pin_chats"=>0,"privileges"=>json_encode([]),"enabled"=>1]);
+  echo "  hasil: BERHASIL".PHP_EOL;
+} catch (Throwable $e) { echo "  hasil: GAGAL -> ".substr($e->getMessage(),0,230).PHP_EOL; }
+DB::rollBack();
+echo "uji 2: simpan dengan gambar string kosong".PHP_EOL;
+try {
+  DB::beginTransaction();
+  VipLevel::query()->create(["number"=>99,"name"=>"uji","image"=>"","background"=>"","price"=>0,"days"=>30,"pin_chats"=>0,"privileges"=>json_encode([]),"enabled"=>1]);
+  echo "  hasil: BERHASIL".PHP_EOL;
+} catch (Throwable $e) { echo "  hasil: GAGAL -> ".substr($e->getMessage(),0,230).PHP_EOL; }
+DB::rollBack();
+echo "=== error terakhir di log ===".PHP_EOL;
 P
-php /tmp/w6.php 2>&1 | tail -6'
+php /tmp/w7.php 2>&1 | tail -8'
+docker exec "$C" sh -c 'grep -E "vip_levels|VipLevel|VipCenter" storage/logs/laravel.log 2>/dev/null | tail -3 | cut -c1-300'
 echo "DIAG_SELESAI"
