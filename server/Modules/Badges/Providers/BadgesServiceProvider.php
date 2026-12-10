@@ -22,6 +22,13 @@ class BadgesServiceProvider extends ServiceProvider
             'badges',
             fn (int $userId, int $badgeId, ?int $days = null, string $source = 'feature'): bool => Badges::award($userId, $badgeId, $days, $source)
         );
+        // The reward forms of every feature (daily prize, ranking, role rewards, milestones, levels, the super package)
+        // offer a badge as soon as this module is on, and pay it with the days the form names.
+        $this->callAfterResolving(
+            \App\Rewards\RewardKinds::class,
+            fn (\App\Rewards\RewardKinds $kinds) => $kinds->register(new \Modules\Badges\Services\BadgeRewardKind())
+        );
+
         \App\Support\FeatureCalls::register(
             'badges.held',
             'badges',
