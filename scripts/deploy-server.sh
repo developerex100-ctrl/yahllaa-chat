@@ -54,8 +54,30 @@ if [ -d /tmp/badges/Badges ]; then
   if [ "$BAD" != "0" ]; then
     fail "sintaks module Badges" 41
   fi
-  docker exec "$C" php -r '$f="/app/modules_statuses.json"; $m=is_file($f)?json_decode((string) file_get_contents($f), true):array(); if(!is_array($m)){$m=array();} $m["Badges"]=true; file_put_contents($f, json_encode($m, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES)); echo "saklar Badges: nyala".PHP_EOL;' || echo "PERINGATAN: saklar Badges gagal"
+
+  # The switch file is the one the loader reads: MODULES_STATUSES_FILE when the container sets it
+  # (the compose points it at /app/storage/app/modules_statuses.json), else /app/modules_statuses.json.
+  SF=$(docker exec "$C" sh -c 'printenv MODULES_STATUSES_FILE 2>/dev/null || true')
+  if [ -z "$SF" ]; then
+    if docker exec "$C" test -f /app/storage/app/modules_statuses.json; then
+      SF=/app/storage/app/modules_statuses.json
+    else
+      SF=/app/modules_statuses.json
+    fi
+  fi
+  echo "saklar modul: $SF"
+  docker exec "$C" php -r '$f=$argv[1]; $m=is_file($f)?json_decode((string) file_get_contents($f), true):array(); if(!is_array($m)){$m=array();} $m["Badges"]=true; ksort($m); file_put_contents($f, json_encode($m, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES)); echo "Badges: nyala (".count($m)." modul)".PHP_EOL;' "$SF" || fail "tulis saklar Badges" 42
+
+  # A stray switch file made by an earlier run: only Badges in it, at the path the app does NOT read.
+  if [ "$SF" != "/app/modules_statuses.json" ]; then
+    docker exec "$C" php -r '$f="/app/modules_statuses.json"; if(is_file($f)){ $m=json_decode((string) file_get_contents($f), true); if(is_array($m) && count($m)===1 && isset($m["Badges"])){ unlink($f); echo "berkas nyasar /app/modules_statuses.json dibuang".PHP_EOL; } }' || true
+  fi
+
+  # The activator caches the switches for a minute in the app cache store, so clear it before migrating.
+  docker exec "$C" php artisan cache:clear >/dev/null 2>&1 || true
   docker exec "$C" php artisan migrate --force || echo "PERINGATAN: migrate module Badges gagal"
+  docker exec "$C" php artisan feature:cache >/dev/null 2>&1 || echo "PERINGATAN: feature:cache gagal"
+  docker exec "$C" sh -c 'php artisan module:list 2>/dev/null | grep -i badges' || echo "PERINGATAN: Badges belum terbaca loader"
   echo "module Badges terpasang"
 fi
 
