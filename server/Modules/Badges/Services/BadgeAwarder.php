@@ -17,8 +17,14 @@ class BadgeAwarder
     /** @param int|null $days null = forever */
     public function award(int $userId, int $badgeId, ?int $days = null, string $source = 'admin'): bool
     {
-        if ($userId <= 0 || ! Badge::query()->whereKey($badgeId)->exists()) {
+        $badge = Badge::query()->find($badgeId);
+        if ($userId <= 0 || $badge === null) {
             return false;
+        }
+
+        // No days given: the badge's own store days apply (0 = forever).
+        if ($days === null && (int) $badge->default_days > 0) {
+            $days = (int) $badge->default_days;
         }
 
         $now = Carbon::now();

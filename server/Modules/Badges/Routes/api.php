@@ -10,4 +10,5 @@ Route::middleware(['auth:sanctum', 'checkLatestToken', 'generalBan', 'update.las
     ->group(function (): void {
         Route::get('/', [BadgeController::class, 'index']);
         Route::post('/wear', [BadgeController::class, 'wear']);
+        Route::post('/buy', [BadgeController::class, 'buy']);
     });

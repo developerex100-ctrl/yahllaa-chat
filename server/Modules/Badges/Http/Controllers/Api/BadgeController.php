@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Modules\Badges\Entities\Badge;
 use Modules\Badges\Entities\BadgeUser;
+use Modules\Badges\Services\BadgePurchase;
 use Modules\Badges\Support\Badges;
 
 /** The app's badges: every badge with whether this user holds it, and the order the user chose. */
@@ -26,13 +27,18 @@ class BadgeController extends Controller
         $all = Badge::query()
             ->orderByDesc('priority')
             ->orderBy('name')
-            ->get(['id', 'name', 'image', 'image_type', 'priority'])
+            ->get(['id', 'name', 'image', 'image_type', 'priority', 'aspect', 'default_days', 'price', 'for_sale', 'prize_source'])
             ->map(fn (Badge $badge): array => [
                 'id' => (int) $badge->id,
                 'name' => (string) $badge->name,
                 'image' => (string) $badge->image,
                 'image_type' => (string) $badge->image_type,
                 'priority' => (int) $badge->priority,
+                'aspect' => (float) ($badge->aspect ?: 1),
+                'default_days' => (int) $badge->default_days,
+                'price' => (int) $badge->price,
+                'for_sale' => (bool) $badge->for_sale,
+                'source' => (string) ($badge->prize_source ?? ''),
                 'held' => isset($held[(int) $badge->id]),
             ])
             ->values()
@@ -76,5 +82,23 @@ class BadgeController extends Controller
         }
 
         return response()->json(['code' => 1, 'data' => Badges::ofUser($userId)]);
+    }
+
+    /** Buys a badge from the store with coins: {badge_id, days?} */
+    public function buy(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        if ($user === null) {
+            return response()->json(['code' => 0, 'message' => 'unauthorized'], 401);
+        }
+
+        $badgeId = (int) $request->input('badge_id', 0);
+        $days = $request->filled('days') ? max(0, (int) $request->input('days')) : null;
+        $result = app(BadgePurchase::class)->buy($user, $badgeId, $days);
+
+        return response()->json(
+            ['code' => $result['ok'] ? 1 : 0, 'message' => $result['message'], 'data' => ['expires_at' => $result['expires_at'] ?? null]],
+            $result['ok'] ? 200 : 422
+        );
     }
 }

@@ -58,6 +58,7 @@ final class Badges
                 'badges.image',
                 'badges.image_type',
                 'badges.priority',
+                'badges.aspect',
             ]);
 
         $out = [];
@@ -68,6 +69,7 @@ final class Badges
                 'image' => (string) $row->image,
                 'image_type' => (string) $row->image_type,
                 'priority' => (int) $row->priority,
+                'aspect' => (float) ($row->aspect ?: 1),
             ];
         }
 
@@ -95,6 +97,7 @@ final class Badges
                 'image' => (string) $row->badge->image,
                 'image_type' => (string) $row->badge->image_type,
                 'priority' => (int) $row->badge->priority,
+                'aspect' => (float) ($row->badge->aspect ?: 1),
                 'shown' => (bool) $row->shown,
                 'position' => $row->position,
                 'expires_at' => $row->expires_at?->toIso8601String(),

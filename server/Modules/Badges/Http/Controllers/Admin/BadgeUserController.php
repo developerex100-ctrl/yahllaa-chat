@@ -65,12 +65,16 @@ class BadgeUserController extends MainController
 
         $form->number('user_id', __('User ID'))->required()->min(1)->help(__('The ID the user sees in the app.'));
         $form->select('badge_id', __('Badge'))->options(Badge::query()->orderByDesc('priority')->pluck('name', 'id'))->required();
-        $form->number('days', __('Days (0 = forever)'))->default(0)->min(0);
+        $form->number('days', __('Days'))->min(0)->help(__('Leave empty to use the badge store days. 0 = forever.'));
         $form->ignore(['days']);
 
         $form->saving(function (Form $form): void {
-            $days = (int) request('days', 0);
+            $raw = request('days');
             $now = Carbon::now();
+            // empty = the badge's own store days; a number (0 = forever) = what the admin typed
+            $days = ($raw === null || $raw === '')
+                ? (int) (Badge::query()->whereKey((int) request('badge_id'))->value('default_days') ?? 0)
+                : (int) $raw;
 
             /** @var BadgeUser $model */
             $model = $form->model();
