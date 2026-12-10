@@ -32,6 +32,36 @@ class VipLevel extends Model
         return $this->hasMany(UserVip::class, 'level_id');
     }
 
+    /**
+     * The privileges arrive from the panel as an array (the checkbox list) and live in the column as a JSON list.
+     * Encore hands the value over before the model is written, so the conversion belongs here and not in a callback.
+     */
+    public function setPrivilegesAttribute($value): void
+    {
+        if (is_array($value)) {
+            $out = [];
+            foreach ($value as $key => $item) {
+                if (is_int($key)) {
+                    // a plain list: the privilege kinds are the values
+                    if (is_string($item) && $item !== '') {
+                        $out[] = $item;
+                    }
+
+                    continue;
+                }
+                // the checkbox shape: privilege kind => 0/1
+                if ($item) {
+                    $out[] = (string) $key;
+                }
+            }
+            $value = json_encode(array_values(array_unique($out)));
+        } elseif ($value === null || $value === '') {
+            $value = json_encode([]);
+        }
+
+        $this->attributes['privileges'] = $value;
+    }
+
     /** @return list<string> the privilege kinds this level carries */
     public function privilegeList(): array
     {

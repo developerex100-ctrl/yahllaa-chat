@@ -111,11 +111,7 @@ class VipLevelController extends MainController
             $form->days = (int) ($form->days ?? 30);
             $form->pin_chats = (int) ($form->pin_chats ?? 0);
 
-            $raw = $form->privileges;
-            if (is_array($raw)) {
-                $picked = array_keys(array_filter($raw));
-                $form->privileges = json_encode(array_values($picked));
-            }
+            // the privileges are encoded by VipLevel::setPrivilegesAttribute, whichever shape Encore hands over
         });
 
         return $form;
