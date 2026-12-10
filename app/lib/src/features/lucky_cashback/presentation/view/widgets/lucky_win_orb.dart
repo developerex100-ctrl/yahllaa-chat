@@ -5,6 +5,7 @@ import 'package:general/src/features/lucky_cashback/domain/lucky_cashback_config
 import 'package:general/src/features/lucky_cashback/domain/lucky_cashback_outcome.dart';
 import 'package:general/src/features/lucky_cashback/lucky_cashback_strings.dart';
 import 'package:general/src/features/lucky_cashback/presentation/view/widgets/lucky_parts.dart';
+import 'package:general/src/features/animated_media/widgets/show_svga.dart';
 
 /// The colours of a win, by how grand it is: blue for the small multipliers, purple in the middle, red and gold at the top.
 class LuckyOrbPalette {
@@ -26,6 +27,26 @@ class LuckyOrbPalette {
     if (g >= 0.35) return _purple;
     return _blue;
   }
+}
+
+/// The SVGA clip drawn for a multiplier, bundled in the app. A multiplier with no clip of its own (x3 and x200 today)
+/// keeps the drawn ball, so a missing file never leaves the win screen empty.
+class LuckyMultiplierSvga {
+  const LuckyMultiplierSvga._();
+
+  static const Map<int, String> _clips = {
+    5: 'lib/src/features/lucky_cashback/assets/svga/multiple5.svga',
+    10: 'lib/src/features/lucky_cashback/assets/svga/multiple10.svga',
+    20: 'lib/src/features/lucky_cashback/assets/svga/multiple20.svga',
+    50: 'lib/src/features/lucky_cashback/assets/svga/multiple50.svga',
+    100: 'lib/src/features/lucky_cashback/assets/svga/multiple100.svga',
+    250: 'lib/src/features/lucky_cashback/assets/svga/multiple250.svga',
+    500: 'lib/src/features/lucky_cashback/assets/svga/multiple500.svga',
+    1000: 'lib/src/features/lucky_cashback/assets/svga/multiple1000.svga',
+  };
+
+  /// The clip for this multiplier, or null when it has none and the ball is drawn instead.
+  static String? of(int multiplier) => _clips[multiplier];
 }
 
 /// The picture of a multiplier win: a glowing ball with the multiplier on it ("x5"), a ribbon across it with the winner's photo
@@ -76,6 +97,7 @@ class _LuckyWinOrbState extends State<LuckyWinOrb> with SingleTickerProviderStat
     final width = MediaQuery.of(context).size.width;
     final grand = LuckyCashbackConfig.grandeur(o.multiplier);
     final size = math.min(width * (0.62 + 0.14 * grand), 340.0);
+    final svgaClip = LuckyMultiplierSvga.of(o.multiplier);
 
     return AnimatedBuilder(
       animation: _c,
@@ -93,18 +115,32 @@ class _LuckyWinOrbState extends State<LuckyWinOrb> with SingleTickerProviderStat
                 alignment: Alignment.center,
                 clipBehavior: Clip.none,
                 children: [
-                  Positioned.fill(
-                    child: CustomPaint(painter: _RaysPainter(turn: _c.value, color: palette.light, sparks: 10 + (grand * 14).round())),
-                  ),
-                  SizedBox(
-                    width: size,
-                    height: size,
-                    child: CustomPaint(painter: _BallPainter(palette: palette, shine: _c.value)),
-                  ),
-                  Positioned(
-                    top: size * 0.36,
-                    child: LuckyOutlinedText('x${o.multiplier}', size: size * 0.26, edgeWidth: size * 0.022),
-                  ),
+                  if (svgaClip == null) ...[
+                    Positioned.fill(
+                      child: CustomPaint(painter: _RaysPainter(turn: _c.value, color: palette.light, sparks: 10 + (grand * 14).round())),
+                    ),
+                    SizedBox(
+                      width: size,
+                      height: size,
+                      child: CustomPaint(painter: _BallPainter(palette: palette, shine: _c.value)),
+                    ),
+                    Positioned(
+                      top: size * 0.36,
+                      child: LuckyOutlinedText('x${o.multiplier}', size: size * 0.26, edgeWidth: size * 0.022),
+                    ),
+                  ] else
+                    // The animation the admin bought for this multiplier: it plays once, then the ribbon and the
+                    // counting coins stay on top of it.
+                    SizedBox(
+                      width: size * 1.12,
+                      height: size * 1.12,
+                      child: ShowSVGA(
+                        svgaAssetPath: svgaClip,
+                        isNeedToRepeat: false,
+                        fit: BoxFit.contain,
+                        muted: true,
+                      ),
+                    ),
                   Positioned(
                     bottom: size * 0.17,
                     child: _Ribbon(

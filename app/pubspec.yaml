@@ -381,6 +381,14 @@ flutter:
     - lib/src/features/gift/assets/images/crown.webp
     - lib/src/features/gift/assets/images/ic_gift_broadcast_lucky_bg.webp
     - lib/src/features/levels/assets/icons/levels.webp
+    - lib/src/features/lucky_cashback/assets/svga/multiple5.svga
+    - lib/src/features/lucky_cashback/assets/svga/multiple10.svga
+    - lib/src/features/lucky_cashback/assets/svga/multiple20.svga
+    - lib/src/features/lucky_cashback/assets/svga/multiple50.svga
+    - lib/src/features/lucky_cashback/assets/svga/multiple100.svga
+    - lib/src/features/lucky_cashback/assets/svga/multiple250.svga
+    - lib/src/features/lucky_cashback/assets/svga/multiple500.svga
+    - lib/src/features/lucky_cashback/assets/svga/multiple1000.svga
     - lib/src/features/mall/assets/icons/coin_payment.png
     - lib/src/features/mall/assets/icons/mall.webp
     - lib/src/features/mall/assets/icons/play_circle.png
