@@ -12,6 +12,7 @@ $app->instance("request", Illuminate\Http\Request::create("/admin/vip-wares", "G
 Auth::guard(config("admin.auth.guard"))->loginUsingId(DB::table("admin_users")->orderBy("id")->value("id"));
 echo "tabel vip_wares: ".(Schema::hasTable("vip_wares")?"ada":"tidak").PHP_EOL;
 echo "menu VIP Wares: ".(DB::table("admin_menu")->where("uri","vip-wares")->exists()?"ada":"tidak").PHP_EOL;
+view()->share("errors", new Illuminate\Support\ViewErrorBag());
 try { $c=new Modules\VipCenter\Http\Controllers\Admin\VipWareController(); $h=(string)$c->index(new Encore\Admin\Layout\Content())->render(); echo "layar VIP Wares: OK ".strlen($h)." karakter".PHP_EOL; }
 catch (Throwable $e) { echo "layar VIP Wares: GAGAL ".substr($e->getMessage(),0,200).PHP_EOL; }
 P
