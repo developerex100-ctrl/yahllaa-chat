@@ -3,6 +3,7 @@ import 'package:general/src/core/base/place_value.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/auth/auth.dart';
 import 'package:general/src/core/user_data/user_data_bloc.dart';
+import 'package:general/src/features/profile/seller/seller_status.dart';
 
 /// Everything a UI variant is allowed to change about the "Me" profile tab.
 ///
@@ -62,11 +63,19 @@ class MePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The seller row of this menu is decided by the server (is this user a coin seller?), so the
+    // answer is asked for once here and the page redraws when it arrives.
+    WidgetsBinding.instance.addPostFrameCallback((_) => SellerStatus.instance.ensure());
     // The "Me" tab reads the top bar from the place every other page reads it.
     // It was the one screen in the themed shells with no band behind it at all,
     // so a buyer's `brand_header_bg` reached his home and stopped there (owner
     // report 2026-09-14).
-    return spec.paintsOwnPage ? _page() : BackgroundImgWidget.headerBandIfChosen(_page(), mode: HeaderMode.main);
+    return AnimatedBuilder(
+      animation: SellerStatus.instance,
+      builder: (context, _) => spec.paintsOwnPage
+          ? _page()
+          : BackgroundImgWidget.headerBandIfChosen(_page(), mode: HeaderMode.main),
+    );
   }
 
   Widget _page() {

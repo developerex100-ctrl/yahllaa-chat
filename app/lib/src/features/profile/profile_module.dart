@@ -32,6 +32,10 @@ import 'package:general/src/features/profile/profile_deep_link_handler.dart';
 import 'package:general/src/features/profile/presentation/visitor_profile/screens/visitor_profile_page.dart';
 import 'package:general/src/features/profile/edit_profile_parameter.dart';
 import 'package:general/src/features/profile/profile_routes.dart';
+import 'package:general/src/core/base/slots.dart';
+import 'package:general/src/features/profile/seller/seller_menu.dart';
+import 'package:general/src/features/profile/seller/seller_list.dart';
+import 'package:general/src/features/wallet/wallet_slots.dart';
 
 /// Profile: my/other user data, the date of birth and country (`personal_data/`), the public number named UID
 /// (`uid/`), follow, friends and visitors (`social/`), badges and medals, levels, the gold-coin store, and the
@@ -52,6 +56,10 @@ class ProfileModule with FeatureLifecycleDefaults implements FeatureModule, Deep
     // The per-user unread counters ride the shared socket.
     ProfileDefaultCover.listen();
     Places.register(menuPagePlace, profilePageEntry);
+    // The seller row of this same menu: shown only for a user the panel made a seller.
+    profileMenuEntries.register(sellerMenuEntry);
+    // The wallet's Seller tab: the registered sellers, with message and WhatsApp buttons.
+    Places.register(walletTabPlace, sellerWalletTab);
     registerProfileMeLooks();
     registerSocialRefresh((listener) => PushKinds.foregroundListeners
       ..removeWhere((l) => l == listener)
