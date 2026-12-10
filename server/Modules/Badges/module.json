@@ -5,7 +5,8 @@
     "keywords": [],
     "priority": 0,
     "providers": [
-        "Modules\\Badges\\Providers\\BadgesServiceProvider"
+        "Modules\\Badges\\Providers\\BadgesServiceProvider",
+        "Modules\\Badges\\Providers\\RouteServiceProvider"
     ],
     "aliases": {},
     "files": [],

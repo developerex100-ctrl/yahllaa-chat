@@ -14,8 +14,7 @@ class BadgesServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(__DIR__ . '/../Database/Migrations');
         $this->loadTranslationsFrom(__DIR__ . '/../Resources/lang', 'badges');
-        $this->loadRoutesFrom(__DIR__ . '/../Routes/api.php');
-        $this->loadRoutesFrom(__DIR__ . '/../Routes/web.php');
+        // Routes are mounted by RouteServiceProvider (api under /api, panel under the admin prefix).
 
         // Any feature with a reward form can pay a badge through this call.
         \App\Support\FeatureCalls::register(
