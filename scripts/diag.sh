@@ -15,7 +15,9 @@ echo "masuk sebagai admin id ".$aid." guard ".$g.PHP_EOL;
 foreach ([["Levels index", Modules\VipCenter\Http\Controllers\Admin\VipLevelController::class, "index"], ["Levels create", Modules\VipCenter\Http\Controllers\Admin\VipLevelController::class, "create"], ["Dedicate index", Modules\VipCenter\Http\Controllers\Admin\VipDedicateController::class, "index"], ["Dedicate create", Modules\VipCenter\Http\Controllers\Admin\VipDedicateController::class, "create"]] as [$label, $cls, $method]) {
     try {
         $c = new $cls();
-        $html = (string) $c->$method(new Encore\Admin\Layout\Content());
+        $content = new Encore\Admin\Layout\Content();
+        $c->$method($content);
+        $html = method_exists($content, "render") ? $content->render() : (string) $content;
         echo $label.": OK ".strlen($html)." karakter".PHP_EOL;
     } catch (Throwable $e) {
         echo $label.": GAGAL ".get_class($e).": ".$e->getMessage()." @ ".basename($e->getFile()).":".$e->getLine().PHP_EOL;
