@@ -2,25 +2,7 @@
 set -u
 C=$(docker ps --format '{{.Names}}' | grep -E 'appgo.*app' | grep -v caddy | grep -v jobs | head -1)
 echo "container: $C"
-docker exec "$C" sh -c 'cat > /tmp/wa.php <<"P"
-<?php
-require "/app/vendor/autoload.php";
-$app = require "/app/bootstrap/app.php";
-$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-use Modules\VipCenter\Entities\VipLevel;
-$shapes = ["daftar nilai" => ["vip_icon","entrance"], "centang 0/1" => ["vip_icon"=>1,"entrance"=>0,"chat_bubble"=>"1"]];
-foreach ($shapes as $label => $value) {
-  DB::beginTransaction();
-  try {
-    $row = VipLevel::query()->create(["number"=>77,"name"=>"uji","image"=>null,"background"=>null,"price"=>100,"days"=>30,"pin_chats"=>0,"privileges"=>$value,"enabled"=>1]);
-    $fresh = DB::table("vip_levels")->where("id",$row->id)->first();
-    echo "bentuk ".$label.": BERHASIL, privileges tersimpan = ".var_export($fresh->privileges,true).PHP_EOL;
-  } catch (Throwable $e) {
-    echo "bentuk ".$label.": GAGAL -> ".substr($e->getMessage(),0,150).PHP_EOL;
-  }
-  DB::rollBack();
-}
-echo "jumlah level sekarang: ".DB::table("vip_levels")->count().PHP_EOL;
-P
-php /tmp/wa.php 2>&1 | tail -5'
+docker exec "$C" sh -c 'f=storage/logs/laravel-2026-12-10.log; grep -n "production.ERROR" "$f" | tail -4 | cut -c1-300'
+echo "=== jejak 8 baris pertama blok terakhir ==="
+docker exec "$C" sh -c 'f=storage/logs/laravel-2026-12-10.log; awk "/production.ERROR/{n=NR} {a[NR]=\$0} END{for(i=n;i<n+9;i++) if(a[i]!=\"\") print substr(a[i],1,260)}" "$f"'
 echo "DIAG_SELESAI"
