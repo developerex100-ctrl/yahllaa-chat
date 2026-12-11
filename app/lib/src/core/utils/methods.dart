@@ -436,8 +436,22 @@ class Methods {
   /// `0xAARRGGBB` (case-insensitive, surrounding spaces tolerated).
   /// Returns null for empty/invalid input so call sites can fall back to a
   /// sensible default instead of crashing or rendering white on bad data.
+  /// A name colour that holds two to four colours (`#ff0000,#ffd000,#00c853,#2979ff`): the colours in order, empty for a single colour or none.
+  static List<Color> nameColorStops(String? raw) {
+    if (raw == null || !raw.contains(',')) return const <Color>[];
+    final out = <Color>[];
+    for (final part in raw.split(',')) {
+      final c = safeHexColor(part);
+      if (c != null) out.add(c);
+      if (out.length == 4) break;
+    }
+    return out.length >= 2 ? out : const <Color>[];
+  }
+
   static Color? safeHexColor(String? hexColor) {
     if (hexColor == null) return null;
+    // a name colour of several colours: its first one is the plain tint everything else reads
+    if (hexColor.contains(',')) hexColor = hexColor.split(',').first;
     var hex = hexColor.trim();
     if (hex.isEmpty) return null;
     if (hex.startsWith('#')) hex = hex.substring(1);

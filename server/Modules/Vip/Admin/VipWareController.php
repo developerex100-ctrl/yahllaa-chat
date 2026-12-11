@@ -92,8 +92,23 @@ class VipWareController extends MainController
                 ->mapWithKeys(fn ($w) => [(int) $w->id => '[' . $kinds[(int) $w->type] . '] #' . $w->id . ' ' . ($w->title ?: $w->name ?: 'item')])->all();
         })->help('Pick the Store item (frame, bubble, entrance ...) this row gives. It is linked to this level and handed over with the VIP.');
         $form->file('media_url', 'File (SVGA, VAP, MP4, GIF, PNG or WebP)')->move('vip')->uniqueName();
-        $form->text('value', 'Value')->help('A colour, a text, or empty');
+        $form->text('value', 'Value')->help('A text, or empty. For Chat Color use the four colour boxes below instead.');
+        // the name colour: one colour is a plain colour, two to four make the name flow like a rainbow (they are saved into Value)
+        $form->color('color_1', 'Name colour 1')->help('Chat Color only. Fill one colour for a plain name; two to four for a flowing rainbow name.');
+        $form->color('color_2', 'Name colour 2')->help('Optional');
+        $form->color('color_3', 'Name colour 3')->help('Optional');
+        $form->color('color_4', 'Name colour 4')->help('Optional');
         $form->number('sort', 'Order')->default(0);
+
+        // editing a Chat Color row: the saved "#a,#b,#c" fills the boxes again
+        $form->editing(function (Form $form): void {
+            $stored = (string) ($form->model()->value ?? '');
+            if (str_starts_with($stored, '#')) {
+                foreach (array_slice(explode(',', $stored), 0, 4) as $i => $hex) {
+                    $form->model()->{'color_' . ($i + 1)} = trim($hex);
+                }
+            }
+        });
 
         $form->saving(function (Form $form): void {
             // the Store side of the row: the chosen item belongs to this level and is active for the VIP; the one it replaced lets go
@@ -113,7 +128,20 @@ class VipWareController extends MainController
             $form->section = in_array($item, ['entrance', 'gif_avatar', 'room_theme'], true) ? 'assets' : 'identity';
             if ($item === 'chat_color') {
                 $form->type = 18;
+                // up to four colours, in order, into the one text the app reads: "#ff0000,#ffd000,#00c853,#2979ff"
+                $picked = [];
+                foreach (['color_1', 'color_2', 'color_3', 'color_4'] as $box) {
+                    $c = strtolower(trim((string) request()->input($box, '')));
+                    if (preg_match('/^#[0-9a-f]{6}$/', $c)) {
+                        $picked[] = $c;
+                    }
+                }
+                if ($picked !== []) {
+                    $form->value = implode(',', $picked);
+                }
             }
+            // the four boxes are not columns: they are only the way to write Value
+            $form->ignore(['color_1', 'color_2', 'color_3', 'color_4']);
         });
 
         return $form;

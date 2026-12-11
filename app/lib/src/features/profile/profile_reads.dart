@@ -72,6 +72,9 @@ class ProfileNameLook {
 
   Color? get nameTint => Methods.safeHexColor(nameColor);
 
+  /// Two to four colours when the name is a flowing gradient, else empty.
+  List<Color> get nameStops => Methods.nameColorStops(nameColor);
+
   static ProfileNameLook of(UserExtras? extras) {
     if (extras == null) return const ProfileNameLook();
     var found = false;

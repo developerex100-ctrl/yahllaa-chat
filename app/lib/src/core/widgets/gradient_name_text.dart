@@ -157,11 +157,65 @@ class _AutoScrollTextState extends State<AutoScrollText>
   }
 }
 
+/// A name painted with two to four colours that slide along it without stopping (the rainbow name).
+class FlowingGradientText extends StatefulWidget {
+  const FlowingGradientText({super.key, required this.text, required this.style, required this.colors, this.textAlign});
+
+  final String text;
+  final TextStyle style;
+  final List<Color> colors;
+  final TextAlign? textAlign;
+
+  @override
+  State<FlowingGradientText> createState() => _FlowingGradientTextState();
+}
+
+class _FlowingGradientTextState extends State<FlowingGradientText> with SingleTickerProviderStateMixin {
+  late final AnimationController _flow = AnimationController(vsync: this, duration: const Duration(seconds: 3))..repeat();
+
+  @override
+  void dispose() {
+    _flow.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // the first colour closes the loop, so the slide has no seam
+    final colors = [...widget.colors, widget.colors.first];
+    return AnimatedBuilder(
+      animation: _flow,
+      builder: (context, _) {
+        return ShaderMask(
+          blendMode: BlendMode.srcIn,
+          shaderCallback: (bounds) {
+            final w = bounds.width <= 0 ? 1.0 : bounds.width;
+            final shift = _flow.value * w;
+            return LinearGradient(colors: colors, tileMode: TileMode.repeated)
+                .createShader(Rect.fromLTWH(-shift, 0, w, bounds.height));
+          },
+          child: Text(
+            widget.text.sanitizedForDisplay,
+            style: widget.style.copyWith(color: Colors.white),
+            textAlign: widget.textAlign,
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
+          ),
+        );
+      },
+    );
+  }
+}
+
 // Updated GradientNameText
 class GradientNameText extends StatelessWidget {
   final bool shimmer;
   final String text;
   final Color? color;
+
+  /// Two to four colours that flow along the name; they take the place of [color] and the shimmer.
+  final List<Color> colorStops;
   final TextStyle textStyle;
   final TextAlign? textAlign;
   final double? width;
@@ -184,7 +238,14 @@ class GradientNameText extends StatelessWidget {
     this.height,
     this.mainAxisAlignment,
     this.shimmerLoop = 0,
-  });
+    this.colorStops = const <Color>[],
+    String? colorText,
+  }) : _colorText = colorText;
+
+  /// The colour as the server wrote it: several colours in it make the name flow.
+  final String? _colorText;
+
+  List<Color> get _stops => colorStops.length >= 2 ? colorStops : Methods.nameColorStops(_colorText);
 
   @override
   Widget build(BuildContext context) {
@@ -193,7 +254,12 @@ class GradientNameText extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        shimmer
+        _stops.length >= 2
+            ? ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: width ?? 200.w, minWidth: 0),
+                child: FlowingGradientText(text: text, style: textStyle, colors: _stops, textAlign: textAlign),
+              )
+            : shimmer
             ? ConstrainedBox(
                 constraints: BoxConstraints(
                   maxWidth: width ?? 200.w,

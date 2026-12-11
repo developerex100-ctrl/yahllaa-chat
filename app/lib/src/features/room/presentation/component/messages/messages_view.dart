@@ -228,6 +228,7 @@ class _MessagesViewState extends State<MessagesView> {
                                                         ?.toString() ??
                                                     '')
                                                 .startsWith('#'),
+                                        colorText: widget.message?.userData["name_color"]?.toString(),
                                         text: _senderName
                                             .sanitizedForDisplay,
                                         color: getNameColor,

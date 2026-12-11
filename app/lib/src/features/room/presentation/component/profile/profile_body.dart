@@ -197,6 +197,7 @@ class _ProfileBodyState extends State<ProfileBody> {
                         shimmer: widget.userData.vipColorName != null &&
                             (widget.userData.vipColorName ?? '')
                                 .startsWith('#'),
+                        colorText: widget.userData.vipColorName,
                         text: widget.userData.name ?? '',
                         color: Methods.safeHexColor(
                                 widget.userData.vipColorName) ??

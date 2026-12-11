@@ -100,6 +100,8 @@ class _UserNameRow extends StatelessWidget {
             child: GradientNameText(
               width: 150.w,
               shimmer: shimmers,
+              colorStops: ProfileNameLook.of(user.extras).nameStops,
+              colorText: ProfileNameLook.of(user.extras).nameColor,
               text: '${user.name}',
               color: tint,
               mainAxisAlignment: MainAxisAlignment.start,
