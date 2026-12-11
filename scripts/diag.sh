@@ -1,20 +1,16 @@
 #!/usr/bin/env bash
 set -u
 C=$(docker ps --format '{{.Names}}' | grep -E 'appgo.*app' | grep -v caddy | grep -v jobs | head -1)
-docker exec "$C" sh -c 'cat > /tmp/qc.php <<"P"
+docker exec "$C" sh -c 'cat > /tmp/qd.php <<"P"
 <?php
 require "/app/vendor/autoload.php";
 $app = require "/app/bootstrap/app.php";
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 use Illuminate\Support\Facades\DB;
-// Manager = frame VIP 1 lagi, supaya keluar dari daftar jual Store dan tinggal di VIP Center
-DB::table("wares")->where("id", 2)->update(["is_active_for_vip" => 1, "level" => 1]);
-$w = DB::table("wares")->where("id", 2)->first();
-echo "HASIL Manager: vip=".var_export($w->is_active_for_vip,true)." level=".$w->level.PHP_EOL;
-$sale = app(Modules\Mall\Services\MallService::class)->getWares(1, (int) $w->type);
-echo "  daftar jual type ".$w->type.": ".$sale->count()." item | Manager ikut: ".($sale->contains("id",2) ? "ya" : "tidak").PHP_EOL;
-$other = DB::table("wares")->where("type",4)->where("is_active_for_vip",0)->where("enable",1)->where("level",">",0)->first();
-if ($other) { echo "  cek label: ".$other->name." level=".$other->level." tampil vip_level=".(app(Modules\Mall\Services\MallService::class)->getWares(1,4)->firstWhere("id",$other->id)->level ?? "-").PHP_EOL; }
+echo "HASIL fitur lencana: ".var_export(DB::table("app_features")->where("slug","lencana")->value("is_active"),true).PHP_EOL;
+foreach (DB::table("badges")->get(["id","name","image","aspect","priority"]) as $b) { echo "  badge #".$b->id." ".$b->name." img=".basename((string)$b->image)." aspect=".$b->aspect.PHP_EOL; }
+foreach (DB::table("badge_users")->where("user_id",1)->get() as $u) { echo "  user1 badge #".$u->badge_id." shown=".var_export($u->shown,true)." expire=".($u->expire_at ?? "-").PHP_EOL; }
+echo "  held: ".json_encode(Modules\Badges\Support\Badges::held([1]), JSON_UNESCAPED_SLASHES).PHP_EOL;
 P
-php /tmp/qc.php 2>&1 | cut -c1-150 | head -6'
+php /tmp/qd.php 2>&1 | cut -c1-190 | head -12'
 echo "DIAG_SELESAI"
