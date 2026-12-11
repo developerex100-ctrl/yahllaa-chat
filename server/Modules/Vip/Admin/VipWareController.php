@@ -44,7 +44,7 @@ class VipWareController extends MainController
         $grid->column('section', 'Section');
         $grid->column('item', 'Item');
         $grid->column('title', 'Title');
-        $grid->column('media_url', 'File')->image('', 50);
+        $grid->column('media_url', 'File')->downloadable();
         $grid->column('value', 'Value');
         $grid->column('sort', 'Order')->sortable();
 
@@ -62,7 +62,7 @@ class VipWareController extends MainController
         $form->text('item', 'Item key')->required()->help('frame, title, name, badge, entry_banner, profile_card, chat_bubble, chat_color, entrance, gif_avatar, room_theme');
         $form->text('title', 'Title')->required();
         $form->number('type', 'Ware type')->default(0)->help('Store ware type number; 18 for a name colour');
-        $form->image('media_url', 'File (picture or animation)')->move('vip')->uniqueName();
+        $form->file('media_url', 'File (SVGA, VAP, MP4, GIF, PNG or WebP)')->move('vip')->uniqueName();
         $form->text('value', 'Value')->help('A colour, a text, or empty');
         $form->number('sort', 'Order')->default(0);
 

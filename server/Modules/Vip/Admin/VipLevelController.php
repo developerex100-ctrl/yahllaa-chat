@@ -43,7 +43,7 @@ class VipLevelController extends MainController
         $grid->column('price_coins', 'Price (coins)')->display(fn ($v) => number_format((int) $v));
         $grid->column('days', 'Days');
         $grid->column('color', 'Colour')->display(fn ($c) => "<span style='color:$c'>&#9632; $c</span>");
-        $grid->column('badge_url', 'Badge')->image('', 40);
+        $grid->column('badge_url', 'Badge')->downloadable();
         $grid->column('can_buy', 'Buy')->switch();
         $grid->column('can_gift', 'Gift')->switch();
         $grid->column('is_open', 'Open')->switch();
@@ -63,11 +63,11 @@ class VipLevelController extends MainController
         $form->number('days', 'Days')->min(0)->default(30);
         $form->number('award_exp', 'Experience awarded')->min(0)->default(0);
         $form->color('color', 'Colour')->default('#E8C26A');
-        $form->image('badge_url', 'Badge (next to the name)')->move('vip')->uniqueName();
-        $form->image('frame_url', 'Avatar frame')->move('vip')->uniqueName();
-        $form->image('bubble_url', 'Chat bubble')->move('vip')->uniqueName();
-        $form->image('entrance_url', 'Entrance animation (SVGA)')->move('vip')->uniqueName();
-        $form->image('card_url', 'Profile card')->move('vip')->uniqueName();
+        $form->file('badge_url', 'Badge (next to the name)')->move('vip')->uniqueName()->help('SVGA, VAP, MP4, GIF, PNG or WebP');
+        $form->file('frame_url', 'Avatar frame')->move('vip')->uniqueName()->help('SVGA, VAP, MP4, GIF, PNG or WebP');
+        $form->file('bubble_url', 'Chat bubble')->move('vip')->uniqueName()->help('SVGA, VAP, MP4, GIF, PNG or WebP');
+        $form->file('entrance_url', 'Entrance animation')->move('vip')->uniqueName()->help('SVGA, VAP, MP4, GIF, PNG or WebP');
+        $form->file('card_url', 'Profile card')->move('vip')->uniqueName()->help('SVGA, VAP, MP4, GIF, PNG or WebP');
         $form->switch('can_buy', 'Can be bought')->default(1);
         $form->switch('can_gift', 'Can be gifted')->default(1);
         $form->switch('is_open', 'On sale')->default(1);
