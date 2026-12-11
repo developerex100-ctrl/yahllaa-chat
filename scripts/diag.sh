@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
 set -u
 C=$(docker ps --format '{{.Names}}' | grep -E 'appgo.*app' | grep -v caddy | grep -v jobs | head -1)
-docker exec "$C" sh -c 'cat > /tmp/st4.php <<"P"
+docker exec "$C" sh -c 'cat > /tmp/rn.php <<"P"
 <?php
 require "/app/vendor/autoload.php";
 $app = require "/app/bootstrap/app.php";
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 use Illuminate\Support\Facades\DB;
-$svc = app(Modules\Mall\Services\MallService::class);
-foreach ([4,5,6] as $t) {
-  $rows = $svc->getWares(1, $t);
-  $ids = collect($rows)->pluck("id")->all();
-  echo "Store tipe $t: ".count($ids)." item | #2 ".(in_array(2,$ids)?"MASIH TAMPIL":"tersembunyi").PHP_EOL;
-}
-echo "packs user 1 target #2: ".DB::table("packs")->where("user_id",1)->where("target_id",2)->count().PHP_EOL;
-echo "badge VIP 1 dipegang user 1: ".DB::table("badge_users")->where("user_id",1)->where("badge_id",4)->count().PHP_EOL;
+$u = 1;
+$row = DB::table("f_vip__bag")->where("user_id",$u)->where("level",1)->first();
+echo "sebelum: vip berakhir ".$row->expires_at.PHP_EOL;
+foreach (DB::table("packs")->where("vip_user_id",$row->id)->get() as $p) { echo "  pack target=".$p->target_id." expire=".date("Y-m-d H:i", $p->expire).PHP_EOL; }
+Modules\Vip\Services\VipService::grant($u, 1, 30, "buy");
+$row2 = DB::table("f_vip__bag")->where("user_id",$u)->where("level",1)->first();
+echo "sesudah: vip berakhir ".$row2->expires_at.PHP_EOL;
+foreach (DB::table("packs")->where("vip_user_id",$row2->id)->get() as $p) { echo "  pack target=".$p->target_id." expire=".date("Y-m-d H:i", $p->expire).PHP_EOL; }
 P
-php /tmp/st4.php 2>&1 | cut -c1-200 | tail -6'
+php /tmp/rn.php 2>&1 | cut -c1-160 | tail -8'
 echo "DIAG_SELESAI"
