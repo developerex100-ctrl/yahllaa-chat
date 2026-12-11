@@ -34,7 +34,8 @@ final class BasePermissions
                 continue;
             }
             $module = basename(dirname($file));
-            $moduleOfSlug[(string) ($manifest['slug'] ?? $module)] = $module;
+            // two folders can claim one feature slug (an older copy beside the one in use): keep both, so the permissions stay offered
+            $moduleOfSlug[(string) ($manifest['slug'] ?? $module)][] = $module;
             foreach ((array) ($manifest['slots']['panel_permissions'] ?? []) as $gate) {
                 if (is_array($gate) && is_string($gate['key'] ?? null)) {
                     $owners[$gate['key']][] = $module;
@@ -47,8 +48,8 @@ final class BasePermissions
             $recorded = collect();   // no table yet (a cold boot): the manifests alone answer
         }
         foreach ($recorded as $r) {
-            if (isset($moduleOfSlug[$r->feature_slug])) {
-                $owners[(string) $r->ref_key][] = $moduleOfSlug[$r->feature_slug];
+            foreach ($moduleOfSlug[$r->feature_slug] ?? [] as $module) {
+                $owners[(string) $r->ref_key][] = $module;
             }
         }
 
