@@ -32,6 +32,7 @@ class IdentityRow extends StatelessWidget {
     this.markRunGap,
     this.listens = true,
     this.alignment = WrapAlignment.center,
+    this.skipMarks = const <String>{},
   });
 
   final IdentitySubject subject;
@@ -77,6 +78,9 @@ class IdentityRow extends StatelessWidget {
   /// False when a parent (the [IdentityBlock]) already listens to the directory for this user and hands the row the loaded subject: one listener, not two.
   final bool listens;
   final WrapAlignment alignment;
+
+  /// Mark ids this row leaves out, for a surface that draws them somewhere else (the badges beside the name).
+  final Set<String> skipMarks;
 
   static const String _flagPlace = 'user.flag';
 
@@ -136,6 +140,7 @@ class IdentityRow extends StatelessWidget {
     if (marks) {
       final markStyle = IdentityMarkStyle(height: markSide, dense: dense, onPhoto: surface == IdentitySurface.photo);
       for (final entry in identityMarks.visible()) {
+        if (skipMarks.contains(entry.id)) continue;
         if (!leadMarks && entry.isLead) continue;
         List<Widget>? built;
         try {

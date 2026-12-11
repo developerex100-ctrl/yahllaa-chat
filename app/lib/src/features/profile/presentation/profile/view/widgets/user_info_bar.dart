@@ -90,27 +90,41 @@ class _UserNameRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
-        (() {
-          final shimmers = ProfileNameLook.of(user.extras).shimmers;
-          final tint =
-              ProfileNameLook.of(user.extras).nameTint ??
-              ColorManager.textPrimary;
+        // the name, then the badges beside it in one wrapping run (UTD's place: next to the name, never in the level row)
+        Expanded(
+          child: identityLoaded(
+            subject: profileIdentitySubject(user),
+            listens: true,
+            builder: (subject) => Wrap(
+              spacing: 4.w,
+              runSpacing: 2.h,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                (() {
+                  final shimmers = ProfileNameLook.of(user.extras).shimmers;
+                  final tint =
+                      ProfileNameLook.of(user.extras).nameTint ??
+                      ColorManager.textPrimary;
 
-          return FittedBox(
-            child: GradientNameText(
-              width: 150.w,
-              shimmer: shimmers,
-              colorStops: ProfileNameLook.of(user.extras).nameStops,
-              colorText: ProfileNameLook.of(user.extras).nameColor,
-              text: '${user.name}',
-              color: tint,
-              mainAxisAlignment: MainAxisAlignment.start,
-              textAlign: TextAlign.center,
-              textStyle: context.bodyMedium.w600.size(15).colorExt(tint),
+                  return FittedBox(
+                    child: GradientNameText(
+                      width: 150.w,
+                      shimmer: shimmers,
+                      colorStops: ProfileNameLook.of(user.extras).nameStops,
+                      colorText: ProfileNameLook.of(user.extras).nameColor,
+                      text: '${user.name}',
+                      color: tint,
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      textAlign: TextAlign.center,
+                      textStyle: context.bodyMedium.w600.size(15).colorExt(tint),
+                    ),
+                  );
+                }()),
+                NameMarksRow(user: NameMarkContext(data: const {}, userId: subject.userId, height: 16.w), only: const {'badges_vip'}),
+              ],
             ),
-          );
-        }()),
-        const Spacer(),
+          ),
+        ),
         // The header actions (the bell) sit in this corner; editing is inside the profile page.
         const MenuActionsSlot(),
       ],
@@ -154,6 +168,8 @@ class _UserLevelsRow extends StatelessWidget {
       markRunGap: IdentityTokens.meMarkRunGap,
       topGap: AppSpace.sm.h,
       alignment: WrapAlignment.start,
+      // the VIP badge is beside the name on this page; the plain badges stay here, next to the level
+      skipMarks: const {'badges_vip'},
     );
   }
 }

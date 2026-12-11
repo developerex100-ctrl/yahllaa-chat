@@ -33,6 +33,8 @@ export 'package:general/src/core/base/notification_inbox.dart';
 export 'package:general/src/core/widgets/public_id/public_id_view.dart';
 export 'package:general/src/core/widgets/public_id/public_id_input.dart';
 export 'package:general/src/core/widgets/identity/identity_slots.dart';
+export 'package:general/src/core/base/name_mark.dart';
+export 'package:general/src/core/widgets/name_marks_row.dart';
 export 'package:general/src/core/widgets/identity/identity_chip.dart';
 export 'package:general/src/core/widgets/identity/identity_row.dart';
 export 'package:general/src/core/widgets/identity/identity_blocks.dart';

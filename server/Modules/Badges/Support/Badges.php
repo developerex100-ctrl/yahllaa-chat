@@ -59,6 +59,7 @@ final class Badges
                 'badges.image_type',
                 'badges.priority',
                 'badges.aspect',
+                'badges.prize_source',
             ]);
 
         $out = [];
@@ -70,6 +71,8 @@ final class Badges
                 'image_type' => (string) $row->image_type,
                 'priority' => (int) $row->priority,
                 'aspect' => (float) ($row->aspect ?: 1),
+                // a badge the VIP feature pays is the VIP badge: the app draws that one beside the name, the rest in the identity row
+                'vip' => (string) ($row->prize_source ?? '') === 'VIP',
             ];
         }
 

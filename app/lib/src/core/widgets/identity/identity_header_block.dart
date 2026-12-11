@@ -3,7 +3,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:general/src/core/widgets/identity/identity_blocks.dart';
 import 'package:general/src/core/widgets/identity/identity_chip.dart';
 import 'package:general/src/core/widgets/identity/identity_loaded.dart';
+import 'package:general/src/core/base/name_mark.dart';
 import 'package:general/src/core/widgets/identity/identity_row.dart';
+import 'package:general/src/core/widgets/name_marks_row.dart';
 import 'package:general/src/core/widgets/identity/identity_slots.dart';
 import 'package:general/src/core/widgets/identity/identity_tags.dart';
 
@@ -42,7 +44,7 @@ class IdentityHeaderBlock extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _NameAndTags(name: name, style: nameStyle, tags: IdentityTags.partsOf(context, subject)),
+        _NameAndTags(name: name, style: nameStyle, tags: IdentityTags.partsOf(context, subject), badges: [NameMarksRow(user: NameMarkContext(data: const {}, userId: subject.userId, height: IdentityTokens.headerTag.w), only: const {'badges_vip'})]),
         // the data rows, and beside them on the other side of the avatar the lead mark, large; the rows start at the name's edge
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
@@ -65,6 +67,7 @@ class IdentityHeaderBlock extends StatelessWidget {
                   ),
                   IdentityRow(
                     key: const ValueKey('identity_header_marks'),
+                    skipMarks: const {'badges_vip'},
                     subject: subject,
                     surface: surface,
                     dense: true,
@@ -136,18 +139,21 @@ class IdentityLeadMark extends StatelessWidget {
 /// The name, then the tags, in one wrapping run: a second line when they do not fit, and a scroll inside [IdentityTokens.headerNameLines]
 /// lines and a half (the half row says there is more) when they still do not. The name never gets wider than the line (it ends with an ellipsis).
 class _NameAndTags extends StatelessWidget {
-  const _NameAndTags({required this.name, required this.style, required this.tags});
+  const _NameAndTags({required this.name, required this.style, required this.tags, this.badges = const <Widget>[]});
 
   final String name;
   final TextStyle style;
   final List<Widget> tags;
+
+  /// The badges this user shows, drawn right after the name (the row below leaves them out).
+  final List<Widget> badges;
 
   @override
   Widget build(BuildContext context) {
     // the line height is set (not the font's own) so the first line's height, and with it the scroll cap, is known
     final lineStyle = style.copyWith(height: style.height ?? 1.3);
     final nameText = Text(name, key: const ValueKey('identity_header_name'), style: lineStyle, maxLines: 1, overflow: TextOverflow.ellipsis);
-    if (tags.isEmpty) return nameText;
+    if (tags.isEmpty && badges.isEmpty) return nameText;
     final tag = IdentityTokens.headerTag.w;
     final gap = IdentityTokens.tagGap.w;
     // the system's text scale grows the name's line, and with it the cap below
@@ -160,6 +166,7 @@ class _NameAndTags extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           if (c.hasBoundedWidth) ConstrainedBox(constraints: BoxConstraints(maxWidth: c.maxWidth), child: nameText) else nameText,
+          for (final b in badges) b,
           for (final t in tags) IdentityTags.boxed(t, size: tag, boxSide: IdentityTokens.tagItem.w),
         ],
       );

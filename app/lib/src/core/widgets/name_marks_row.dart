@@ -11,16 +11,21 @@ class NameMarksRow extends StatelessWidget {
     required this.user,
     this.spacing = 4,
     this.alignment = WrapCrossAlignment.center,
+    this.only,
   });
 
   final NameMarkContext user;
   final double spacing;
   final WrapCrossAlignment alignment;
 
+  /// When given, only these mark ids are drawn (a surface that shows one mark and leaves the others to the identity row).
+  final Set<String>? only;
+
   @override
   Widget build(BuildContext context) {
     final children = <Widget>[];
     for (final mark in nameMarks.visible()) {
+      if (only != null && !only!.contains(mark.id)) continue;
       Widget? built;
       try {
         built = mark.build(context, user);

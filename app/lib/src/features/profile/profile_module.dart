@@ -36,6 +36,7 @@ import 'package:general/src/features/profile/profile_routes.dart';
 import 'package:general/src/core/base/slots.dart';
 import 'package:general/src/core/widgets/identity/identity_directory.dart';
 import 'package:general/src/core/widgets/identity/identity_slots.dart';
+import 'package:general/src/core/base/name_mark.dart';
 import 'package:general/src/features/profile/badges/badges_identity.dart';
 import 'package:general/src/features/profile/badges/badges_menu.dart';
 import 'package:general/src/features/vip/vip_menu.dart';
@@ -68,6 +69,9 @@ class ProfileModule with FeatureLifecycleDefaults implements FeatureModule, Deep
     profileMenuEntries.register(badgesMenuEntry);
     // The badge next to the name: its picture in the identity row (chat, room sheet, profile) and the read that fills it.
     identityMarks.register(badgeMarksEntry);
+    identityMarks.register(vipBadgeMarksEntry);
+    // the badges beside the name, as UTD draws them: the identity row leaves them out
+    nameMarks.register(badgeNameMark);
     identityDataSources.register(badgesIdentityDataSource);
     // The VIP title right after the badge: a picture at its own shape, or a text.
     identityMarks.register(vipTitleEntry);
