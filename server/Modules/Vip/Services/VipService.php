@@ -178,8 +178,12 @@ class VipService
         if ($isGift) self::assertCanGift($buyer, $receiverId, $lv);
         $key = 'vip:' . self::id($buyer) . ':' . $level . ':' . $receiverId . ':' . now()->timestamp;
         $price = (int) $lv->price_coins;
+        $charged = false;
         if ($price > 0) {
-            FeatureCalls::call('wallet.charge_coins', null, $buyer, $price, $isGift ? 'vip_gift' : 'vip_buy', $key, $lv->name);
+            // the wallet keeps one reason for VIP ('vip'); it answers null when the balance does not cover the price
+            $paid = FeatureCalls::call('wallet.charge_coins', null, $buyer, $price, 'vip', $key, $lv->name);
+            if ($paid === null) throw new RuntimeException('vip::vip.no_coins');
+            $charged = true;
         }
         try {
             return DB::transaction(function () use ($buyer, $receiverId, $lv, $isGift, $price) {
@@ -195,7 +199,10 @@ class VipService
                 return $row;
             });
         } catch (\Throwable $e) {
-            if ($price > 0) FeatureCalls::call('wallet.credit_coins', null, $buyer, $price, 'vip_refund', $key . ':refund');
+            // the transaction above failed after the payment: give the coins back, never hide the original error
+            if ($charged) {
+                try { FeatureCalls::call('wallet.credit_coins', null, $buyer, $price, 'vip_refund', $key . ':refund'); } catch (\Throwable) {}
+            }
             throw $e;
         }
     }

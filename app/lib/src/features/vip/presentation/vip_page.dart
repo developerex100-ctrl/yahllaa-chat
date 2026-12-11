@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import '../data/vip_api.dart';
 import '../data/vip_models.dart';
@@ -27,8 +28,17 @@ class _VipPageScreenState extends State<VipPageScreen> with TickerProviderStateM
   }
 
   Future<void> _buy(VipLevel l) async {
-    try { final m = await _api.buy(l.level); _snack(m); _load(); } catch (e) { _snack('$e'); }
+    try { final m = await _api.buy(l.level); _snack(m); _load(); } catch (e) { _snack(_reason(e)); }
   }
+  /// The server's own sentence (not enough coins, not for sale...), never the raw network exception.
+  String _reason(Object e) {
+    if (e is DioException) {
+      final body = e.response?.data;
+      if (body is Map && '${body['message'] ?? ''}'.trim().isNotEmpty) return '${body['message']}';
+    }
+    return 'Something went wrong, try again';
+  }
+
   void _snack(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
 
   @override
