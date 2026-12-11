@@ -42,6 +42,7 @@ class VipController extends Controller
                 'mine' => $userId > 0 ? Vips::ofUser($userId) : [],
                 'active' => $userId > 0 ? Vips::activeOf($userId) : null,
                 'wares' => VipWares::map(),
+                'wares_by_level' => VipWares::mapForLevels(),
                 'privileges' => array_map(
                     fn (string $kind, array $meta): array => ['kind' => $kind, 'name' => $meta[0], 'feature' => $meta[1]],
                     array_keys(Vips::PRIVILEGES),

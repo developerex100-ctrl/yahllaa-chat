@@ -11,7 +11,7 @@ class VipWare extends Model
 {
     protected $table = 'vip_wares';
 
-    protected $fillable = ['privilege', 'ware_id'];
+    protected $fillable = ['level_id', 'privilege', 'ware_id'];
 
-    protected $casts = ['ware_id' => 'integer'];
+    protected $casts = ['level_id' => 'integer', 'ware_id' => 'integer'];
 }
