@@ -1,19 +1,18 @@
 #!/usr/bin/env bash
 set -u
 C=$(docker ps --format '{{.Names}}' | grep -E 'appgo.*app' | grep -v caddy | grep -v jobs | head -1)
-docker exec "$C" sh -c 'cat > /tmp/pw3.php <<"P"
+docker exec "$C" sh -c 'cat > /tmp/pc.php <<"P"
 <?php
 require "/app/vendor/autoload.php";
 $app = require "/app/bootstrap/app.php";
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 use Illuminate\Support\Facades\DB;
-echo "section atas yang judulnya mengandung VIP:".PHP_EOL;
-foreach (DB::table("admin_menu")->where("parent_id",0)->where("title","like","%VIP%")->orderBy("id")->get() as $s) {
-  echo "  id=".$s->id." judul=".$s->title." uri=".($s->uri ?? "-").PHP_EOL;
-  foreach (DB::table("admin_menu")->where("parent_id",$s->id)->orderBy("order")->get() as $m) {
-    echo "     - ".($m->uri ?? "-")." | ".$m->title." | izin: ".($m->permission ?? "-").PHP_EOL;
-  }
+echo "kolom category: ".(Schema::hasColumn("admin_permissions","category")?"ada":"tidak ada").PHP_EOL;
+foreach (DB::table("admin_permissions")->where("slug","like","%vip%")->select("category")->groupBy("category")->get() as $r) {
+  $c = $r->category;
+  echo "  category=".($c === null || $c === "" ? "(kosong)" : $c)." jumlah=".DB::table("admin_permissions")->where("slug","like","%vip%")->where("category",$c)->count().PHP_EOL;
 }
+echo "role_categories vip: ".(DB::table("role_categories")->where("slug","vip")->exists()?"ada":"tidak ada").PHP_EOL;
 P
-php /tmp/pw3.php 2>&1 | cut -c1-160 | tail -24'
+php /tmp/pc.php 2>&1 | cut -c1-160 | tail -10'
 echo "DIAG_SELESAI"
