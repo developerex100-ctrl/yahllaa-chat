@@ -34,6 +34,12 @@ class VipServiceProvider extends ServiceProvider
                 foreach ([4, 5, 6, 12, 28] as $kind) {
                     \Modules\Mall\Services\StoreKindHooks::register($kind, 'listing', fn ($query) => $query
                         ->where(fn ($q) => $q->where('is_active_for_vip', 0)->orWhereNull('is_active_for_vip')));
+                    // the store card prints the ware's level as its VIP tag: an item that is no longer a VIP item must not carry one
+                    \Modules\Mall\Services\StoreKindHooks::register($kind, 'decorate', fn ($rows) => $rows->each(function ($ware) {
+                        if (empty($ware->is_active_for_vip)) {
+                            $ware->level = 0;
+                        }
+                    }));
                 }
             }
         });

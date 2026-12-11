@@ -100,7 +100,8 @@ class VipWareController extends MainController
             $before = $form->model()->exists ? (int) $form->model()->ware_id : 0;
             $now = (int) $form->ware_id;
             if ($before > 0 && $before !== $now) {
-                \DB::table('wares')->where('id', $before)->update(['is_active_for_vip' => 0]);
+                // level is what the store card reads as the VIP tag: the item it lets go goes back to being an ordinary item
+                \DB::table('wares')->where('id', $before)->update(['is_active_for_vip' => 0, 'level' => 0]);
             }
             if ($now > 0) {
                 \DB::table('wares')->where('id', $now)->update(['level' => (int) $form->level, 'is_active_for_vip' => 1]);
