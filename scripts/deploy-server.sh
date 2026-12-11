@@ -299,3 +299,8 @@ PHP
   docker exec "$C" sh -c 'php artisan route:list --path=vip 2>/dev/null | grep -cE "vip" | sed "s/^/rute vip: /"'
   echo "module Vip terpasang"
 fi
+
+# Worker Octane memegang tabel rute di memori: tanpa reload, rute modul baru tetap 404
+# walau route:list di konsol sudah menampilkannya.
+docker exec "$C" php artisan octane:reload >/dev/null 2>&1 || docker restart "$C" >/dev/null 2>&1 || true
+echo "worker octane dimuat ulang"
