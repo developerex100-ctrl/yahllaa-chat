@@ -409,6 +409,10 @@ class PermissionTypeSeeder extends Seeder
                 }
             }
         }
+        // Halaman Seller di panel (menu Users & Permissions) milik base sendiri: tidak ada fitur yang mendeklarasikannya.
+        $out['seller.browse'] = true;
+        $out['seller.save'] = true;
+
         foreach (ResourceWriteGateSeeder::GATES as $key => [, $verbs]) {
             foreach ($verbs as $verb) {
                 $out["{$verb}-{$key}"] = true;
