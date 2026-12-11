@@ -140,9 +140,16 @@ class VipWareController extends MainController
                     $form->value = implode(',', $picked);
                 }
             }
-            // the four boxes are not columns: they are only the way to write Value
-            $form->ignore(['color_1', 'color_2', 'color_3', 'color_4']);
+            // the four boxes were only the way to write Value: they are not columns, so they leave the request before the update is built
+            foreach (['color_1', 'color_2', 'color_3', 'color_4'] as $box) {
+                request()->request->remove($box);
+                request()->query->remove($box);
+            }
         });
+
+        // the four boxes are not columns: they are only the way to write Value, so they never reach the update
+        $form->ignore(['color_1', 'color_2', 'color_3', 'color_4']);
+
 
         return $form;
     }
