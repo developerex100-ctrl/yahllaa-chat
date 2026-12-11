@@ -1,0 +1,78 @@
+{
+    "contract": "2.1",
+    "slug": "vipcenter",
+    "kind": "feature",
+    "version": "1.0.0",
+    "name": {
+        "key": "vipcenter::feature.name"
+    },
+    "description": {
+        "key": "vipcenter::feature.description"
+    },
+    "app_switch": "vipcenter",
+    "requires": [
+        "base:users@1"
+    ],
+    "namespace": "Modules\\VipCenter",
+    "slots": {
+        "data": {
+            "tables": [
+                "vip_levels",
+                "vip_wares",
+                "user_vips"
+            ]
+        },
+        "panel_screens": [
+            {
+                "id": "admin-vip-levels",
+                "path": "vip-levels",
+                "scope": "global",
+                "controller": "Modules\\VipCenter\\Http\\Controllers\\Admin\\VipLevelController",
+                "models": [
+                    "Modules\\VipCenter\\Entities\\VipLevel"
+                ]
+            },
+            {
+                "id": "admin-vip-wares",
+                "path": "vip-wares",
+                "scope": "global",
+                "controller": "Modules\\VipCenter\\Http\\Controllers\\Admin\\VipWareController",
+                "models": [
+                    "Modules\\VipCenter\\Entities\\VipWare"
+                ]
+            },
+            {
+                "id": "admin-vip-dedicate",
+                "path": "vip-dedicate",
+                "scope": "global",
+                "controller": "Modules\\VipCenter\\Http\\Controllers\\Admin\\VipDedicateController",
+                "models": [
+                    "Modules\\VipCenter\\Entities\\UserVip"
+                ]
+            }
+        ],
+        "panel_menu": [
+            {
+                "title": "VIP",
+                "icon": "fa-crown",
+                "children": [
+                    {
+                        "title": "VIP Levels",
+                        "uri": "vip-levels",
+                        "permission": "browse-vip-levels"
+                    },
+                    {
+                        "title": "VIP Wares",
+                        "uri": "vip-wares",
+                        "permission": "browse-vip-wares"
+                    },
+                    {
+                        "title": "VIP Dedicate",
+                        "uri": "vip-dedicate",
+                        "permission": "browse-vip-dedicate"
+                    }
+                ]
+            }
+        ]
+    }
+}

@@ -159,3 +159,50 @@ if [ -d /tmp/voicerooms ]; then
   docker exec "$C" php artisan optimize:clear >/dev/null 2>&1 || true
   echo "gaji room: berkas terpasang"
 fi
+
+# ---------------------------------------------------------------------------
+# Saklar fitur untuk module sendiri: layar App Features membaca baris tabel
+# app_features, jadi module tanpa baris tidak pernah muncul di daftar saklar.
+# lencana (Badges) dan vipcenter (VipCenter) ditambahkan di sini, aman diulang.
+cat > /tmp/feature_switches.php <<'PHP'
+<?php
+
+require '/app/vendor/autoload.php';
+$app = require '/app/bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+
+$rows = [
+    'lencana' => ['Badges', 'الشارات', 'Badges an admin gives to a user for a set number of days.', 'شارات يمنحها المشرف للمستخدم لمدة محددة.'],
+    'vipcenter' => ['VIP Center', 'مركز VIP', 'VIP levels with prices, durations and the store wares each level hands out.', 'مستويات VIP بأسعارها ومددها والهدايا التي يمنحها كل مستوى.'],
+];
+foreach ($rows as $slug => $row) {
+    if (DB::table('app_features')->where('slug', $slug)->exists()) {
+        DB::table('app_features')->where('slug', $slug)->update(['status' => 1, 'updated_at' => now()]);
+        echo "saklar {$slug}: sudah ada, dinyalakan".PHP_EOL;
+        continue;
+    }
+    DB::table('app_features')->insert([
+        'name' => $row[0], 'name_ar' => $row[1], 'slug' => $slug, 'status' => 1,
+        'description' => $row[2], 'description_ar' => $row[3], 'image' => '',
+        'created_at' => now(), 'updated_at' => now(),
+    ]);
+    echo "saklar {$slug}: ditambahkan".PHP_EOL;
+}
+
+foreach (['VoiceRooms', 'Emoji', 'Music'] as $name) {
+    $module = json_decode((string) @file_get_contents("/app/Modules/{$name}/module.json"), true);
+    $feature = json_decode((string) @file_get_contents("/app/Modules/{$name}/feature.json"), true);
+    echo $name.': module.json '.(is_array($module) ? 'ok' : 'RUSAK')
+        .' | feature.json '.(is_array($feature) ? 'ok' : 'tidak ada')
+        .' | requires='.json_encode($feature['requires'] ?? ($module['requires'] ?? []))
+        .' | app_switch='.($feature['app_switch'] ?? '-').PHP_EOL;
+}
+PHP
+docker cp /tmp/feature_switches.php "$C:/tmp/feature_switches.php" || echo "PERINGATAN: salin skrip saklar gagal"
+docker exec "$C" php /tmp/feature_switches.php 2>&1 | tail -8 || echo "PERINGATAN: skrip saklar gagal"
+docker exec "$C" php artisan feature:clear >/dev/null 2>&1 || true
+docker exec "$C" php artisan feature:cache 2>&1 | tail -3 || echo "PERINGATAN: feature:cache gagal"
+docker exec "$C" php artisan cache:clear >/dev/null 2>&1 || true
+docker exec "$C" sh -c 'php artisan module:list 2>/dev/null | grep -iE "voicerooms|emoji|music" | head -4'
+docker exec "$C" sh -c 'php artisan route:list --path=rooms 2>/dev/null | tail -3'
+echo "saklar fitur: lencana dan vipcenter siap"

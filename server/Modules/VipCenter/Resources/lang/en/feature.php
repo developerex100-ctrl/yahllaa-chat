@@ -1,7 +1,8 @@
 <?php
 
+declare(strict_types=1);
+
 return [
-    'name' => 'VIP',
-    'levels' => 'VIP Levels',
-    'dedicate' => 'VIP Dedicate',
+    'name' => 'VIP Center',
+    'description' => 'VIP levels, their prices, durations, privileges and the store wares a level hands out.',
 ];
