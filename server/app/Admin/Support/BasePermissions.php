@@ -70,7 +70,8 @@ final class BasePermissions
      */
     public static function offered(Collection $permissions, ?callable $enabled = null): Collection
     {
-        $enabled ??= static fn (string $m): bool => Module::has($m) && Module::isEnabled($m);
+        // installed is enough: a role may be given a feature's permissions while the feature's own switch is off
+        $enabled ??= static fn (string $m): bool => Module::has($m);
         $owners = self::owners();
         $retired = array_flip(\App\Support\FeatureRegistrations::retiredPermissionSlugs());
         $base = null;
