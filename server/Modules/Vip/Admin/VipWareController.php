@@ -85,14 +85,12 @@ class VipWareController extends MainController
         // The Store item this row points to: a frame, a bubble or an entrance already sold in the Store. Buying the VIP puts it in the
         // user's bag as an item of that VIP, and the Store's own equip screen wears it and takes it off.
         $form->select('ware_id', 'Store item')->options(function () {
-            $type = ['frame' => 4, 'chat_bubble' => 5, 'entrance' => 6][(string) request()->input('item', '')] ?? 0;
-            if ($type === 0) {
-                return [];
-            }
+            // one list with the kind in front of each name: the form is built before an Item is picked, so it cannot wait for one
+            $kinds = [4 => 'Frame', 5 => 'Bubble', 6 => 'Entrance', 12 => 'Wabble', 28 => 'Profile frame'];
 
-            return \DB::table('wares')->where('type', $type)->orderBy('id')->limit(200)->get()
-                ->mapWithKeys(fn ($w) => [(int) $w->id => '#' . $w->id . ' ' . ($w->title ?: $w->name ?: 'item')])->all();
-        })->help('Only for Frame, Chat Bubble and Entrance. The item is linked to this level in the Store and given with the VIP.');
+            return \DB::table('wares')->whereIn('type', array_keys($kinds))->orderBy('type')->orderBy('id')->limit(500)->get()
+                ->mapWithKeys(fn ($w) => [(int) $w->id => '[' . $kinds[(int) $w->type] . '] #' . $w->id . ' ' . ($w->title ?: $w->name ?: 'item')])->all();
+        })->help('Pick the Store item (frame, bubble, entrance ...) this row gives. It is linked to this level and handed over with the VIP.');
         $form->file('media_url', 'File (SVGA, VAP, MP4, GIF, PNG or WebP)')->move('vip')->uniqueName();
         $form->text('value', 'Value')->help('A colour, a text, or empty');
         $form->number('sort', 'Order')->default(0);
