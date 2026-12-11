@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/vip_api.dart';
 import '../data/vip_models.dart';
 import '../vip_strings.dart';
+import 'vip_extras.dart';
 
 const _bg = Color(0xFF0B0A08), _card = Color(0xFF1A1712), _gold = Color(0xFFD9B46A), _goldLight = Color(0xFFF7DD9C);
 
@@ -50,9 +51,16 @@ class _VipPageScreenState extends State<VipPageScreen> with TickerProviderStateM
         backgroundColor: _bg, foregroundColor: _goldLight, elevation: 0,
         title: const Text('${VipStrings.title} | ${VipStrings.dailyBonus}', style: TextStyle(color: _goldLight, fontWeight: FontWeight.w700)),
         actions: [
-          if (p?.coinImage != null) Padding(padding: const EdgeInsets.all(12), child: Image.network(p!.coinImage!, width: 22)),
-          IconButton(icon: const Icon(Icons.card_giftcard, color: _gold), onPressed: () {}),
-          IconButton(icon: const Icon(Icons.settings, color: _gold), onPressed: () {}),
+          // the coin: the VIPs held; the gift: send a VIP and its history; the gear: switches and what the panel allows
+          if (p != null) IconButton(
+            tooltip: 'VIP Bag',
+            icon: p.coinImage != null ? Image.network(p.coinImage!, width: 22, errorBuilder: (_, __, ___) => const Icon(Icons.monetization_on, color: _gold)) : const Icon(Icons.monetization_on, color: _gold),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => VipBagScreen(api: _api))),
+          ),
+          IconButton(tooltip: 'VIP Gifts', icon: const Icon(Icons.card_giftcard, color: _gold), onPressed: p == null ? null
+              : () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => VipGiftScreen(api: _api, levels: p.levels))).then((_) => _load())),
+          IconButton(tooltip: 'VIP Settings', icon: const Icon(Icons.settings, color: _gold), onPressed: p == null ? null
+              : () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => VipSettingsScreen(api: _api, levels: p.levels, reload: _load)))),
         ],
         bottom: _tabs == null ? null : TabBar(
           controller: _tabs, isScrollable: true, tabAlignment: TabAlignment.start,
@@ -100,7 +108,7 @@ class _LevelView extends StatelessWidget {
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         l.badge != null ? Image.network(l.badge!, height: 72) : const Icon(Icons.military_tech, color: _gold, size: 72),
         Text('VIP ${l.level}', style: const TextStyle(color: _goldLight, fontSize: 26, fontWeight: FontWeight.w800)),
-        if (l.owned && l.expiresAt != null) Text('${VipStrings.owned} · ${l.expiresAt}', style: const TextStyle(color: _gold, fontSize: 12)),
+        if (l.owned && l.expiresAt != null) Text('${VipStrings.owned} · ${vipDate(DateTime.tryParse(l.expiresAt!)?.toLocal())}', style: const TextStyle(color: _gold, fontSize: 12)),
       ]),
     ),
     const SizedBox(height: 10),

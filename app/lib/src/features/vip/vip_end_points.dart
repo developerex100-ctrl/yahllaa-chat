@@ -10,4 +10,6 @@ class VipEndPoints {
   static const String wear = '$base/wear';
   static const String toggle = '$base/switch';
   static const String gifts = '$base/gifts';
+  static const String bag = '$base/bag';
+  static const String settings = '$base/settings';
 }

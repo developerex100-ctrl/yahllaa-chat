@@ -1,3 +1,4 @@
+import '../vip/vip_identity.dart';
 import 'package:general/src/features/profile/user_profile_parameter.dart';
 import 'package:general/src/core/base/menu_places.dart';
 import 'package:general/src/core/base/places.dart';
@@ -68,6 +69,9 @@ class ProfileModule with FeatureLifecycleDefaults implements FeatureModule, Deep
     // The badge next to the name: its picture in the identity row (chat, room sheet, profile) and the read that fills it.
     identityMarks.register(badgeMarksEntry);
     identityDataSources.register(badgesIdentityDataSource);
+    // The VIP title right after the badge: a picture at its own shape, or a text.
+    identityMarks.register(vipTitleEntry);
+    identityDataSources.register(vipTitleDataSource);
     // The VIP Center: the seven levels, their wares and their switches.
     profileMenuEntries.register(vipMenuEntry);
     // The wallet's Seller tab: the registered sellers, with message and WhatsApp buttons.

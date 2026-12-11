@@ -59,8 +59,64 @@ class VipController extends Controller
 
     public function gifts(Request $r): JsonResponse
     {
-        $id = $r->user()->id;
+        $id = (int) $r->user()->id;
+        $rows = VipGift::where('sender_id', $id)->orWhere('receiver_id', $id)->latest()->limit(50)->get();
+        $names = \DB::table('users')->whereIn('id', $rows->pluck('sender_id')->merge($rows->pluck('receiver_id'))->unique())
+            ->pluck('name', 'id');
 
-        return $this->ok(VipGift::where('sender_id', $id)->orWhere('receiver_id', $id)->latest()->limit(50)->get());
+        return $this->ok($rows->map(fn ($g) => [
+            'id' => $g->id,
+            'direction' => (int) $g->sender_id === $id ? 'sent' : 'received',
+            'level' => (int) $g->level,
+            'days' => (int) $g->days,
+            'price' => (int) $g->price_coins,
+            'user_id' => (int) $g->sender_id === $id ? (int) $g->receiver_id : (int) $g->sender_id,
+            'user_name' => (string) ($names[(int) $g->sender_id === $id ? $g->receiver_id : $g->sender_id] ?? ''),
+            'at' => optional($g->created_at)->toIso8601String(),
+        ])->values());
+    }
+
+    /** The VIPs this user holds (valid ones), newest expiry first: the bag. */
+    public function bag(Request $r): JsonResponse
+    {
+        $names = \Modules\Vip\Models\VipLevel::pluck('name', 'level');
+
+        return $this->ok(collect(VipService::userVips($r->user()))->map(fn ($v) => [
+            'level' => (int) $v['level'],
+            'name' => (string) ($names[$v['level']] ?? 'VIP ' . $v['level']),
+            'expires_at' => $v['expires_at'] ?? null,
+            'worn' => ! empty($v['is_worn']),
+            'source' => (string) ($v['source'] ?? ''),
+        ])->values());
+    }
+
+    /** The options the panel's VIP Settings page decides, read by the app (gifting open, friends only, the daily bonus). */
+    public function settings(Request $r): JsonResponse
+    {
+        return $this->ok([
+            'gift_enabled' => (bool) VipService::setting('gift_enabled', '1'),
+            'gift_friends_only' => (bool) VipService::setting('gift_friends_only', '0'),
+            'default_days' => (int) VipService::setting('default_days', 30),
+        ]);
+    }
+
+    /** The title or name plate each of these users shows next to their name (ids=1,2,3), from the VIP they wear. */
+    public function identity(Request $r): JsonResponse
+    {
+        $ids = collect(explode(',', (string) $r->query('ids', '')))->map(fn ($i) => (int) trim($i))->filter(fn ($i) => $i > 0)->unique()->take(50);
+        $out = [];
+        foreach ($ids as $uid) {
+            $vip = VipService::active($uid);
+            if (! $vip) continue;
+            $ware = \Modules\Vip\Models\VipWare::where('level', (int) $vip['level'])->where('item', 'title')->first();
+            if (! $ware || (! $ware->media_url && trim((string) $ware->value) === '')) continue;
+            $out[(string) $uid] = [[
+                'image' => $ware->media_url ? getImagePath($ware->media_url) : '',
+                'text' => (string) ($ware->value ?? ''),
+                'level' => (int) $vip['level'],
+            ]];
+        }
+
+        return $this->ok($out);
     }
 }

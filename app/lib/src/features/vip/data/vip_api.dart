@@ -20,11 +20,24 @@ class VipApi {
   }
 
   Future<String> gift(int level, int toUserId) async {
-    final res = await _dio.post(VipEndPoints.gift, data: {'level': level, 'to_user_id': toUserId});
+    final res = await _dio.post(VipEndPoints.gift, data: {'level': level, 'user_id': toUserId});
     return '${(res.data as Map)['message'] ?? ''}';
   }
 
   Future<void> wear(int level) => _dio.post(VipEndPoints.wear, data: {'level': level});
 
   Future<void> toggle(int level, int kind, bool on) => _dio.post(VipEndPoints.toggle, data: {'level': level, 'kind': kind, 'on': on});
+
+  List _list(dynamic body) {
+    final inner = body is Map ? body['data'] : null;
+    return inner is List ? inner : const [];
+  }
+
+  Future<List<VipGiftRow>> gifts() async =>
+      [for (final e in _list((await _dio.get(VipEndPoints.gifts)).data)) VipGiftRow.fromJson(e as Map)];
+
+  Future<List<VipBagRow>> bag() async =>
+      [for (final e in _list((await _dio.get(VipEndPoints.bag)).data)) VipBagRow.fromJson(e as Map)];
+
+  Future<VipSettings> settings() async => VipSettings.fromJson(_data(await _dio.get(VipEndPoints.settings)));
 }

@@ -1,6 +1,6 @@
 class VipItem {
   final String item, title; final String? media, value;
-  VipItem.fromJson(Map j) : item = '${j['item']}', title = '${j['title']}', media = j['media_url'], value = j['value']?.toString();
+  VipItem.fromJson(Map j) : item = '${j['item']}', title = '${j['title']}', media = j['media'] ?? j['media_url'], value = j['value']?.toString();
 }
 class VipPrivilege {
   final int kind; final String name; final String? icon; final bool userSwitch; bool on;
@@ -22,4 +22,25 @@ class VipPage {
   final String? coinImage; final int activeLevel; final List<VipLevel> levels;
   VipPage.fromJson(Map j) : coinImage = j['coin_image'], activeLevel = j['active_level'] ?? 0,
         levels = [for (final e in j['levels']) VipLevel.fromJson(e)];
+}
+
+class VipGiftRow {
+  final int level, days, price, userId; final String direction, userName; final DateTime? at;
+  VipGiftRow.fromJson(Map j)
+      : level = (j['level'] ?? 0) as int, days = (j['days'] ?? 0) as int, price = (j['price'] ?? 0) as int,
+        userId = (j['user_id'] ?? 0) as int, direction = '${j['direction']}', userName = '${j['user_name'] ?? ''}',
+        at = DateTime.tryParse('${j['at'] ?? ''}')?.toLocal();
+  bool get sent => direction == 'sent';
+}
+class VipBagRow {
+  final int level; final String name; final bool worn; final DateTime? expiresAt;
+  VipBagRow.fromJson(Map j)
+      : level = (j['level'] ?? 0) as int, name = '${j['name']}', worn = j['worn'] == true,
+        expiresAt = DateTime.tryParse('${j['expires_at'] ?? ''}')?.toLocal();
+}
+class VipSettings {
+  final bool giftEnabled, giftFriendsOnly; final int defaultDays;
+  VipSettings.fromJson(Map j)
+      : giftEnabled = j['gift_enabled'] == true, giftFriendsOnly = j['gift_friends_only'] == true,
+        defaultDays = (j['default_days'] ?? 30) as int;
 }
