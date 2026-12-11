@@ -181,7 +181,7 @@ class VipService
         $charged = false;
         if ($price > 0) {
             // the wallet keeps one reason for VIP ('vip'); it answers null when the balance does not cover the price
-            $paid = FeatureCalls::call('wallet.charge_coins', null, $buyer, $price, 'vip', $key, $lv->name);
+            $paid = FeatureCalls::call('wallet.charge_coins', null, self::id($buyer), $price, 'vip', $key, $lv->name);
             if ($paid === null) throw new RuntimeException('vip::vip.no_coins');
             $charged = true;
         }
@@ -193,7 +193,7 @@ class VipService
                         'level' => $lv->level, 'days' => $lv->days, 'price_coins' => $price]);
                 }
                 if ($lv->award_exp > 0 && FeatureCalls::has('levels.award_exp')) {
-                    FeatureCalls::call('levels.award_exp', null, $buyer, (int) $lv->award_exp);
+                    FeatureCalls::call('levels.award_exp', null, self::id($buyer), 'wealth', 'vip', (int) $lv->award_exp, 'vip_exp:' . $key);
                 }
 
                 return $row;
@@ -201,7 +201,7 @@ class VipService
         } catch (\Throwable $e) {
             // the transaction above failed after the payment: give the coins back, never hide the original error
             if ($charged) {
-                try { FeatureCalls::call('wallet.credit_coins', null, $buyer, $price, 'vip_refund', $key . ':refund'); } catch (\Throwable) {}
+                try { FeatureCalls::call('wallet.credit_coins', null, self::id($buyer), $price, 'vip_refund', $key . ':refund'); } catch (\Throwable) {}
             }
             throw $e;
         }
