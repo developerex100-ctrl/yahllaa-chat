@@ -5,7 +5,7 @@ import 'package:general/src/core/constants/end_points.dart';
 
 /// One badge as the app sees it: the catalogue row, and (for a badge this user holds) how it shows.
 class BadgeItem {
-  BadgeItem({required this.id, required this.name, required this.image, required this.source, required this.held});
+  BadgeItem({required this.id, required this.name, required this.image, required this.source, required this.held, this.aspect = 1});
 
   final int id;
   final String name;
@@ -13,12 +13,16 @@ class BadgeItem {
   final String source;
   bool held;
 
+  /// width / height of the uploaded picture: a 3:1 badge is drawn 3:1, not squared off.
+  final double aspect;
+
   static BadgeItem fromJson(Map<String, dynamic> json) => BadgeItem(
         id: AppNum.toInt64OrNull(json['id']) ?? 0,
         name: '${json['name'] ?? ''}',
         image: '${json['image'] ?? ''}',
         source: '${json['source'] ?? ''}',
         held: json['held'] == true || json['held'] == 1,
+        aspect: (json['aspect'] is num && (json['aspect'] as num) > 0) ? (json['aspect'] as num).toDouble() : 1,
       );
 
   /// The picture as a URL: the server may store a bare path.
@@ -245,7 +249,7 @@ class _BadgePicture extends StatelessWidget {
       opacity: dim ? 0.4 : 1,
       child: Image.network(
         badge.imageUrl,
-        width: size,
+        width: size * badge.aspect.clamp(0.4, 6.0),
         height: size,
         fit: BoxFit.contain,
         errorBuilder: (_, __, ___) => fallback,

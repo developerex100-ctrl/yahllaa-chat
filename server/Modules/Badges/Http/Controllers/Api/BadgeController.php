@@ -15,6 +15,21 @@ use Modules\Badges\Support\Badges;
 /** The app's badges: every badge with whether this user holds it, and the order the user chose. */
 class BadgeController extends Controller
 {
+    /**
+     * The badges the users on screen show next to their name, keyed by user id: what the identity rows of the chat,
+     * the room sheet and the profile draw. Only the badges a user switched on and that have not expired are answered.
+     */
+    public function identity(Request $request): JsonResponse
+    {
+        $raw = (string) $request->query('ids', '');
+        $ids = array_slice(array_values(array_unique(array_filter(array_map('intval', preg_split('/[,\s]+/', $raw) ?: [])))), 0, 50);
+
+        return response()->json([
+            'code' => 1,
+            'data' => $ids === [] ? new \stdClass() : Badges::held($ids),
+        ]);
+    }
+
     public function index(Request $request): JsonResponse
     {
         $userId = (int) ($request->user()?->id ?? 0);
