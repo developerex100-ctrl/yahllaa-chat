@@ -66,7 +66,7 @@ final class Badges
             $out[(int) $row->user_id][] = [
                 'id' => (int) $row->id,
                 'name' => (string) $row->name,
-                'image' => (string) $row->image,
+                'image' => (string) (getImagePath((string) $row->image) ?? ''),
                 'image_type' => (string) $row->image_type,
                 'priority' => (int) $row->priority,
                 'aspect' => (float) ($row->aspect ?: 1),
@@ -94,7 +94,7 @@ final class Badges
             ->map(fn (BadgeUser $row): array => [
                 'id' => (int) $row->badge->id,
                 'name' => (string) $row->badge->name,
-                'image' => (string) $row->badge->image,
+                'image' => (string) (getImagePath((string) $row->badge->image) ?? ''),
                 'image_type' => (string) $row->badge->image_type,
                 'priority' => (int) $row->badge->priority,
                 'aspect' => (float) ($row->badge->aspect ?: 1),

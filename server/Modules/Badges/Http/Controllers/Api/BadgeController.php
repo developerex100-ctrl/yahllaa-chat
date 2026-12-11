@@ -31,7 +31,7 @@ class BadgeController extends Controller
             ->map(fn (Badge $badge): array => [
                 'id' => (int) $badge->id,
                 'name' => (string) $badge->name,
-                'image' => (string) $badge->image,
+                'image' => (string) (getImagePath((string) $badge->image) ?? ''),
                 'image_type' => (string) $badge->image_type,
                 'priority' => (int) $badge->priority,
                 'aspect' => (float) ($badge->aspect ?: 1),
