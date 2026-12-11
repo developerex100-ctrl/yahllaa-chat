@@ -268,7 +268,7 @@ if [ -d /tmp/vipmod/Vip ]; then
   docker exec "$C" php artisan migrate --force 2>&1 | tail -6 || echo "PERINGATAN: migrate module Vip gagal"
 
   # slug vip adalah nama katalog resmi: tanpa tanda tangan pemilik, loader menolaknya.
-  docker exec "$C" sh -c 'FEATURE_LOCAL_SIGNING_KEY=/var/local/keys/local-signing.key php artisan feature:catalogue vip --sign-local 2>&1 | tail -3' || echo "PERINGATAN: tanda tangan vip gagal"
+  # slug "vip" milik katalog resmi, jadi modul ini memakai nama fitur sendiri: vipcenter (tanpa tanda tangan).
   docker exec "$C" php artisan feature:clear >/dev/null 2>&1 || true
   docker exec "$C" php artisan feature:cache 2>&1 | tail -3 || echo "PERINGATAN: feature:cache gagal"
   docker exec "$C" sh -c 'php artisan module:list 2>/dev/null | grep -iE "^  \[(Enabled|Disabled)\] Vip" | head -3'
@@ -279,12 +279,13 @@ if [ -d /tmp/vipmod/Vip ]; then
 require '/app/vendor/autoload.php';
 $app = require '/app/bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-if (DB::table('app_features')->where('slug', 'vip')->exists()) {
-    DB::table('app_features')->where('slug', 'vip')->update(['status' => 1, 'updated_at' => now()]);
-    echo "saklar vip: sudah ada, dinyalakan".PHP_EOL;
+DB::table('app_features')->where('slug', 'vip')->delete();
+if (DB::table('app_features')->where('slug', 'vipcenter')->exists()) {
+    DB::table('app_features')->where('slug', 'vipcenter')->update(['status' => 1, 'updated_at' => now()]);
+    echo "saklar vipcenter: sudah ada, dinyalakan".PHP_EOL;
 } else {
     DB::table('app_features')->insert([
-        'name' => 'VIP', 'name_ar' => 'VIP', 'slug' => 'vip', 'status' => 1,
+        'name' => 'VIP', 'name_ar' => 'VIP', 'slug' => 'vipcenter', 'status' => 1,
         'description' => 'VIP levels 1 to 7: identity wares, privileges, buying and gifting.',
         'description_ar' => 'مستويات VIP من 1 إلى 7: الهوية والامتيازات والشراء والإهداء.',
         'image' => '', 'created_at' => now(), 'updated_at' => now(),

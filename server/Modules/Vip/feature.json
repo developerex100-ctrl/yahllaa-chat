@@ -1,6 +1,6 @@
 {
     "contract": "2.1",
-    "slug": "vip",
+    "slug": "vipcenter",
     "kind": "feature",
     "version": "1.0.0",
     "name": {
@@ -9,7 +9,7 @@
     "description": {
         "key": "vip::vip.description"
     },
-    "app_switch": "vip",
+    "app_switch": "vipcenter",
     "requires": [
         "base:users@1"
     ],

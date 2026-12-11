@@ -8,7 +8,7 @@ import 'package:general/src/features/vip/presentation/vip_page.dart';
 final ProfileMenuEntry vipMenuEntry = ProfileMenuEntry(
   id: 'vip',
   order: 48,
-  feature: 'vip',
+  feature: 'vipcenter',
   titleKey: 'VIP Center',
   iconBuilder: (_) => const Icon(Icons.workspace_premium, size: 24),
   onTap: (context) => Navigator.of(context).push(
