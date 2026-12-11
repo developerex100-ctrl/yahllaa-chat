@@ -527,22 +527,6 @@
         "default_positions": [
           "admin"
         ]
-      },
-      {
-        "key": "seller.browse",
-        "name": "Browse sellers",
-        "category": "users",
-        "default_positions": [
-          "admin"
-        ]
-      },
-      {
-        "key": "seller.save",
-        "name": "Save sellers",
-        "category": "users",
-        "default_positions": [
-          "admin"
-        ]
       }
     ],
     "panel_screens": [
