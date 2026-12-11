@@ -186,7 +186,7 @@ class VipService
             $charged = true;
         }
         try {
-            return DB::transaction(function () use ($buyer, $receiverId, $lv, $isGift, $price) {
+            return DB::transaction(function () use ($buyer, $receiverId, $lv, $isGift, $price, $key) {
                 $row = self::grant($receiverId, (int) $lv->level, (int) $lv->days, $isGift ? 'gift' : 'buy');
                 if ($isGift) {
                     VipGift::create(['sender_id' => self::id($buyer), 'receiver_id' => $receiverId,
