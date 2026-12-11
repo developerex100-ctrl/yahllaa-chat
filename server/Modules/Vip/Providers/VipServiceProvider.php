@@ -30,20 +30,25 @@ class VipServiceProvider extends ServiceProvider
         });
     }
 
+    /**
+     * FeatureCalls::call($name, $default, ...$args) hands the registered closure only $args: the default belongs to the call site,
+     * so none of these closures take it. An answer of null is the "no VIP" answer and the call site's own default stands in for it.
+     */
     public static function registerCalls(): void
     {
         $o = 'vip';
-        FeatureCalls::register('vip.card', $o, fn ($default, string $what, $user, array $opts = []) => V::card($default, $what, $user, $opts));
-        FeatureCalls::register('vip.privilege_has', $o, fn ($default, $user, $kind): bool => V::privilegeHas($user, $kind));
-        FeatureCalls::register('vip.privilege_item', $o, fn ($default, $user, $kind) => V::privilegeItem($user, (int) $kind) ?? $default);
-        FeatureCalls::register('vip.privilege_color', $o, fn ($default, $user) => V::privilegeColor($user) ?? $default);
-        FeatureCalls::register('vip.holds_level', $o, fn ($default, $user, int $level = 1): bool => V::holdsLevel($user, $level));
-        FeatureCalls::register('vip.user_vips', $o, fn ($default, $user): array => V::userVips($user));
-        FeatureCalls::register('vip.valid_ids', $o, fn ($default = null): array => V::validIds());
-        FeatureCalls::register('vip.valid_ids_query', $o, fn ($default = null) => V::validIdsQuery());
-        FeatureCalls::register('vip.dedicate_level', $o, fn ($default, $model, $request, $user) => V::dedicateLevel($model, $request, $user) ?? $default);
-        FeatureCalls::register('vip.never_activated', $o, fn ($default, $user, int $level): bool => V::neverActivated($user, $level));
-        FeatureCalls::register('vip.activate_on_first_wear', $o, function ($default, $user, int $level) { V::activateOnFirstWear($user, $level); return true; });
-        FeatureCalls::register('vip.delete_expired', $o, fn ($default = null): int => V::deleteExpired());
+        // not a VIP: 'ware' is asked for a colour or a ware row (callers read '' or a non-array as "none"), 'card' for the card (an empty object)
+        FeatureCalls::register('vip.card', $o, fn (string $what = 'card', $user = null, array $opts = []) => V::card($what === 'card' || $what === 'wareV2' ? new \stdClass() : '', $what, $user, $opts));
+        FeatureCalls::register('vip.privilege_has', $o, fn ($user, $kind): bool => V::privilegeHas($user, $kind));
+        FeatureCalls::register('vip.privilege_item', $o, fn ($user, $kind) => V::privilegeItem($user, (int) $kind));
+        FeatureCalls::register('vip.privilege_color', $o, fn ($user, $kind = null): string => (string) (V::privilegeColor($user) ?? ''));
+        FeatureCalls::register('vip.holds_level', $o, fn ($user, int $level = 1): bool => V::holdsLevel($user, $level));
+        FeatureCalls::register('vip.user_vips', $o, fn ($user): array => V::userVips($user));
+        FeatureCalls::register('vip.valid_ids', $o, fn (): array => V::validIds());
+        FeatureCalls::register('vip.valid_ids_query', $o, fn () => V::validIdsQuery());
+        FeatureCalls::register('vip.dedicate_level', $o, fn ($model, $request, $user) => V::dedicateLevel($model, $request, $user));
+        FeatureCalls::register('vip.never_activated', $o, fn ($user, int $level): bool => V::neverActivated($user, $level));
+        FeatureCalls::register('vip.activate_on_first_wear', $o, function ($user, int $level) { V::activateOnFirstWear($user, $level); return true; });
+        FeatureCalls::register('vip.delete_expired', $o, fn (): int => V::deleteExpired());
     }
 }
