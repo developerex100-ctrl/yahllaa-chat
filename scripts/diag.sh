@@ -1,12 +1,5 @@
 #!/usr/bin/env bash
 set -u
 C=$(docker ps --format '{{.Names}}' | grep -E 'appgo.*app' | grep -v caddy | grep -v jobs | head -1)
-docker exec "$C" sh -c 'cat > /tmp/px.php <<"P"
-<?php
-require "/app/vendor/autoload.php";
-$app = require "/app/bootstrap/app.php";
-$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-echo "HASIL seller di feature.json server: ".substr_count(file_get_contents("/app/Modules/Wallet/feature.json"), "seller.browse").PHP_EOL;
-P
-php /tmp/px.php 2>&1 | head -3; grep -c "seller" /app/Modules/Wallet/feature.json'
+docker exec "$C" sh -c 'echo "seller di feature.json: $(grep -c seller /app/Modules/Wallet/feature.json)"; php artisan octane:reload >/dev/null 2>&1; sleep 4; php artisan module:list 2>/dev/null | grep -iE "wallet|voicerooms|music|agenc" | cut -c1-120; echo "---"; curl -s -o /dev/null -w "rooms %{http_code}\n" http://127.0.0.1:8000/api/rooms; curl -s -o /dev/null -w "admin wallet %{http_code}\n" http://127.0.0.1:8000/admin/wallet-settings'
 echo "DIAG_SELESAI"
