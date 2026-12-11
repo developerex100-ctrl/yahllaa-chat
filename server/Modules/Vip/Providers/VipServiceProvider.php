@@ -27,6 +27,15 @@ class VipServiceProvider extends ServiceProvider
         }
         $this->app->booted(function () {
             $this->app->make(\Illuminate\Console\Scheduling\Schedule::class)->command('vip:delete-expired')->hourly();
+
+            // An item a VIP level hands out belongs to the VIP Center, not to the Store: the store's own list of a kind that can be
+            // worn (frame, bubble, entrance, wabble, profile frame) leaves it out, while the bag keeps what the user already owns.
+            if (class_exists(\Modules\Mall\Services\StoreKindHooks::class)) {
+                foreach ([4, 5, 6, 12, 28] as $kind) {
+                    \Modules\Mall\Services\StoreKindHooks::register($kind, 'listing', fn ($query) => $query
+                        ->where(fn ($q) => $q->where('is_active_for_vip', 0)->orWhereNull('is_active_for_vip')));
+                }
+            }
         });
     }
 
