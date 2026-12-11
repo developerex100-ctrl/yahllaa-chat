@@ -36,6 +36,11 @@ final class VipBagItems
         $timestamp = $endsAt ? Carbon::parse($endsAt)->timestamp : Carbon::now()->addYears(30)->timestamp;
 
         try {
+            // the copies written for an earlier end of this same VIP go first, so the ones written now carry the VIP's current end
+            $old = \DB::table('packs')->where('vip_user_id', $vipRowId)->whereIn('type', self::TYPES)->pluck('expire', 'id');
+            if ($old->isNotEmpty()) {
+                \DB::table('packs')->whereIn('id', $old->keys())->update(['expire' => $timestamp]);
+            }
             if ($on) {
                 // an earlier subscription's frame/bubble/entrance step aside for this one
                 FeatureCalls::call('vip_bag.take_off_others', null, $user, $vipRowId, self::TYPES);
