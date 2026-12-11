@@ -115,14 +115,7 @@ class _LevelView extends StatelessWidget {
     Text(l.name, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)),
     if (l.identity.isNotEmpty) ...[_title(VipStrings.identity), _grid(l.identity, 3)],
     if (l.assets.isNotEmpty) ...[_title(VipStrings.assets), _grid(l.assets, 3)],
-    if (l.privileges.isNotEmpty) ...[
-      _title(VipStrings.privileges),
-      for (final pr in l.privileges) SwitchListTile(
-        title: Text(pr.name, style: const TextStyle(color: _goldLight)),
-        value: pr.on, activeColor: _gold,
-        onChanged: (l.owned && pr.userSwitch) ? (v) async { await api.toggle(l.level, pr.kind, v); reload(); } : null,
-      ),
-    ],
+    // the privileges themselves live behind the gear of the bar, so the level page keeps only what it gives
     _title(VipStrings.packages),
     if (l.owned && !l.worn) OutlinedButton(onPressed: () async { await api.wear(l.level); reload(); },
         style: OutlinedButton.styleFrom(foregroundColor: _gold, side: const BorderSide(color: _gold)), child: const Text(VipStrings.wear)),

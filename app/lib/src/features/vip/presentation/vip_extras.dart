@@ -200,25 +200,32 @@ class _VipSettingsScreenState extends State<VipSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final owned = [for (final l in widget.levels) if (l.owned) l];
+    final levels = widget.levels;
     final s = _settings;
     return Scaffold(
-      backgroundColor: _bg, appBar: _bar('VIP Settings'),
+      backgroundColor: _bg, appBar: _bar('VIP Privileges'),
       body: _error != null ? _empty(_error!)
           : ListView(padding: const EdgeInsets.all(16), children: [
-              if (owned.isEmpty) const Padding(padding: EdgeInsets.symmetric(vertical: 40), child: Center(child: Text('Buy a VIP to use its settings', style: TextStyle(color: _gold)))),
-              for (final l in owned) ...[
+              // every level's privileges, as the level page used to carry them: a switch works on a level the user holds, the rest
+              // stay readable so the user still sees what a level would give
+              for (final l in levels) ...[
                 Row(children: [
-                  Expanded(child: Text(l.name, style: const TextStyle(color: _goldLight, fontSize: 17, fontWeight: FontWeight.w700))),
-                  if (l.worn) const Text('Worn', style: TextStyle(color: _gold))
+                  Expanded(child: Text('VIP ${l.level} · ${l.name}', style: const TextStyle(color: _goldLight, fontSize: 17, fontWeight: FontWeight.w700))),
+                  if (!l.owned) const Text('Not held', style: TextStyle(color: Colors.white38))
+                  else if (l.worn) const Text('Worn', style: TextStyle(color: _gold))
                   else TextButton(onPressed: () => _wear(l), child: const Text('Wear', style: TextStyle(color: _goldLight))),
                 ]),
-                for (final p in l.privileges.where((p) => p.userSwitch))
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero, activeColor: _goldLight,
-                    title: Text(p.name, style: const TextStyle(color: _goldLight)),
-                    value: p.on, onChanged: (v) => _toggle(l, p, v),
-                  ),
+                if (l.privileges.isEmpty)
+                  const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('No privilege set for this level', style: TextStyle(color: Colors.white38)))
+                else
+                  for (final p in l.privileges)
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero, activeColor: _goldLight,
+                      title: Text(p.name, style: const TextStyle(color: _goldLight)),
+                      subtitle: p.userSwitch ? null : const Text('Fixed by the panel', style: TextStyle(color: Colors.white38, fontSize: 12)),
+                      value: p.on,
+                      onChanged: (l.owned && p.userSwitch) ? (v) => _toggle(l, p, v) : null,
+                    ),
                 const Divider(color: Color(0x33D9B46A)),
               ],
               const SizedBox(height: 8),
