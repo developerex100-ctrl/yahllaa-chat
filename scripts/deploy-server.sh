@@ -252,8 +252,10 @@ echo "seed VIP: selesai"
 # Module Vip (VIP resmi, slug vip): modul dari zip user. VipCenter dimatikan karena
 # hanya satu modul VIP yang boleh hidup, dan rute panelnya memakai uri yang sama.
 if [ -d /tmp/vipmod/Vip ]; then
+  # folder lama dibuang dulu: docker cp ke folder yang sudah ada bisa menyisakan berkas versi lama
+  docker exec "$C" rm -rf /app/Modules/Vip
   docker exec "$C" mkdir -p /app/Modules/Vip
-  docker cp /tmp/vipmod/Vip "$C:/app/Modules/" || fail "salin module Vip" 60
+  docker cp /tmp/vipmod/Vip/. "$C:/app/Modules/Vip/" || fail "salin module Vip" 60
   docker exec "$C" sh -c 'chown -R www-data:www-data /app/Modules/Vip' || true
   VBAD=0
   for rel in $(cd /tmp/vipmod/Vip && find . -name "*.php" | sed 's|^\./||'); do

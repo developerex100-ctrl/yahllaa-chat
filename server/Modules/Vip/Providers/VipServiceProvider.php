@@ -54,16 +54,16 @@ class VipServiceProvider extends ServiceProvider
         $o = 'vip';
         // not a VIP: 'ware' is asked for a colour or a ware row (callers read '' or a non-array as "none"), 'card' for the card (an empty object)
         FeatureCalls::register('vip.card', $o, fn (string $what = 'card', $user = null, array $opts = []) => V::card($what === 'card' || $what === 'wareV2' ? new \stdClass() : '', $what, $user, $opts));
-        FeatureCalls::register('vip.privilege_has', $o, fn ($user, $kind): bool => V::privilegeHas($user, $kind));
-        FeatureCalls::register('vip.privilege_item', $o, fn ($user, $kind) => V::privilegeItem($user, (int) $kind));
+        FeatureCalls::register('vip.privilege_has', $o, fn ($user, $kind = null): bool => V::privilegeHas($user, (int) $kind));
+        FeatureCalls::register('vip.privilege_item', $o, fn ($user, $kind = null) => V::privilegeItem($user, (int) $kind));
         FeatureCalls::register('vip.privilege_color', $o, fn ($user, $kind = null): string => (string) (V::privilegeColor($user) ?? ''));
         FeatureCalls::register('vip.holds_level', $o, fn ($user, int $level = 1): bool => V::holdsLevel($user, $level));
         FeatureCalls::register('vip.user_vips', $o, fn ($user): array => V::userVips($user));
         FeatureCalls::register('vip.valid_ids', $o, fn (): array => V::validIds());
         FeatureCalls::register('vip.valid_ids_query', $o, fn () => V::validIdsQuery());
         FeatureCalls::register('vip.dedicate_level', $o, fn ($model, $request, $user) => V::dedicateLevel($model, $request, $user));
-        FeatureCalls::register('vip.never_activated', $o, fn ($user, int $level): bool => V::neverActivated($user, $level));
-        FeatureCalls::register('vip.activate_on_first_wear', $o, function ($user, int $level) { V::activateOnFirstWear($user, $level); return true; });
+        FeatureCalls::register('vip.never_activated', $o, fn ($user, int $level = 1): bool => V::neverActivated($user, $level));
+        FeatureCalls::register('vip.activate_on_first_wear', $o, function ($user, int $level = 1) { V::activateOnFirstWear($user, $level); return true; });
         FeatureCalls::register('vip.delete_expired', $o, fn (): int => V::deleteExpired());
     }
 }
