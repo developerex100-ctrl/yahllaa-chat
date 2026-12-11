@@ -33,6 +33,7 @@ import 'package:general/src/features/profile/presentation/visitor_profile/screen
 import 'package:general/src/features/profile/edit_profile_parameter.dart';
 import 'package:general/src/features/profile/profile_routes.dart';
 import 'package:general/src/core/base/slots.dart';
+import 'package:general/src/core/widgets/identity/identity_directory.dart';
 import 'package:general/src/core/widgets/identity/identity_slots.dart';
 import 'package:general/src/features/profile/badges/badges_identity.dart';
 import 'package:general/src/features/profile/badges/badges_menu.dart';
