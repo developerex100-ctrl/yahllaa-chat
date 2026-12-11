@@ -58,12 +58,15 @@ final class EloquentWareCatalog implements WareCatalog
 
     public function onSale(int $type): Builder
     {
-        return Ware::query()->where('enable', 1)->whereIn('get_type', [4, 6])->where('type', $type);
+        // an item a VIP level hands out (linked in VIP Wares: is_active_for_vip) is shown in the VIP Center, not sold here
+        return Ware::query()->where('enable', 1)->whereIn('get_type', [4, 6])->where('type', $type)
+            ->where(fn ($q) => $q->where('is_active_for_vip', 0)->orWhereNull('is_active_for_vip'));
     }
 
     public function forSale(int $id): ?Model
     {
-        return Ware::query()->where('enable', 1)->whereIn('get_type', [4, 6])->whereKey($id)->first();
+        return Ware::query()->where('enable', 1)->whereIn('get_type', [4, 6])
+            ->where(fn ($q) => $q->where('is_active_for_vip', 0)->orWhereNull('is_active_for_vip'))->whereKey($id)->first();
     }
 
     public function ofType(int $type): Builder
