@@ -19,12 +19,13 @@ Future<Map<String, Map<String, Object?>>> loadBadgeMarks(List<String> userIds) a
     for (final entry in data.entries) {
       final value = entry.value;
       if (value is! List) continue;
+      final rows = <Map<String, Object?>>[];
       for (final row in value) {
-        if (row is Map) {
-          out['${entry.key}'] = Map<String, Object?>.from(row);
-          break;
-        }
+        if (row is Map) rows.add(Map<String, Object?>.from(row));
       }
+      if (rows.isEmpty) continue;
+      // every badge the user switched on, in the order the server sent them: the first one stays the plain value
+      out['${entry.key}'] = <String, Object?>{...rows.first, 'all': rows};
     }
   }
   return out;
@@ -47,11 +48,24 @@ final IdentityMarkEntry badgeMarksEntry = IdentityMarkEntry(
   feature: 'lencana',
   builder: (context, subject, style) {
     final loaded = subject.loaded['badges'];
-    final url = (loaded?['image'] is String ? loaded!['image'] as String : '').trim();
-    if (url.isEmpty) return null;
-    final raw = loaded?['aspect'];
-    final aspect = raw is num && raw.isFinite && raw > 0 ? raw.toDouble() : 1.0;
-    return [BadgePlate(url: url, aspect: aspect, height: style.height)];
+    final rows = <Map<String, Object?>>[];
+    final all = loaded?['all'];
+    if (all is List) {
+      for (final row in all) {
+        if (row is Map) rows.add(Map<String, Object?>.from(row));
+      }
+    }
+    if (rows.isEmpty && loaded != null) rows.add(loaded);
+    final plates = <Widget>[];
+    for (final row in rows) {
+      final image = row['image'];
+      final url = (image is String ? image : '').trim();
+      if (url.isEmpty) continue;
+      final raw = row['aspect'];
+      final aspect = raw is num && raw.isFinite && raw > 0 ? raw.toDouble() : 1.0;
+      plates.add(BadgePlate(url: url, aspect: aspect, height: style.height));
+    }
+    return plates.isEmpty ? null : plates;
   },
 );
 
