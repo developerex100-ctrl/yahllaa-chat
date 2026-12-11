@@ -59,7 +59,23 @@ class VipServiceProvider extends ServiceProvider
         FeatureCalls::register('vip.privilege_color', $o, fn ($user, $kind = null): string => (string) (V::privilegeColor($user) ?? ''));
         FeatureCalls::register('vip.holds_level', $o, fn ($user, int $level = 1): bool => V::holdsLevel($user, $level));
         FeatureCalls::register('vip.user_vips', $o, fn ($user): array => V::userVips($user));
-        FeatureCalls::register('vip.valid_ids', $o, fn (): array => V::validIds());
+        FeatureCalls::register('vip.valid_ids', $o, function (array $userIds = []): array {
+            // the Store asks: for these users, which VIP subscriptions (bag rows) are on? Answer: userId => [bagRowId => true].
+            // A row that is past its end holds none of its items.
+            $ids = array_values(array_unique(array_map('intval', $userIds)));
+            if ($ids === []) {
+                return [];
+            }
+            $map = [];
+            foreach (\Modules\Vip\Models\VipBagItem::query()
+                ->whereIn('user_id', $ids)
+                ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+                ->get(['id', 'user_id']) as $row) {
+                $map[(int) $row->user_id][(int) $row->id] = true;
+            }
+
+            return $map;
+        });
         FeatureCalls::register('vip.valid_ids_query', $o, fn () => V::validIdsQuery());
         FeatureCalls::register('vip.dedicate_level', $o, fn ($model, $request, $user) => V::dedicateLevel($model, $request, $user));
         FeatureCalls::register('vip.never_activated', $o, fn ($user, int $level = 1): bool => V::neverActivated($user, $level));
