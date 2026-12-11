@@ -206,3 +206,41 @@ docker exec "$C" php artisan cache:clear >/dev/null 2>&1 || true
 docker exec "$C" sh -c 'php artisan module:list 2>/dev/null | grep -iE "voicerooms|emoji|music" | head -4'
 docker exec "$C" sh -c 'php artisan route:list --path=rooms 2>/dev/null | tail -3'
 echo "saklar fitur: lencana dan vipcenter siap"
+
+# ---------------------------------------------------------------------------
+# Level VIP bawaan: VIP 1 sampai VIP 7, supaya halaman VIP Wares punya baris per level.
+cat > /tmp/vip_seed.php <<'PHP'
+<?php
+
+require '/app/vendor/autoload.php';
+$app = require '/app/bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+
+$levels = [
+    [1, 'VIP 1', 10000, 30, ['vip_icon']],
+    [2, 'VIP 2', 30000, 30, ['vip_icon', 'avatar_frame']],
+    [3, 'VIP 3', 60000, 30, ['vip_icon', 'avatar_frame', 'colored_name']],
+    [4, 'VIP 4', 120000, 30, ['vip_icon', 'avatar_frame', 'colored_name', 'entrance']],
+    [5, 'VIP 5', 250000, 30, ['vip_icon', 'avatar_frame', 'colored_name', 'entrance', 'chat_bubble']],
+    [6, 'VIP 6', 500000, 30, ['vip_icon', 'avatar_frame', 'colored_name', 'entrance', 'chat_bubble', 'hide_country']],
+    [7, 'VIP 7', 1000000, 30, ['vip_icon', 'avatar_frame', 'colored_name', 'entrance', 'chat_bubble', 'hide_country', 'hide_last_seen']],
+];
+
+foreach ($levels as [$number, $name, $price, $days, $privileges]) {
+    if (DB::table('vip_levels')->where('number', $number)->exists()) {
+        continue;
+    }
+    DB::table('vip_levels')->insert([
+        'number' => $number, 'name' => $name, 'price' => $price, 'days' => $days,
+        'pin_chats' => 0, 'privileges' => json_encode($privileges), 'enabled' => 1,
+        'created_at' => now(), 'updated_at' => now(),
+    ]);
+    echo "level VIP {$number}: ditambahkan".PHP_EOL;
+}
+
+echo 'level VIP sekarang: '.implode(',', DB::table('vip_levels')->orderBy('number')->pluck('number')->all()).PHP_EOL;
+PHP
+docker cp /tmp/vip_seed.php "$C:/tmp/vip_seed.php" || echo "PERINGATAN: salin seed VIP gagal"
+docker exec "$C" php /tmp/vip_seed.php 2>&1 | tail -9 || echo "PERINGATAN: seed VIP gagal"
+docker exec "$C" php artisan appgo:sync 2>&1 | tail -6 || echo "PERINGATAN: appgo:sync gagal"
+echo "seed VIP: selesai"
