@@ -1,20 +1,18 @@
 #!/usr/bin/env bash
 set -u
 C=$(docker ps --format '{{.Names}}' | grep -E 'appgo.*app' | grep -v caddy | grep -v jobs | head -1)
-docker exec "$C" sh -c 'cat > /tmp/pz.php <<"P"
+docker exec "$C" sh -c 'cat > /tmp/qa.php <<"P"
 <?php
 require "/app/vendor/autoload.php";
 $app = require "/app/bootstrap/app.php";
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 use Illuminate\Support\Facades\DB;
-$u = []; foreach (DB::table("admin_menu")->whereNotNull("uri")->where("uri","<>","")->get() as $m) { $x = ltrim((string)$m->uri,"/"); if (preg_match("#^https?://#",$x)||$x==="#") continue; $u[str_starts_with($x,"admin")?$x:"admin/".$x] = $m->title; }
-$bad = []; $n = 0;
-foreach ($u as $path => $title) {
-  $c = curl_init("http://127.0.0.1:8000/".$path); curl_setopt_array($c, [CURLOPT_RETURNTRANSFER=>1, CURLOPT_NOBODY=>1, CURLOPT_TIMEOUT=>15]); curl_exec($c); $code = curl_getinfo($c, CURLINFO_HTTP_CODE); curl_close($c); $n++;
-  if ($code === 404 || $code >= 500 || $code === 0) $bad[] = $code." ".$title." /".$path;
-}
-echo "HASIL dicek ".$n." halaman, bermasalah ".count($bad).PHP_EOL;
-foreach ($bad as $b) echo "  ".$b.PHP_EOL;
+$w = DB::table("wares")->where("name","like","%Manager%")->first();
+if (! $w) { echo "HASIL ware Manager tidak ada".PHP_EOL; exit; }
+echo "HASIL ware id=".$w->id." type=".$w->type." get_type=".$w->get_type." level=".$w->level." vip=".var_export($w->is_active_for_vip,true)." enable=".$w->enable.PHP_EOL;
+echo "  hook listing terdaftar untuk kind: ".implode(",", array_keys(Modules\Mall\Services\StoreKindHooks::all("listing"))).PHP_EOL;
+$sale = app(Modules\Mall\Services\MallService::class)->getWares(1, (int) $w->type);
+echo "  daftar jual type ".$w->type.": ".$sale->count()." item | Manager ikut: ".($sale->contains("id", $w->id) ? "ya" : "tidak").PHP_EOL;
 P
-php /tmp/pz.php 2>&1 | cut -c1-120 | head -50'
+php /tmp/qa.php 2>&1 | cut -c1-150 | head -8; php artisan module:list 2>/dev/null | grep -iE "^\s*\[.*\] (Vip|Wallet)" | cut -c1-90'
 echo "DIAG_SELESAI"
