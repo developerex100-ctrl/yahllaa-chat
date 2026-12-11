@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'package:general/src/core/constants/end_points.dart';
+import 'package:general/src/core/base/name_mark.dart';
 import 'package:general/src/core/index.dart';
+import 'package:general/src/core/widgets/identity/identity_directory.dart';
 import 'package:general/src/core/widgets/identity/identity_slots.dart';
 
 /// The VIP title each user on screen shows next to their name, in one call (`GET v2/vip/identity`).
@@ -52,6 +54,30 @@ final IdentityMarkEntry vipTitleEntry = IdentityMarkEntry(
     if (url.isNotEmpty) return [VipTitlePlate(url: url, height: style.height)];
     if (text.isNotEmpty) return [VipTitleText(text: text, height: style.height)];
     return null;
+  },
+);
+
+/// The VIP title beside the NAME (with the VIP badge), as UTD draws it; the identity row leaves it out through `skipMarks`
+/// on the profile, and draws it in its own row where there is no name line (the chat message, the room sheet).
+final NameMark vipTitleNameMark = NameMark(
+  id: 'vip_title',
+  order: 12,
+  feature: 'vipcenter',
+  build: (context, user) {
+    final id = user.userId;
+    if (id == null || id.isEmpty || identityDataSources.visible().isEmpty) return null;
+    final height = user.height ?? IdentityTokens.headerMark;
+    return ValueListenableBuilder<Map<String, Map<String, Object?>>>(
+      valueListenable: IdentityDirectory.instance.watch(id),
+      builder: (context, loaded, _) {
+        final row = loaded['vip_title'];
+        final url = (row?['image'] is String ? row!['image'] as String : '').trim();
+        final text = (row?['text'] is String ? row!['text'] as String : '').trim();
+        if (url.isNotEmpty) return VipTitlePlate(url: url, height: height);
+        if (text.isNotEmpty) return VipTitleText(text: text, height: height);
+        return const SizedBox.shrink();
+      },
+    );
   },
 );
 

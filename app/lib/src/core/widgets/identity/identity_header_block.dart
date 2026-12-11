@@ -44,7 +44,7 @@ class IdentityHeaderBlock extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _NameAndTags(name: name, style: nameStyle, tags: IdentityTags.partsOf(context, subject), badges: [NameMarksRow(user: NameMarkContext(data: const {}, userId: subject.userId, height: IdentityTokens.headerTag.w), only: const {'badges_vip'})]),
+        _NameAndTags(name: name, style: nameStyle, tags: IdentityTags.partsOf(context, subject), badges: [NameMarksRow(user: NameMarkContext(data: const {}, userId: subject.userId, height: IdentityTokens.headerTag.w), only: const {'badges_vip', 'vip_title'})]),
         // the data rows, and beside them on the other side of the avatar the lead mark, large; the rows start at the name's edge
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
@@ -67,7 +67,7 @@ class IdentityHeaderBlock extends StatelessWidget {
                   ),
                   IdentityRow(
                     key: const ValueKey('identity_header_marks'),
-                    skipMarks: const {'badges_vip'},
+                    skipMarks: const {'badges_vip', 'vip_title'},
                     subject: subject,
                     surface: surface,
                     dense: true,

@@ -75,6 +75,8 @@ class ProfileModule with FeatureLifecycleDefaults implements FeatureModule, Deep
     identityDataSources.register(badgesIdentityDataSource);
     // The VIP title right after the badge: a picture at its own shape, or a text.
     identityMarks.register(vipTitleEntry);
+    // the VIP title beside the name, with the VIP badge
+    nameMarks.register(vipTitleNameMark);
     identityDataSources.register(vipTitleDataSource);
     // The VIP Center: the seven levels, their wares and their switches.
     profileMenuEntries.register(vipMenuEntry);

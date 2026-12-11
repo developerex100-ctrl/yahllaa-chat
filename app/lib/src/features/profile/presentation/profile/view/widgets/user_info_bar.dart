@@ -120,7 +120,7 @@ class _UserNameRow extends StatelessWidget {
                     ),
                   );
                 }()),
-                NameMarksRow(user: NameMarkContext(data: const {}, userId: subject.userId, height: 16.w), only: const {'badges_vip'}),
+                NameMarksRow(user: NameMarkContext(data: const {}, userId: subject.userId, height: 16.w), only: const {'badges_vip', 'vip_title'}),
               ],
             ),
           ),
@@ -169,7 +169,7 @@ class _UserLevelsRow extends StatelessWidget {
       topGap: AppSpace.sm.h,
       alignment: WrapAlignment.start,
       // the VIP badge is beside the name on this page; the plain badges stay here, next to the level
-      skipMarks: const {'badges_vip'},
+      skipMarks: const {'badges_vip', 'vip_title'},
     );
   }
 }
