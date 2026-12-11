@@ -1,5 +1,22 @@
 #!/usr/bin/env bash
 set -u
 C=$(docker ps --format '{{.Names}}' | grep -E 'appgo.*app' | grep -v caddy | grep -v jobs | head -1)
-docker exec "$C" sh -c 'echo "seller di feature.json: $(grep -c seller /app/Modules/Wallet/feature.json)"; php artisan octane:reload >/dev/null 2>&1; sleep 4; php artisan module:list 2>/dev/null | grep -iE "wallet|voicerooms|music|agenc" | cut -c1-120; echo "---"; curl -s -o /dev/null -w "rooms %{http_code}\n" http://127.0.0.1:8000/api/rooms; curl -s -o /dev/null -w "admin wallet %{http_code}\n" http://127.0.0.1:8000/admin/wallet-settings'
+docker exec "$C" sh -c 'cat > /tmp/py.php <<"P"
+<?php
+require "/app/vendor/autoload.php";
+$app = require "/app/bootstrap/app.php";
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+use Illuminate\Support\Facades\DB;
+$routes = []; foreach (app("router")->getRoutes() as $r) { if (in_array("GET", $r->methods()) && ! str_contains($r->uri(), "{")) $routes[$r->uri()] = true; }
+$bad = [];
+foreach (DB::table("admin_menu")->whereNotNull("uri")->where("uri","<>","")->get() as $m) {
+  $u = ltrim((string) $m->uri, "/");
+  if (preg_match("#^https?://#", $u) || $u === "#") continue;
+  $full = str_starts_with($u, "admin") ? $u : "admin/".$u;
+  if (! isset($routes[$full]) && ! isset($routes[$u])) $bad[] = $m->title." => ".$full;
+}
+echo "HASIL menu tanpa rute: ".count($bad).PHP_EOL;
+foreach (array_slice($bad, 0, 40) as $b) echo "  ".$b.PHP_EOL;
+P
+php /tmp/py.php 2>&1 | cut -c1-120 | head -46'
 echo "DIAG_SELESAI"
