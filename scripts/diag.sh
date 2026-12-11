@@ -2,7 +2,7 @@
 set -u
 C=$(docker ps --format '{{.Names}}' | grep -E 'appgo.*app' | grep -v caddy | grep -v jobs | head -1)
 echo "container: $C"
-docker exec "$C" sh -c 'cat > /tmp/wh.php <<"P"
+docker exec "$C" sh -c 'cat > /tmp/wi.php <<"P"
 <?php
 require "/app/vendor/autoload.php";
 $app = require "/app/bootstrap/app.php";
@@ -16,8 +16,8 @@ $json = json_decode((string) $res->getContent(), true);
 $n = is_array($json["data"] ?? null) ? count($json["data"]) : 0;
 echo "GET /api/rooms -> HTTP ".$res->getStatusCode()." | room terkirim: ".$n.PHP_EOL;
 foreach (DB::table("app_features")->whereIn("slug", ["lencana","vipcenter"])->get() as $r) {
-  echo "saklar ".$r->slug." = status ".$r->status." | nama ".$r->name.PHP_EOL;
+  echo "saklar ".$r->slug.": status ".$r->status.", nama ".$r->name.PHP_EOL;
 }
 P
-php /tmp/wh.php 2>&1 | tail -5'
+php /tmp/wi.php 2>&1 | tail -4'
 echo "DIAG_SELESAI"
