@@ -166,6 +166,8 @@ class VipService
         self::forget($userId);
         // the same VIP also gives its badge through the medal module, for the same days (that module then lets the user wear or hide it)
         \Modules\Vip\Support\VipBadges::grant($userId, $level, $days);
+        // and the frame, bubble and entrance the level points to go into the user's bag as items of this VIP
+        \Modules\Vip\Support\VipBagItems::deliver($userId, (int) $row->id, $level, $row->expires_at);
 
         return $row;
     }
@@ -249,6 +251,7 @@ class VipService
         $row->activated_at ??= now();
         $row->save();
         self::forget($id);
+        \Modules\Vip\Support\VipBagItems::deliver($id, (int) $row->id, $level, $row->expires_at, true);
 
         return true;
     }
@@ -276,6 +279,9 @@ class VipService
     public static function deleteExpired(): int
     {
         $ids = VipBagItem::whereNotNull('expires_at')->where('expires_at', '<=', now())->pluck('user_id')->unique();
+        foreach (VipBagItem::whereNotNull('expires_at')->where('expires_at', '<=', now())->get(['id']) as $gone) {
+            \Modules\Vip\Support\VipBagItems::discard((int) $gone->id);
+        }
         $n = VipBagItem::whereNotNull('expires_at')->where('expires_at', '<=', now())->delete();
         foreach ($ids as $id) self::forget((int) $id);
 

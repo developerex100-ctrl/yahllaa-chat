@@ -82,11 +82,31 @@ class VipWareController extends MainController
         ])->required();
         $form->text('title', 'Title')->help('Boleh kosong: diisi dari nama item.');
         $form->number('type', 'Ware type')->default(0)->help('Biarkan 0. Hanya 18 yang dipakai (warna nama); jenis lain ditentukan oleh Item.');
+        // The Store item this row points to: a frame, a bubble or an entrance already sold in the Store. Buying the VIP puts it in the
+        // user's bag as an item of that VIP, and the Store's own equip screen wears it and takes it off.
+        $form->select('ware_id', 'Store item')->options(function () {
+            $type = ['frame' => 4, 'chat_bubble' => 5, 'entrance' => 6][(string) request()->input('item', '')] ?? 0;
+            if ($type === 0) {
+                return [];
+            }
+
+            return \DB::table('wares')->where('type', $type)->orderBy('id')->limit(200)->get()
+                ->mapWithKeys(fn ($w) => [(int) $w->id => '#' . $w->id . ' ' . ($w->title ?: $w->name ?: 'item')])->all();
+        })->help('Only for Frame, Chat Bubble and Entrance. The item is linked to this level in the Store and given with the VIP.');
         $form->file('media_url', 'File (SVGA, VAP, MP4, GIF, PNG or WebP)')->move('vip')->uniqueName();
         $form->text('value', 'Value')->help('A colour, a text, or empty');
         $form->number('sort', 'Order')->default(0);
 
         $form->saving(function (Form $form): void {
+            // the Store side of the row: the chosen item belongs to this level and is active for the VIP; the one it replaced lets go
+            $before = $form->model()->exists ? (int) $form->model()->ware_id : 0;
+            $now = (int) $form->ware_id;
+            if ($before > 0 && $before !== $now) {
+                \DB::table('wares')->where('id', $before)->update(['is_active_for_vip' => 0]);
+            }
+            if ($now > 0) {
+                \DB::table('wares')->where('id', $now)->update(['level' => (int) $form->level, 'is_active_for_vip' => 1]);
+            }
             $item = (string) $form->item;
             if (trim((string) $form->title) === '') {
                 $form->title = ucwords(str_replace('_', ' ', $item));
