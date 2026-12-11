@@ -2,32 +2,27 @@
 set -u
 C=$(docker ps --format '{{.Names}}' | grep -E 'appgo.*app' | grep -v caddy | grep -v jobs | head -1)
 echo "container: $C"
-docker exec "$C" sh -c 'cat > /tmp/wb.php <<"P"
+docker exec "$C" sh -c 'cat > /tmp/wc.php <<"P"
 <?php
 require "/app/vendor/autoload.php";
 $app = require "/app/bootstrap/app.php";
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-$app->instance("env", "testing");
-$adminId = (int) DB::table("admin_users")->orderBy("id")->value("id");
-Auth::guard(config("admin.auth.guard"))->loginUsingId($adminId);
-DB::table("vip_levels")->where("number", 77)->delete();
-$payload = ["number"=>"77","name"=>"Uji panel","price"=>"100","days"=>"30","pin_chats"=>"0",
-  "privileges"=>["vip_icon","entrance"],"enabled"=>"1",
-  "color_page"=>"#111111","color_gold"=>"#FFD700","color_light"=>"#FFF3B0"];
-$req = Illuminate\Http\Request::create("/admin/vip-levels", "POST", $payload);
-$app->instance("request", $req);
-Illuminate\Support\Facades\Facade::clearResolvedInstance("request");
+$u = App\Models\User::query()->orderBy("id")->first();
+$tok = $u->createToken("diag")->plainTextToken;
+$kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
+$req = Illuminate\Http\Request::create("/api/rooms?page=1&filter=all", "GET", [], [], [], [
+  "HTTP_ACCEPT" => "application/json",
+  "HTTP_AUTHORIZATION" => "Bearer ".$tok,
+]);
 try {
-  $c = new Modules\VipCenter\Http\Controllers\Admin\VipLevelController();
-  $res = $c->store();
-  echo "store() selesai, respons ".get_class($res).PHP_EOL;
-} catch (Throwable $e) {
-  echo "store() GAGAL: ".substr($e->getMessage(), 0, 200).PHP_EOL;
+  $res = $kernel->handle($req);
+  echo "GET /api/rooms -> HTTP ".$res->getStatusCode()." | ".substr((string) $res->getContent(), 0, 300).PHP_EOL;
+} catch (Throwable $e) { echo "GAGAL: ".substr($e->getMessage(), 0, 200).PHP_EOL; }
+$cols = Schema::getColumnListing("rooms");
+echo "kolom rooms: ".implode(",", array_slice($cols, 0, 18)).PHP_EOL;
+foreach (DB::table("rooms")->orderByDesc("id")->limit(9)->get(["id","name","status","enable","type","country_id"]) as $r) {
+  echo "  #".$r->id." ".substr((string) $r->name,0,18)." status=".var_export($r->status,true)." enable=".var_export($r->enable,true)." type=".var_export($r->type,true)." negara=".var_export($r->country_id,true).PHP_EOL;
 }
-$row = DB::table("vip_levels")->where("number", 77)->first();
-if ($row === null) { echo "baris tidak tersimpan".PHP_EOL; }
-else { echo "TERSIMPAN: ".$row->name." | privileges=".var_export($row->privileges,true)." | image=".var_export($row->image,true)." | price=".$row->price.PHP_EOL; }
-DB::table("vip_levels")->where("number", 77)->delete();
 P
-php /tmp/wb.php 2>&1 | tail -5'
+php /tmp/wc.php 2>&1 | tail -14'
 echo "DIAG_SELESAI"
