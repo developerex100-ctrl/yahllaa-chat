@@ -2,6 +2,10 @@
 set -u
 C=$(docker ps --format '{{.Names}}' | grep -E 'appgo.*app' | grep -v caddy | grep -v jobs | head -1)
 echo "container: $C"
-echo "jam server sekarang: $(date '+%H:%M:%S')"
-docker exec "$C" sh -c 'f=storage/logs/laravel-$(date +%Y-%m-%d).log; echo "error terakhir:"; grep -h "production.ERROR" "$f" | tail -3 | cut -c1-120; echo "---jumlah error 5 menit terakhir (UTC):"; for m in 0 1 2 3 4; do t=$(date -u -d "-$m min" "+%Y-%m-%d %H:%M"); grep -c "^\[$t" "$f"; done | paste -sd+ | bc'
+T=$(docker exec "$C" sh -c 'cat /tmp/tok.txt 2>/dev/null')
+for p in /api/v1/vip /api/v1/vip/ /api/v1/vip/gifts; do
+  code=$(docker exec "$C" sh -c "curl -s -m 10 -o /tmp/vo.json -w '%{http_code}' -H 'Accept: application/json' -H 'Authorization: Bearer $T' 'http://127.0.0.1:8000$p'")
+  body=$(docker exec "$C" sh -c 'head -c 90 /tmp/vo.json 2>/dev/null')
+  echo "$p -> $code $body"
+done
 echo "DIAG_SELESAI"
