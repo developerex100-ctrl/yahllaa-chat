@@ -46,6 +46,8 @@ jobs:
           # Module Badges (lencana): seluruh foldernya, bukan satu berkas.
           tar czf - -C server/Modules Badges | ssh -i ~/.ssh/unduh -p "$port" "$user@$UNDUH_HOST" "rm -rf /tmp/badges && mkdir -p /tmp/badges && tar xzf - -C /tmp/badges"
           # Module VIP: seluruh foldernya juga.
+          # Module Vip (VIP resmi dari zip user): seluruh foldernya.
+          tar czf - -C server/Modules Vip | ssh -i ~/.ssh/unduh -p "$port" "$user@$UNDUH_HOST" "rm -rf /tmp/vipmod && mkdir -p /tmp/vipmod && tar xzf - -C /tmp/vipmod"
           tar czf - -C server/Modules VipCenter | ssh -i ~/.ssh/unduh -p "$port" "$user@$UNDUH_HOST" "rm -rf /tmp/vipcenter && mkdir -p /tmp/vipcenter && tar xzf - -C /tmp/vipcenter"
           # Gaji room: model RoomTargetEarning milik module yang tidak terpasang, jadi VoiceRooms bawa sendiri.
           tar czf - -C server/Modules/VoiceRooms Entities/RoomTargetEarning.php Entities/Room.php Domain/Repositories/RoomEarningsRepository.php | ssh -i ~/.ssh/unduh -p "$port" "$user@$UNDUH_HOST" "rm -rf /tmp/voicerooms && mkdir -p /tmp/voicerooms && tar xzf - -C /tmp/voicerooms"

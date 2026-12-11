@@ -34,6 +34,7 @@ import 'package:general/src/features/profile/edit_profile_parameter.dart';
 import 'package:general/src/features/profile/profile_routes.dart';
 import 'package:general/src/core/base/slots.dart';
 import 'package:general/src/features/profile/badges/badges_menu.dart';
+import 'package:general/src/features/vip/vip_menu.dart';
 import 'package:general/src/features/profile/seller/seller_menu.dart';
 import 'package:general/src/features/profile/seller/seller_list.dart';
 import 'package:general/src/features/wallet/wallet_slots.dart';
@@ -61,6 +62,8 @@ class ProfileModule with FeatureLifecycleDefaults implements FeatureModule, Deep
     profileMenuEntries.register(sellerMenuEntry);
     // The badges this user holds: shown, hidden and ordered from one screen.
     profileMenuEntries.register(badgesMenuEntry);
+    // The VIP Center: the seven levels, their wares and their switches.
+    profileMenuEntries.register(vipMenuEntry);
     // The wallet's Seller tab: the registered sellers, with message and WhatsApp buttons.
     Places.register(walletTabPlace, sellerWalletTab);
     registerProfileMeLooks();

@@ -244,3 +244,57 @@ docker cp /tmp/vip_seed.php "$C:/tmp/vip_seed.php" || echo "PERINGATAN: salin se
 docker exec "$C" php /tmp/vip_seed.php 2>&1 | tail -9 || echo "PERINGATAN: seed VIP gagal"
 docker exec "$C" php artisan appgo:sync 2>&1 | tail -6 || echo "PERINGATAN: appgo:sync gagal"
 echo "seed VIP: selesai"
+
+# ---------------------------------------------------------------------------
+# Module Vip (VIP resmi, slug vip): modul dari zip user. VipCenter dimatikan karena
+# hanya satu modul VIP yang boleh hidup, dan rute panelnya memakai uri yang sama.
+if [ -d /tmp/vipmod/Vip ]; then
+  docker exec "$C" mkdir -p /app/Modules/Vip
+  docker cp /tmp/vipmod/Vip "$C:/app/Modules/" || fail "salin module Vip" 60
+  docker exec "$C" sh -c 'chown -R www-data:www-data /app/Modules/Vip' || true
+  VBAD=0
+  for rel in $(cd /tmp/vipmod/Vip && find . -name "*.php" | sed 's|^\./||'); do
+    docker exec "$C" php -l "Modules/Vip/$rel" >/dev/null || { echo "GAGAL sintaks Modules/Vip/$rel"; VBAD=1; }
+  done
+  if [ "$VBAD" != "0" ]; then fail "sintaks module Vip" 61; fi
+
+  SF=$(docker exec "$C" sh -c 'printenv MODULES_STATUSES_FILE 2>/dev/null || true')
+  if [ -z "$SF" ]; then
+    if docker exec "$C" test -f /app/storage/app/modules_statuses.json; then SF=/app/storage/app/modules_statuses.json; else SF=/app/modules_statuses.json; fi
+  fi
+  docker exec "$C" php -r '$f=$argv[1]; $m=is_file($f)?json_decode((string) file_get_contents($f), true):array(); if(!is_array($m)){$m=array();} $m["Vip"]=true; $m["VipCenter"]=false; ksort($m); file_put_contents($f, json_encode($m, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES)); echo "Vip: nyala, VipCenter: mati (".count($m)." modul)".PHP_EOL;' "$SF" || fail "tulis saklar Vip" 62
+
+  docker exec "$C" php artisan cache:clear >/dev/null 2>&1 || true
+  docker exec "$C" php artisan migrate --force 2>&1 | tail -6 || echo "PERINGATAN: migrate module Vip gagal"
+
+  # slug vip adalah nama katalog resmi: tanpa tanda tangan pemilik, loader menolaknya.
+  docker exec "$C" sh -c 'FEATURE_LOCAL_SIGNING_KEY=/var/local/keys/local-signing.key php artisan feature:catalogue vip --sign-local 2>&1 | tail -3' || echo "PERINGATAN: tanda tangan vip gagal"
+  docker exec "$C" php artisan feature:clear >/dev/null 2>&1 || true
+  docker exec "$C" php artisan feature:cache 2>&1 | tail -3 || echo "PERINGATAN: feature:cache gagal"
+  docker exec "$C" sh -c 'php artisan module:list 2>/dev/null | grep -iE "^  \[(Enabled|Disabled)\] Vip" | head -3'
+
+  # Saklar fitur vip di layar App Features.
+  cat > /tmp/vip_switch.php <<'PHP'
+<?php
+require '/app/vendor/autoload.php';
+$app = require '/app/bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+if (DB::table('app_features')->where('slug', 'vip')->exists()) {
+    DB::table('app_features')->where('slug', 'vip')->update(['status' => 1, 'updated_at' => now()]);
+    echo "saklar vip: sudah ada, dinyalakan".PHP_EOL;
+} else {
+    DB::table('app_features')->insert([
+        'name' => 'VIP', 'name_ar' => 'VIP', 'slug' => 'vip', 'status' => 1,
+        'description' => 'VIP levels 1 to 7: identity wares, privileges, buying and gifting.',
+        'description_ar' => 'مستويات VIP من 1 إلى 7: الهوية والامتيازات والشراء والإهداء.',
+        'image' => '', 'created_at' => now(), 'updated_at' => now(),
+    ]);
+    echo "saklar vip: ditambahkan".PHP_EOL;
+}
+PHP
+  docker cp /tmp/vip_switch.php "$C:/tmp/vip_switch.php" || true
+  docker exec "$C" php /tmp/vip_switch.php 2>&1 | tail -2 || echo "PERINGATAN: saklar vip gagal"
+  docker exec "$C" php artisan appgo:sync 2>&1 | tail -4 || echo "PERINGATAN: appgo:sync gagal"
+  docker exec "$C" sh -c 'php artisan route:list --path=vip 2>/dev/null | grep -cE "vip" | sed "s/^/rute vip: /"'
+  echo "module Vip terpasang"
+fi

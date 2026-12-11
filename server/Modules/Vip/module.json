@@ -1,0 +1,11 @@
+{
+    "name": "Vip",
+    "alias": "vip",
+    "description": "VIP levels 1-7: identity wares, privileges, buying and gifting.",
+    "keywords": ["vip"],
+    "priority": 0,
+    "providers": ["Modules\\Vip\\Providers\\VipServiceProvider"],
+    "aliases": [],
+    "files": [],
+    "requires": []
+}
