@@ -1,22 +1,16 @@
 #!/usr/bin/env bash
 set -u
 C=$(docker ps --format '{{.Names}}' | grep -E 'appgo.*app' | grep -v caddy | grep -v jobs | head -1)
-docker exec "$C" sh -c 'cat > /tmp/pn.php <<"P"
+docker exec "$C" sh -c 'grep -c "seller.browse" /app/Modules/Wallet/feature.json; cat > /tmp/po.php <<"P"
 <?php
 require "/app/vendor/autoload.php";
 $app = require "/app/bootstrap/app.php";
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-use Illuminate\Support\Facades\DB;
-foreach ([["seller.browse","Browse sellers","GET","/admin/seller"],["seller.save","Save sellers","POST","/admin/seller"]] as [$slug,$name,$m,$path]) {
-  if (! DB::table("admin_permissions")->where("slug",$slug)->exists()) {
-    DB::table("admin_permissions")->insert(["name"=>$name,"slug"=>$slug,"http_method"=>$m,"http_path"=>$path,"category"=>"users","created_at"=>now(),"updated_at"=>now()]);
-    echo "buat izin ".$slug.PHP_EOL;
-  }
-}
-$rows = DB::table("admin_permissions")->where("slug","like","seller.%")->get();
-echo "izin seller: ".count($rows)." | ditawarkan ".App\Admin\Support\BasePermissions::offered($rows)->count().PHP_EOL;
-$vip = DB::table("admin_permissions")->where("category","Vip")->get();
-echo "VIP: ".count($vip)." | ditawarkan ".App\Admin\Support\BasePermissions::offered($vip)->count().PHP_EOL;
+$o = App\Admin\Support\BasePermissions::owners();
+echo "pemilik seller.browse: ".json_encode($o["seller.browse"] ?? null).PHP_EOL;
+echo "modul Wallet aktif: ".(Nwidart\Modules\Facades\Module::has("Wallet") && Nwidart\Modules\Facades\Module::isEnabled("Wallet") ? "ya" : "tidak").PHP_EOL;
+$rows = Illuminate\Support\Facades\DB::table("admin_permissions")->where("slug","like","seller.%")->get();
+echo "ditawarkan: ".App\Admin\Support\BasePermissions::offered($rows)->count().PHP_EOL;
 P
-php /tmp/pn.php 2>&1 | cut -c1-170 | head -10'
+php /tmp/po.php 2>&1 | cut -c1-160 | head -8'
 echo "DIAG_SELESAI"
