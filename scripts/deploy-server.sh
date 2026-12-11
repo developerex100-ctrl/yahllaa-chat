@@ -25,7 +25,6 @@ docker exec "$C" sh -c 'cp -f app/Providers/AppServiceProvider.php app/Providers
 docker cp /tmp/LuckyCashbackRankingHistory.php "$C:/app/app/Support/LuckyCashbackRankingHistory.php" || fail "salin LuckyCashbackRankingHistory.php" 14
 docker cp /tmp/AppServiceProvider.php "$C:/app/app/Providers/AppServiceProvider.php" || fail "salin AppServiceProvider.php" 15
 docker cp /tmp/BasePermissions.php "$C:/app/app/Admin/Support/BasePermissions.php" || echo "PERINGATAN: BasePermissions.php tidak tersalin"
-docker cp /tmp/wallet-feature.json "$C:/app/Modules/Wallet/feature.json" || echo "PERINGATAN: feature.json Wallet tidak tersalin"
 docker cp /tmp/PermissionTypeSeeder.php "$C:/app/database/seeders/PermissionTypeSeeder.php" || echo "PERINGATAN: PermissionTypeSeeder tidak tersalin"
 
 docker exec "$C" php -l app/Lucky/LuckyGift.php || fail "sintaks LuckyGift.php" 21
