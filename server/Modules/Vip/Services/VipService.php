@@ -164,6 +164,8 @@ class VipService
         }
         $row->save();
         self::forget($userId);
+        // the same VIP also gives its badge through the medal module, for the same days (that module then lets the user wear or hide it)
+        \Modules\Vip\Support\VipBadges::grant($userId, $level, $days);
 
         return $row;
     }
