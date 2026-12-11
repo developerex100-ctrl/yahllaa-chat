@@ -312,13 +312,33 @@ class VipService
                     'badge' => getImagePath($lv->badge_url), 'card' => getImagePath($lv->card_url),
                     'can_buy' => $lv->can_buy, 'can_gift' => $lv->can_gift,
                     'owned' => (bool) $own, 'expires_at' => $own['expires_at'] ?? null, 'worn' => (bool) ($own['is_worn'] ?? false),
-                    'identity' => VipWare::where('level', $lv->level)->where('section', 'identity')->orderBy('sort')->get(['item', 'title', 'media_url', 'value'])
-                    ->map(fn ($w) => ['item' => $w->item, 'title' => $w->title, 'media' => getImagePath($w->media_url), 'value' => $w->value])->values(),
-                    'assets' => VipWare::where('level', $lv->level)->where('section', 'assets')->orderBy('sort')->get(['item', 'title', 'media_url', 'value'])
-                    ->map(fn ($w) => ['item' => $w->item, 'title' => $w->title, 'media' => getImagePath($w->media_url), 'value' => $w->value])->values(),
+                    'identity' => self::waresOf($lv->level, 'identity'),
+                    'assets' => self::waresOf($lv->level, 'assets'),
                     'privileges' => $privs,
                 ];
             }),
         ];
+    }
+
+    /** The rows of one section of a level; a row linked to a Store item takes that item's picture when it has none of its own. */
+    private static function waresOf(int $level, string $section): array
+    {
+        $rows = VipWare::where('level', $level)->where('section', $section)->orderBy('sort')->get(['item', 'title', 'media_url', 'value', 'ware_id']);
+        $wareIds = $rows->pluck('ware_id')->filter()->unique()->values();
+        $wares = $wareIds->isEmpty() ? collect() : \DB::table('wares')->whereIn('id', $wareIds)->get(['id', 'name', 'title', 'img1', 'img2', 'img3', 'show_img'])->keyBy('id');
+
+        return $rows->map(function ($w) use ($wares) {
+            $media = $w->media_url;
+            if (! $media && $w->ware_id && ($ware = $wares->get((int) $w->ware_id))) {
+                $media = $ware->img2 ?: $ware->show_img ?: $ware->img1 ?: $ware->img3;
+            }
+
+            return [
+                'item' => $w->item,
+                'title' => $w->title ?: (string) ($wares->get((int) $w->ware_id)->title ?? ''),
+                'media' => $media ? getImagePath($media) : '',
+                'value' => $w->value,
+            ];
+        })->values()->all();
     }
 }

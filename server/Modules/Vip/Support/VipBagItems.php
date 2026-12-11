@@ -13,8 +13,8 @@ use Illuminate\Support\Carbon;
  */
 final class VipBagItems
 {
-    /** 4 = avatar frame, 5 = chat bubble, 6 = entrance. */
-    public const TYPES = [4, 5, 6];
+    /** 4 = avatar frame, 5 = chat bubble, 6 = entrance, 12 = wabble, 28 = profile frame (the types a user can put on). */
+    public const TYPES = [4, 5, 6, 12, 28];
 
     public static function available(): bool
     {

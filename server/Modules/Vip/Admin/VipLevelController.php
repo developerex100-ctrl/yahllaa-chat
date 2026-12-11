@@ -64,10 +64,11 @@ class VipLevelController extends MainController
         $form->number('award_exp', 'Experience awarded')->min(0)->default(0);
         $form->color('color', 'Colour')->default('#E8C26A');
         $form->file('badge_url', 'Badge (next to the name)')->move('vip')->uniqueName()->help('SVGA, VAP, MP4, GIF, PNG or WebP');
-        $form->file('frame_url', 'Avatar frame')->move('vip')->uniqueName()->help('SVGA, VAP, MP4, GIF, PNG or WebP');
-        $form->file('bubble_url', 'Chat bubble')->move('vip')->uniqueName()->help('SVGA, VAP, MP4, GIF, PNG or WebP');
-        $form->file('entrance_url', 'Entrance animation')->move('vip')->uniqueName()->help('SVGA, VAP, MP4, GIF, PNG or WebP');
-        $form->file('card_url', 'Profile card')->move('vip')->uniqueName()->help('SVGA, VAP, MP4, GIF, PNG or WebP');
+        // $form->file('frame_url', 'Avatar frame')->move('vip')->uniqueName()->help('SVGA, VAP, MP4, GIF, PNG or WebP');
+        // $form->file('bubble_url', 'Chat bubble')->move('vip')->uniqueName()->help('SVGA, VAP, MP4, GIF, PNG or WebP');
+        // $form->file('entrance_url', 'Entrance animation')->move('vip')->uniqueName()->help('SVGA, VAP, MP4, GIF, PNG or WebP');
+        // $form->file('card_url', 'Profile card')->move('vip')->uniqueName()->help('SVGA, VAP, MP4, GIF, PNG or WebP');
+        $form->html('<p style="margin:8px 0;color:#8a6d2f">Assets (frame, bubble, entrance, entry banner, profile card, name colour) are uploaded in the Store with the VIP option on, and linked here in VIP Wares. This page keeps only the badge next to the name.</p>');
         $form->switch('can_buy', 'Can be bought')->default(1);
         $form->switch('can_gift', 'Can be gifted')->default(1);
         $form->switch('is_open', 'On sale')->default(1);
