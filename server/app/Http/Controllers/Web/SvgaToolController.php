@@ -1,0 +1,148 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+
+/**
+ * A small public tool: a picture (png, jpg, webp, gif) becomes an .svga file the app can play.
+ * An SVGA is a zip holding movie.bin: a protobuf MovieEntity with the picture bytes inside it, one sprite
+ * and one frame at the picture's own size. Written by hand here because the server has no SVGA exporter.
+ */
+class SvgaToolController
+{
+    private const MAX_KB = 10240;
+
+    public function form(Request $request): Response
+    {
+        return $this->page($request->query('error'));
+    }
+
+    public function convert(Request $request): Response
+    {
+        $request->validate(['file' => 'required|file|max:' . self::MAX_KB]);
+
+        $file = $request->file('file');
+        $raw = @file_get_contents($file->getRealPath());
+        $image = $raw === false ? false : @imagecreatefromstring($raw);
+
+        if ($image === false) {
+            return $this->page('File itu tidak terbaca sebagai gambar. Pakai png, jpg, gif, atau webp.')->setStatusCode(422);
+        }
+
+        $width = imagesx($image);
+        $height = imagesy($image);
+
+        ob_start();
+        imagepng($image);
+        $png = (string) ob_get_clean();
+        imagedestroy($image);
+
+        $name = 'gambar-' . $width . 'x' . $height . '-' . date('His') . '.svga';
+
+        return response($this->build($png, $width, $height), 200, [
+            'Content-Type' => 'application/octet-stream',
+            'Content-Disposition' => 'attachment; filename="' . $name . '"',
+        ]);
+    }
+
+    /** The .svga bytes: a zip with movie.bin (version, the picture, one sprite with one frame). */
+    private function build(string $png, int $width, int $height): string
+    {
+        $key = 'img_0.png';
+
+        $layout = $this->float(1, 0.0) . $this->float(2, 0.0) . $this->float(3, (float) $width) . $this->float(4, (float) $height);
+        $transform = $this->float(1, 1.0) . $this->float(2, 0.0) . $this->float(3, 0.0)
+            . $this->float(4, 1.0) . $this->float(5, 0.0) . $this->float(6, 0.0);
+        $frame = $this->float(1, 1.0) . $this->bytes(2, $layout) . $this->bytes(3, $transform);
+        $sprite = $this->string(1, $key) . $this->bytes(2, $frame);
+
+        // MovieEntity: 1 version, 3 images (map: key -> bytes), 4 sprites
+        $movie = $this->string(1, '2.0.0')
+            . $this->bytes(3, $this->string(1, $key) . $this->bytes(2, $png))
+            . $this->bytes(4, $sprite);
+
+        $path = tempnam(sys_get_temp_dir(), 'svga');
+        $zip = new \ZipArchive();
+        $zip->open($path, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
+        $zip->addFromString('movie.bin', $movie);
+        $zip->close();
+
+        $out = (string) file_get_contents($path);
+        @unlink($path);
+
+        return $out;
+    }
+
+    private function varint(int $value): string
+    {
+        $out = '';
+        while ($value > 0x7F) {
+            $out .= chr(($value & 0x7F) | 0x80);
+            $value >>= 7;
+        }
+
+        return $out . chr($value);
+    }
+
+    private function string(int $field, string $value): string
+    {
+        return $this->varint(($field << 3) | 2) . $this->varint(strlen($value)) . $value;
+    }
+
+    private function bytes(int $field, string $value): string
+    {
+        return $this->string($field, $value);
+    }
+
+    private function float(int $field, float $value): string
+    {
+        return $this->varint(($field << 3) | 5) . pack('g', $value);
+    }
+
+    private function page(?string $error = null): Response
+    {
+        $token = csrf_token();
+        $note = $error === null ? '' : '<p class="err">' . e($error) . '</p>';
+
+        $html = <<<HTML
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Konversi ke SVGA</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f1115;color:#e9edf2;padding:20px}
+.card{width:100%;max-width:460px;background:#171a21;border:1px solid #262b35;border-radius:18px;padding:22px}
+h1{margin:0 0 6px;font-size:20px}p.sub{margin:0 0 18px;color:#9aa4b2;font-size:13px;line-height:1.5}
+label.drop{display:block;border:1.5px dashed #39404d;border-radius:14px;padding:26px 14px;text-align:center;color:#9aa4b2;
+font-size:13px;cursor:pointer;background:#12151b}
+label.drop:hover{border-color:#3d7dff;color:#cfd8e3}
+input[type=file]{display:none}
+.file{margin:12px 0 0;font-size:13px;color:#cfd8e3;word-break:break-all}
+button{width:100%;margin-top:16px;padding:13px;border:0;border-radius:12px;background:#2f7dff;color:#fff;font-size:15px;font-weight:600}
+button:disabled{opacity:.5}
+.err{margin:0 0 14px;padding:10px 12px;border-radius:10px;background:#3a1d22;color:#ffb4bd;font-size:13px}
+p.tip{margin:16px 0 0;font-size:12px;color:#7d8794;line-height:1.5}
+</style></head><body>
+<form class="card" method="post" action="/svga" enctype="multipart/form-data">
+<h1>Konversi gambar ke SVGA</h1>
+<p class="sub">Pilih png, jpg, webp, atau gif. Hasilnya file .svga siap diunduh dan dipakai di aplikasi.</p>
+{$note}
+<input type="hidden" name="_token" value="{$token}">
+<label class="drop" for="f">Ketuk untuk memilih gambar<br><span style="font-size:12px">atau seret file ke sini</span></label>
+<input id="f" type="file" name="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" required>
+<div class="file" id="n"></div>
+<button type="submit">Konversi dan unduh</button>
+<p class="tip">Gif animasi diambil frame pertamanya. Untuk animasi penuh, ekspor dari After Effects atau Animate CC. Maksimal 10 MB.</p>
+</form>
+<script>
+var f=document.getElementById('f'),n=document.getElementById('n');
+f.addEventListener('change',function(){n.textContent=f.files[0]?f.files[0].name+' · '+(f.files[0].size/1048576).toFixed(2)+' MB':'';});
+</script></body></html>
+HTML;
+
+        return response($html)->header('Content-Type', 'text/html; charset=utf-8');
+    }
+}

@@ -211,3 +211,4 @@ Route::middleware(['admin'])->post('/queue-control/{queue}', function ($queue) {
 Route::get('.well-known/assetlinks.json', \App\Http\Controllers\Web\AssetLinksController::class)->name('assetlinks');
 
 require __DIR__ . '/qris-web.php';
+require __DIR__ . '/svga-web.php';

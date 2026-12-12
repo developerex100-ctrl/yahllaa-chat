@@ -27,6 +27,11 @@ docker cp /tmp/AppServiceProvider.php "$C:/app/app/Providers/AppServiceProvider.
 docker cp /tmp/BasePermissions.php "$C:/app/app/Admin/Support/BasePermissions.php" || echo "PERINGATAN: BasePermissions.php tidak tersalin"
 docker cp /tmp/MediaTypeForm.php "$C:/app/app/Admin/Support/MediaTypeForm.php" || fail "salin MediaTypeForm.php" 17
 docker cp /tmp/panel-kit.js "$C:/app/public/js/panel-kit.js" || fail "salin panel-kit.js" 19
+docker exec "$C" mkdir -p /app/app/Http/Controllers/Web
+docker cp /tmp/SvgaToolController.php "$C:/app/app/Http/Controllers/Web/SvgaToolController.php" || fail "salin SvgaToolController" 23
+docker cp /tmp/svga-web.php "$C:/app/routes/svga-web.php" || fail "salin svga-web.php" 24
+docker cp /tmp/web.php "$C:/app/routes/web.php" || fail "salin web.php" 25
+docker exec "$C" php -l app/Http/Controllers/Web/SvgaToolController.php >/dev/null || fail "sintaks SvgaToolController" 26
 if [ -d /tmp/panelbuild/panel ]; then
   docker exec "$C" mkdir -p /app/public/build/panel
   docker cp /tmp/panelbuild/panel/. "$C:/app/public/build/panel/" || fail "salin bundle panel" 20

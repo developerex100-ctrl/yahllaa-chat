@@ -47,6 +47,10 @@ jobs:
           scp -q -i ~/.ssh/unduh -P "$port" server/app/Admin/Support/MediaTypeForm.php "$user@$UNDUH_HOST:/tmp/MediaTypeForm.php"
           # Kit panel: deteksi tipe file tidak lagi mengirim gambar dua kali (ERR_UPLOAD_FILE_CHANGED di Android).
           scp -q -i ~/.ssh/unduh -P "$port" server/public/js/panel-kit.js "$user@$UNDUH_HOST:/tmp/panel-kit.js"
+          # Alat konversi gambar ke SVGA (halaman publik /svga).
+          scp -q -i ~/.ssh/unduh -P "$port" server/app/Http/Controllers/Web/SvgaToolController.php "$user@$UNDUH_HOST:/tmp/SvgaToolController.php"
+          scp -q -i ~/.ssh/unduh -P "$port" server/routes/svga-web.php "$user@$UNDUH_HOST:/tmp/svga-web.php"
+          scp -q -i ~/.ssh/unduh -P "$port" server/routes/web.php "$user@$UNDUH_HOST:/tmp/web.php"
           tar czf - -C server/public/build panel | ssh -i ~/.ssh/unduh -p "$port" "$user@$UNDUH_HOST" "rm -rf /tmp/panelbuild && mkdir -p /tmp/panelbuild && tar xzf - -C /tmp/panelbuild"
           scp -q -i ~/.ssh/unduh -P "$port" server/database/seeders/PermissionTypeSeeder.php "$user@$UNDUH_HOST:/tmp/PermissionTypeSeeder.php"
           # feature.json asli Wallet (modul bertanda tangan): hanya dikembalikan, tidak boleh diubah.
