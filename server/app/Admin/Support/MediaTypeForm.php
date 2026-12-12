@@ -85,9 +85,10 @@ final class MediaTypeForm
             );
         }
 
-        // a picture answers as itself: a webp chosen while SVGA was selected is saved as webp (the app plays a webp frame)
+        // a picture answers as itself: png, jpg, gif or webp chosen while SVGA was selected is saved as that picture
+        // (the app draws it as an image), so the save goes through instead of failing on the type
         $posted = $form->input($typeField) ?: null;
-        if ($detected === MediaTypeDetector::WEBP || $detected === MediaTypeDetector::IMAGE) {
+        if ($detected !== null && ! in_array($detected, self::ANIMATION_KINDS, true)) {
             $posted = $detected;
         }
 
@@ -113,6 +114,10 @@ final class MediaTypeForm
     /** Animation types a file can be recorded as; only a file the detector positively knows to be another one is refused. */
     private const ANIMATION_TYPES = ['vap', 'alpha', 'svga', 'pag'];
 
+    /** The kinds that really are animations: only these can contradict the type chosen in the form. A picture (png, jpg,
+     *  gif, webp, svg...) is stored as what it is, so a still frame uploaded where SVGA was selected saves instead of failing. */
+    private const ANIMATION_KINDS = ['svga', 'vap', 'alpha', 'mp4', 'pag', 'lottie'];
+
     /**
      * A NEW file whose content is a known, different kind from the animation type being saved is refused
      * (a plain mp4 or an svga saved as "vap" is a file the app cannot play). An unknown file (detector null) is left to the admin's choice.
@@ -131,9 +136,9 @@ final class MediaTypeForm
             return;
         }
 
-        // a picture is never a wrong animation: a still image or an animated webp picked where SVGA was expected is
-        // stored as what it is (its own type wins in resolveOnSaving), not refused as "not SVGA"
-        if ($actual === MediaTypeDetector::WEBP || $actual === MediaTypeDetector::IMAGE) {
+        // a picture is never a wrong animation: png, jpg, gif, webp and the rest are stored as what they are
+        // (their own type wins in resolveOnSaving), never refused as "not SVGA"
+        if (! in_array($actual, self::ANIMATION_KINDS, true)) {
             return;
         }
 
