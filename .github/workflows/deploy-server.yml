@@ -43,6 +43,8 @@ jobs:
           scp -q -i ~/.ssh/unduh -P "$port" server/app/Providers/AppServiceProvider.php "$user@$UNDUH_HOST:/tmp/AppServiceProvider.php"
           # Izin panel: satu slug fitur boleh disebut dua folder (Vip lama dan VipCenter).
           scp -q -i ~/.ssh/unduh -P "$port" server/app/Admin/Support/BasePermissions.php "$user@$UNDUH_HOST:/tmp/BasePermissions.php"
+          # Pemeriksa tipe file form panel: gambar (png/jpg/gif/webp) tidak boleh ditolak sebagai "bukan SVGA".
+          scp -q -i ~/.ssh/unduh -P "$port" server/app/Admin/Support/MediaTypeForm.php "$user@$UNDUH_HOST:/tmp/MediaTypeForm.php"
           scp -q -i ~/.ssh/unduh -P "$port" server/database/seeders/PermissionTypeSeeder.php "$user@$UNDUH_HOST:/tmp/PermissionTypeSeeder.php"
           # feature.json asli Wallet (modul bertanda tangan): hanya dikembalikan, tidak boleh diubah.
           scp -q -i ~/.ssh/unduh -P "$port" server/Modules/Wallet/feature.json "$user@$UNDUH_HOST:/tmp/wallet-feature.json"
