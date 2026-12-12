@@ -1,25 +1,5 @@
 #!/usr/bin/env bash
 set -u
 C=$(docker ps --format '{{.Names}}' | grep -E 'appgo.*app' | grep -v caddy | grep -v jobs | head -1)
-docker exec "$C" sh -c 'cat > /tmp/qv.php <<"P"
-<?php
-require "/app/vendor/autoload.php";
-$app = require "/app/bootstrap/app.php";
-$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-use App\Services\Media\MediaTypeDetector;
-use App\Admin\Support\MediaTypeForm;
-$im = imagecreatetruecolor(8,8);
-imagepng($im,"/tmp/u.png"); imagejpeg($im,"/tmp/u.jpg"); imagegif($im,"/tmp/u.gif");
-$f = trim((string) shell_exec("find /app/storage -name \"*.webp\" 2>/dev/null | head -1"));
-if ($f !== "") copy($f,"/tmp/u.webp");
-echo "HASIL uji unggah gambar frame:".PHP_EOL;
-foreach (["png"=>"/tmp/u.png","jpg"=>"/tmp/u.jpg","gif"=>"/tmp/u.gif","webp"=>"/tmp/u.webp"] as $n=>$p) {
-  if (!is_file($p)) { echo "  $n: contoh tidak ada".PHP_EOL; continue; }
-  $up = new Illuminate\Http\UploadedFile($p, "uji.$n", null, null, true);
-  try { MediaTypeForm::refuseContradiction("img2", $up, "svga"); $tolak="diterima, bisa disimpan"; }
-  catch (Throwable $e) { $tolak="MASIH DITOLAK"; }
-  echo "  $n: terbaca=".var_export(MediaTypeDetector::detect($up),true)." -> $tolak".PHP_EOL;
-}
-P
-php /tmp/qv.php 2>&1 | cut -c1-150 | head -8'
+docker exec "$C" sh -c 'echo "HASIL modul gambar:"; php -r "foreach ([\"gd\",\"imagick\",\"zip\",\"fileinfo\"] as \$m) { echo \$m.\": \".(extension_loaded(\$m)?\"ada\":\"tidak ada\").PHP_EOL; } echo \"gd webp: \".(function_exists(\"imagecreatefromwebp\")?\"ada\":\"tidak\").PHP_EOL;"; echo "versi php: $(php -r "echo PHP_VERSION;")"'
 echo "DIAG_SELESAI"
