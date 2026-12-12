@@ -26,6 +26,12 @@ docker cp /tmp/LuckyCashbackRankingHistory.php "$C:/app/app/Support/LuckyCashbac
 docker cp /tmp/AppServiceProvider.php "$C:/app/app/Providers/AppServiceProvider.php" || fail "salin AppServiceProvider.php" 15
 docker cp /tmp/BasePermissions.php "$C:/app/app/Admin/Support/BasePermissions.php" || echo "PERINGATAN: BasePermissions.php tidak tersalin"
 docker cp /tmp/MediaTypeForm.php "$C:/app/app/Admin/Support/MediaTypeForm.php" || fail "salin MediaTypeForm.php" 17
+docker cp /tmp/panel-kit.js "$C:/app/public/js/panel-kit.js" || fail "salin panel-kit.js" 19
+if [ -d /tmp/panelbuild/panel ]; then
+  docker exec "$C" mkdir -p /app/public/build/panel
+  docker cp /tmp/panelbuild/panel/. "$C:/app/public/build/panel/" || fail "salin bundle panel" 20
+  docker exec "$C" sh -c 'chown -R www-data:www-data /app/public/build/panel /app/public/js/panel-kit.js' || true
+fi
 docker exec "$C" php -l app/Admin/Support/MediaTypeForm.php >/dev/null || fail "sintaks MediaTypeForm.php" 18
 docker cp /tmp/PermissionTypeSeeder.php "$C:/app/database/seeders/PermissionTypeSeeder.php" || echo "PERINGATAN: PermissionTypeSeeder tidak tersalin"
 docker cp /tmp/wallet-feature.json "$C:/app/Modules/Wallet/feature.json" || echo "PERINGATAN: feature.json Wallet tidak tersalin"

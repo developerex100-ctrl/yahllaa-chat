@@ -1597,6 +1597,10 @@
         $file.on('change', function () {
           var f = this.files && this.files[0];
           if (!f) return;
+          // A picture is never pre-uploaded: reading the same file twice (once to detect, once to Save) makes Chrome on
+          // Android drop it with ERR_UPLOAD_FILE_CHANGED, and a webp picked from a gallery is the first to fail.
+          // The server names a picture's type from its bytes when the form is saved, so nothing is lost here.
+          if (f.type && f.type.indexOf('image/') === 0) { $info.text(''); return; }
           $info.text(cfg.detecting);
           var fd = new FormData();
           fd.append('file', f);
