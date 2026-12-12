@@ -85,9 +85,15 @@ final class MediaTypeForm
             );
         }
 
+        // a picture answers as itself: a webp chosen while SVGA was selected is saved as webp (the app plays a webp frame)
+        $posted = $form->input($typeField) ?: null;
+        if ($detected === MediaTypeDetector::WEBP || $detected === MediaTypeDetector::IMAGE) {
+            $posted = $detected;
+        }
+
         $resolved = MediaTypeResolver::resolve(
             detected: $detected,
-            posted: $form->input($typeField) ?: null,
+            posted: $posted,
             previous: $form->model()->{$assignTo ?? $typeField} ?? null,
             context: $context,
             manualOverride: MediaTypeResolver::manualFlag($typeField),
@@ -122,6 +128,12 @@ final class MediaTypeForm
         $actual = MediaTypeDetector::detect($file, true);
 
         if ($actual === null || $actual === $claimed) {
+            return;
+        }
+
+        // a picture is never a wrong animation: a still image or an animated webp picked where SVGA was expected is
+        // stored as what it is (its own type wins in resolveOnSaving), not refused as "not SVGA"
+        if ($actual === MediaTypeDetector::WEBP || $actual === MediaTypeDetector::IMAGE) {
             return;
         }
 
