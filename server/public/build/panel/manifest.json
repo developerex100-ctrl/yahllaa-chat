@@ -61,9 +61,9 @@
     },
     "body-js": {
       "type": "js",
-      "file": "body-js.3d6aad69ec.js",
-      "bytes": 254620,
-      "sha256": "3d6aad69ecb0d8931d544e149e638f245e747bdba61487fd22f75fca10c83947",
+      "file": "body-js.0802f88884.js",
+      "bytes": 255211,
+      "sha256": "0802f8888456db4a38c75aa98e1a44b8725d30e7b661fd4c18e27c1dbc198713",
       "sources": {
         "public/vendor/laravel-admin/AdminLTE/bootstrap/js/bootstrap.min.js": "267a83092a5fd6ec5fb746bce12d440abd37f1d649c072f653e17d0c800eb647",
         "public/vendor/laravel-admin/AdminLTE/plugins/slimScroll/jquery.slimscroll.min.js": "2b0a9e79ecf48879050d39b33fae05e092459c3a23864cbda9103c485cba4da4",
@@ -77,7 +77,7 @@
         "public/js/laravel_admin.js": "5942797f025bdbc17778fb7101666d4d33df24e55b662a55130fbfcf04cdc622",
         "public/js/panel-anim.js": "9a0a8268b83b39bd80e8e83cccfa3dc6c57efa4107f728d03181c312c6e5479b",
         "public/js/admin-mobile.js": "af269d8183bb96c3385314ce480a42b23b3db79256de23c653c0778765f0f654",
-        "public/js/panel-kit.js": "4538a9e903b63d7507f218ab18166077666f8c547213895d5b4fe2a3dff5f7ac"
+        "public/js/panel-kit.js": "7537ef4f7bb39829942232f950530f7bdd729b3949759d685e6c811059ad7472"
       },
       "imports": {}
     },

@@ -1597,10 +1597,28 @@
         $file.on('change', function () {
           var f = this.files && this.files[0];
           if (!f) return;
-          // A picture is never pre-uploaded: reading the same file twice (once to detect, once to Save) makes Chrome on
-          // Android drop it with ERR_UPLOAD_FILE_CHANGED, and a webp picked from a gallery is the first to fail.
-          // The server names a picture's type from its bytes when the form is saved, so nothing is lost here.
-          if (f.type && f.type.indexOf('image/') === 0) { $info.text(''); return; }
+          // A picture is read here, in the browser, never uploaded: uploading it once to detect and again to Save made
+          // Chrome on Android drop the file with ERR_UPLOAD_FILE_CHANGED (a webp from a gallery first). The first bytes
+          // say the kind: RIFF/WEBP is webp, everything else that is a picture is the "image" choice.
+          if (f.type && f.type.indexOf('image/') === 0) {
+            var reader = new FileReader();
+            reader.onload = function () {
+              var bytes = new Uint8Array(reader.result || []), hex = '';
+              for (var i = 0; i < bytes.length; i++) { hex += ('0' + bytes[i].toString(16)).slice(-2); }
+              var kind = (hex.indexOf('52494646') === 0 && hex.substr(16, 8) === '57454250') ? 'webp'
+                : (hex.indexOf('89504e47') === 0) ? 'png'
+                : (hex.indexOf('ffd8ff') === 0) ? 'jpg'
+                : (hex.indexOf('47494638') === 0) ? 'gif' : 'image';
+              $info.text(cfg.label + ': ' + kind.toUpperCase());
+              var choice = kind === 'webp' ? 'webp' : 'image';
+              if ($select.length && $select.find('option[value="' + choice + '"]').length) {
+                $select.val(choice).trigger('change', ['auto-detect']);
+                $select.next('input[name^="_media_type_manual"]').val('0');
+              }
+            };
+            reader.readAsArrayBuffer(f.slice(0, 16));
+            return;
+          }
           $info.text(cfg.detecting);
           var fd = new FormData();
           fd.append('file', f);
